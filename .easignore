@@ -24,6 +24,9 @@ build/
 .claude/skills/
 skills-lock.json
 
+# argent files, the e2e tests included, are not part of a build
+**/.argent/
+
 # Node
 node_modules/
 npm-debug.log
@@ -79,7 +82,6 @@ packages/backend/*
 !packages/client
 packages/client/test.js
 packages/client/scripts/
-packages/client/.argent/
 !packages/core
 packages/core/*
 !packages/core/index.js
