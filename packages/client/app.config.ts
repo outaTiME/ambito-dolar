@@ -1,5 +1,5 @@
 const version = '15.0.0';
-const buildNumber = 240;
+const buildNumber = 241;
 // the visible name, name stays ascii for expo/eas-cli#4715
 const displayName = 'Ámbito Dólar';
 
