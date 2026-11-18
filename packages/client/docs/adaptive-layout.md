@@ -57,18 +57,15 @@ rail on either side), resizable iPad windows and Android tablets.
   provider, and a transient toast can follow js. The bottom is the screen inset on iOS, Android adds
   the bar height unless `hasBottomTab` is false.
 - **iOS**: the per tab `SafeAreaProvider` of `NativeTabs` holds the tab bar in the bottom inset
-  only while the bar runs along the bottom (iPhone, Duo open portrait). iPad puts it on top and
-  the Duo folded or open landscape in the rail, so the toast drops to the bottom edge there.
+  only while the bar runs along the bottom (iPhone, iPad, Duo open portrait). The Duo folded or
+  open landscape puts it in the rail, so the toast drops to the bottom edge there.
 - **Android**: the tab bar is not in the inset, so the bar height is added on tab screens only.
 
 ## Tab bar
 
-- **iPad**: icons only, like the other platforms. The floating bar on top does not read
-  `accessibilityLabel` (the bottom bar of iPhone, Duo and Android does), nor a `testID`, so
-  VoiceOver has no tab names on iPad and a test taps the tabs by position. A visible label is the
-  only way to name them there, drawn in the system font, no UIKit API reaches it
-  (`UITabBarAppearance`, `UITab` and `labelStyle` tested on iPadOS 18 to 27). Only a compact size
-  class brings back the bottom bar, and it turns the whole app compact.
+- **iPad keeps the bottom bar**: iPadOS 18+ floats it on top in a regular width, without tab names
+  for VoiceOver. A `yarn patch` of `react-native-screens` forces a compact size class on the tab bar
+  controller.
 
 ## Orientation
 

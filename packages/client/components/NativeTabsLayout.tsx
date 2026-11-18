@@ -29,7 +29,7 @@ export default function NativeTabsLayout() {
         ios: !Settings.IS_LIQUID_GLASS && { blurEffect: theme },
       })}
     >
-      {/* labels hidden, the bottom bar hands screen readers this name, the iPad bar does not */}
+      {/* labels hidden, the bottom bar hands screen readers this name */}
       <NativeTabs.Trigger name="rates" accessibilityLabel={I18n.t('rates')}>
         <NativeTabs.Trigger.Icon
           src={

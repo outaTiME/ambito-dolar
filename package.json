@@ -52,5 +52,8 @@
   "packageManager": "yarn@4.18.1",
   "engines": {
     "node": "22"
+  },
+  "resolutions": {
+    "react-native-screens": "patch:react-native-screens@npm%3A4.30.1#~/.yarn/patches/react-native-screens-npm-4.30.1-9fbc94c33e.patch"
   }
 }

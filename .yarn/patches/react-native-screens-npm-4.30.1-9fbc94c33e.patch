@@ -1,0 +1,17 @@
+diff --git a/ios/tabs/host/RNSTabBarController.mm b/ios/tabs/host/RNSTabBarController.mm
+index 4e0e1118e1aca72354dbb92d6b1bef43c3605510..0fe833da19c7e6de0a7a7f4b67ea0b36060be75a 100644
+--- a/ios/tabs/host/RNSTabBarController.mm
++++ b/ios/tabs/host/RNSTabBarController.mm
+@@ -180,6 +180,12 @@ - (instancetype)initWithTabsHostComponentView:(nullable RNSTabsHostComponentView
+ {
+   if (self = [self init]) {
+     _tabsHostComponentView = tabsHostComponentView;
++    // the ipad keeps the bottom bar, a regular width moves it to the top
++    if (@available(iOS 18.0, *)) {
++      if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
++        self.traitOverrides.horizontalSizeClass = UIUserInterfaceSizeClassCompact;
++      }
++    }
+   }
+   return self;
+ }
