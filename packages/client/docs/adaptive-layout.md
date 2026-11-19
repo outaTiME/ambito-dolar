@@ -5,8 +5,8 @@ Read before touching `packages/client/hooks/useContentLayout.ts`, `ContentView`,
 `packages/client/app/donate.tsx`, the mini chart in `RateView`, the detail chart height in
 `RateDetailScreen`, `AnimatedSegmentedControl`, the Done button in
 `packages/client/app/(modals)/_layout.tsx`, the orientation keys in `packages/client/app.config.ts`
-or `isCompactScreen` and `ScreenOrientationLock` in `RootLayout`. Covers iPhone Duo (folded, open,
-rail on either side), resizable iPad windows and Android tablets.
+or the orientation lock in `RootLayout`. Covers iPhone Duo (folded, open, rail on either side),
+resizable iPad windows and Android tablets.
 
 ## Content column
 
@@ -64,8 +64,7 @@ rail on either side), resizable iPad windows and Android tablets.
 ## Tab bar
 
 - **iPad keeps the bottom bar**: iPadOS 18+ floats it on top in a regular width, without tab names
-  for VoiceOver. A `yarn patch` of `react-native-screens` forces a compact size class on the tab bar
-  controller.
+  for VoiceOver. Patched, see `react-native-screens` in `packages/client/AGENTS.md`.
 
 ## Orientation
 
@@ -74,13 +73,12 @@ rail on either side), resizable iPad windows and Android tablets.
 - **Android phones lock portrait in `RootLayout`, tablets rotate like the iPad.** The lock follows
   the current display, `Dimensions.get('screen')`, below 600dp on its shorter side, never the device
   type taken at launch. Not the window, the lock letterboxes it below 600dp on Android before 16 and
-  it never unlocked. The first lock runs on import, behind the splash, the leaf follows a fold. It
-  sits outside `AppContainer`, the initial screen waiting for the rates rotated free inside it. A
-  foldable launched open never locked its cover display, one launched folded kept the lock open on
-  Android before 16. Android 16 with target SDK 36 ignores the lock from 600dp anyway, so `dumpsys`
-  keeps showing PORTRAIT there after the unlock. The unlock after an unfold is a js render late,
-  Android before 16 shows the inner display letterboxed for that render. The lock after a fold too,
-  an app left in landscape shows that render landscape on the cover display.
+  it never unlocked. The lock runs on import, behind the splash, and again on every `Dimensions`
+  change. A foldable launched open never locked its cover display, one launched folded kept the
+  lock open on Android before 16. Android 16 with target SDK 36 ignores the lock from 600dp
+  anyway, so `dumpsys` keeps showing PORTRAIT there after the unlock. The unlock after an unfold
+  and the lock after a fold land a js round trip late: Android before 16 briefly letterboxes the
+  inner display, an app left in landscape briefly shows landscape on the cover display.
 
 ## Narrow window
 

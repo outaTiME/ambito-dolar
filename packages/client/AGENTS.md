@@ -10,8 +10,8 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` when working 
 - **After a version, dep or SDK bump**: `yarn run client:prebuild -p ios`, nothing else. It regenerates `packages/client/ios/` and runs `pod install`, there is nothing left in there to preserve. Xcode project settings live in `packages/client/app.config.ts` and each `packages/client/targets/*/expo-target.config.js`. Never `--no-clean`, see `packages/client/docs/ios-widgets.md`. Build output that looks like a code bug after a prebuild or a target rename: delete `DerivedData` before touching the source, same doc.
 - **`react-native-screens` is pinned by the root `resolutions` to a `yarn patch`** that keeps the
   iPad tab bar at the bottom: a bump of its range still installs the pinned version, so redo the
-  patch on the new one. Drop it once software-mansion/react-native-screens#5274 ships in 4.x and
-  expo-router `NativeTabs` passes it.
+  patch on the new one and check it with `yarn screenshots ipad-11`. Drop it once
+  software-mansion/react-native-screens#5274 ships in 4.x and expo-router `NativeTabs` passes it.
 - **A local release build uploads to the production Sentry project** when `SENTRY_AUTH_TOKEN` is in
   the environment, source maps and debug symbols on both platforms plus the R8 mapping on android.
   Set `SENTRY_DISABLE_AUTO_UPLOAD=true` for a local one.
@@ -54,7 +54,7 @@ Read `packages/client/docs/adaptive-layout.md` before touching `ContentView`, `u
 the toast insets in `withContainer`, `ToastOverlay`, `Toast`, the donate route in
 `packages/client/app/donate.tsx`, the mini chart in `RateView`, the detail chart height in
 `RateDetailScreen`, `AnimatedSegmentedControl`, the Done button in
-`packages/client/app/(modals)/_layout.tsx` or the orientation keys and `ScreenOrientationLock`.
+`packages/client/app/(modals)/_layout.tsx` or the orientation keys and the orientation lock in `RootLayout`.
 iPhone Duo, resizable iPad windows and Android tablets break there without showing on a phone. Side
 insets come from the `SafeAreaView` of `react-native-screens/experimental`, an experimental API:
 after a `react-native-screens` bump rotate and fold the Duo once.

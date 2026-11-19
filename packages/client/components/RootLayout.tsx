@@ -10,13 +10,7 @@ import {
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import React from 'react';
-import {
-  Appearance,
-  Dimensions,
-  Platform,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Appearance, Dimensions, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Provider, useSelector } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -47,35 +41,20 @@ const NavigationTracker = () => {
 // phones stay portrait like the iphone, tablets rotate like the ipad
 // a foldable is both, so the lock follows the current display and not the device
 // not the window, a lock letterboxes it below 600 on android before 16 and never unlocks
-const isCompactScreen = () => {
-  const { width, height } = Dimensions.get('screen');
-  return Math.min(width, height) < 600;
-};
-
-// the first lock runs behind the splash, the leaf below follows a fold
-if (Platform.OS === 'android' && isCompactScreen()) {
-  ScreenOrientation.lockAsync(
-    ScreenOrientation.OrientationLock.PORTRAIT_UP,
-  ).catch(console.warn);
-}
-
-// a leaf, a resize must not re-render ThemedLayout
-const ScreenOrientationLock = () => {
-  // isCompactScreen reads Dimensions, the compiler would keep the first lock
-  'use no memo';
-  // only re-renders on a change, the display size comes from screen
-  useWindowDimensions();
-  const isCompact = isCompactScreen();
-  React.useEffect(() => {
-    (isCompact
+// runs at import so the first lock lands behind the splash
+if (Platform.OS === 'android') {
+  const lockToScreen = () => {
+    const { width, height } = Dimensions.get('screen');
+    (Math.min(width, height) < 600
       ? ScreenOrientation.lockAsync(
           ScreenOrientation.OrientationLock.PORTRAIT_UP,
         )
       : ScreenOrientation.unlockAsync()
     ).catch(console.warn);
-  }, [isCompact]);
-  return null;
-};
+  };
+  lockToScreen();
+  Dimensions.addEventListener('change', lockToScreen);
+}
 
 const ThemedLayout = () => {
   const colorScheme = useColorScheme();
@@ -137,8 +116,6 @@ const ThemedLayout = () => {
   );
   return (
     <View style={{ flex: 1, backgroundColor }} onLayout={onContentLayout}>
-      {/* outside AppContainer, the initial screen waits for the rates */}
-      {Platform.OS === 'android' && <ScreenOrientationLock />}
       <ThemeProvider theme={theme}>
         <NavigationThemeProvider value={navigationTheme}>
           <AppContainer>
