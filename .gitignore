@@ -24,7 +24,7 @@ build/
 .claude/skills/
 skills-lock.json
 
-# argent writes recordings and secrets per machine, only the e2e tests are part of the project
+# argent recordings and secrets are per machine
 **/.argent/*
 !**/.argent/e2e/
 

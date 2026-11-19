@@ -24,7 +24,6 @@ build/
 .claude/skills/
 skills-lock.json
 
-# argent files, the e2e tests included, are not part of a build
 **/.argent/
 
 # Node
