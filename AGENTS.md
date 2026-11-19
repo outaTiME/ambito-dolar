@@ -43,7 +43,7 @@ yarn workspace @ambito-dolar/website run build|preview
 
 ### Tests
 
-- Root `yarn test` lints every workspace and runs the AVA tests of `packages/core`, `packages/backend` and `packages/client` through lerna. CI runs it on every push. Website and screenshots have no test script. Details in each package `AGENTS.md`.
+- Root `yarn test` lints every workspace and runs the AVA tests of `packages/core`, `packages/backend` and `packages/client` through lerna. CI runs it after `yarn client:typecheck` on every push and pull request. Website and screenshots have no test script. Details in each package `AGENTS.md`.
 - `yarn client:e2e` builds when needed and runs the client argent e2e tests on the iPhone 18 Pro Max simulator, then an emulator, local only, never in CI. See `packages/client/AGENTS.md`.
 
 ## Code Style
