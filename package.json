@@ -15,12 +15,12 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "astro-eslint-parser": "^3.2.0",
-    "ava": "^8.4.0",
+    "ava": "^8.5.0",
     "eslint": "^9.39.5",
     "eslint-config-universe": "^16.1.2",
-    "eslint-plugin-astro": "^3.2.1",
+    "eslint-plugin-astro": "^3.2.2",
     "husky": "^9.1.7",
-    "lerna": "^10.1.2",
+    "lerna": "^10.1.3",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "sst": "^4.17.2",
@@ -49,7 +49,7 @@
     "depcheck": "yarn workspaces foreach -A --verbose exec npx depcheck",
     "postinstall": "husky"
   },
-  "packageManager": "yarn@4.18.1",
+  "packageManager": "yarn@4.19.0",
   "engines": {
     "node": "22"
   },

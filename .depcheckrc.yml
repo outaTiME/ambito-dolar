@@ -5,9 +5,6 @@ ignores:
   - sst
   # each tested workspace's test.js imports it, a root devDependency run through yarn run -T ava
   - ava
-  # core/index.js imports moment/locale/es.js directly, moment-timezone brings moment in
-  # and has since the first commit
-  - moment
   # config plugin, referenced by name from packages/client/app.config.ts
   - '@bacons/apple-targets'
   # applied by prebuild-config as a default plugin, reads backgroundColor and userInterfaceStyle

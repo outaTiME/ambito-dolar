@@ -1,3 +1,82 @@
+diff --git a/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt b/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt
+--- a/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/ScreenStackFragment.kt
+@@ -163,8 +163,11 @@ class ScreenStackFragment :
+             screenStack.onViewTransitionEnd(coordinatorLayout)
+         }
+ 
+-        // Rely on guards inside the callee to detect whether this was indeed removal transition.
+-        screen.endRemovalTransition()
++        // Only an exit animation finishes a removal transition. An enter animation that ends after the
++        // removal has already started (e.g. a quick second back) must not reset `isBeingRemoved`.
++        if (isRemoving) {
++            screen.endRemovalTransition()
++        }
+     }
+ 
+     /**
+diff --git a/android/src/main/java/com/swmansion/rnscreens/events/ScreenAnimationDelegate.kt b/android/src/main/java/com/swmansion/rnscreens/events/ScreenAnimationDelegate.kt
+--- a/android/src/main/java/com/swmansion/rnscreens/events/ScreenAnimationDelegate.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/events/ScreenAnimationDelegate.kt
+@@ -67,7 +67,12 @@ class ScreenAnimationDelegate(
+                 isExitAnimation,
+             )
+ 
+-            wrapper.screen.endRemovalTransition()
++            // Check fragment state, not animation direction: when a form sheet is removed during its
++            // ENTER animation, AndroidX can merge the removal into the running operation and end the
++            // ENTER animator without ever creating an EXIT one.
++            if (wrapper.fragment.isRemoving) {
++                wrapper.screen.endRemovalTransition()
++            }
+         }
+     }
+ 
+diff --git a/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/container/TabsContainer.kt b/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/container/TabsContainer.kt
+index b72e709dfdca8f55db49356daa4306a4f4608601..919717ab3b51c17d943a99b12a10996f4544ba22 100644
+--- a/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/container/TabsContainer.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/gamma/tabs/container/TabsContainer.kt
+@@ -160,7 +160,8 @@ class TabsContainer internal constructor(
+ 
+     private val a11yCoordinator = TabsHostA11yCoordinator(bottomNavigationView, tabsModel)
+ 
+-    private var interfaceInsetsChangeListener: SafeAreaView? = null
++    // every SafeAreaView in the tabs reads the tab bar height, a single listener left the others stale
++    private val interfaceInsetsChangeListeners = mutableListOf<SafeAreaView>()
+ 
+     internal var tabBarHidden: Boolean by Delegates.observable(false) { _, oldValue, newValue ->
+         if (newValue != oldValue) {
+@@ -373,15 +374,14 @@ class TabsContainer internal constructor(
+     }
+ 
+     override fun setOnInterfaceInsetsChangeListener(listener: SafeAreaView) {
+-        if (interfaceInsetsChangeListener == null) {
++        if (interfaceInsetsChangeListeners.isEmpty()) {
+             bottomNavigationView.addOnLayoutChangeListener(this)
+         }
+-        interfaceInsetsChangeListener = listener
++        interfaceInsetsChangeListeners.add(listener)
+     }
+ 
+     override fun removeOnInterfaceInsetsChangeListener(listener: SafeAreaView) {
+-        if (interfaceInsetsChangeListener == listener) {
+-            interfaceInsetsChangeListener = null
++        if (interfaceInsetsChangeListeners.remove(listener) && interfaceInsetsChangeListeners.isEmpty()) {
+             bottomNavigationView.removeOnLayoutChangeListener(this)
+         }
+     }
+@@ -759,9 +759,8 @@ class TabsContainer internal constructor(
+     private fun updateInterfaceInsets(newHeight: Int? = null) {
+         val height = if (tabBarHidden) 0 else (newHeight ?: bottomNavigationView.height)
+ 
+-        interfaceInsetsChangeListener?.apply {
+-            this.onInterfaceInsetsChange(EdgeInsets(0.0f, 0.0f, 0.0f, height.toFloat()))
+-        }
++        val insets = EdgeInsets(0.0f, 0.0f, 0.0f, height.toFloat())
++        interfaceInsetsChangeListeners.forEach { it.onInterfaceInsetsChange(insets) }
+     }
+ 
+     private fun getInsetsForBottomNavigationView(insets: WindowInsets): WindowInsets? {
 diff --git a/ios/tabs/host/RNSTabBarController.mm b/ios/tabs/host/RNSTabBarController.mm
 index 4e0e1118e1aca72354dbb92d6b1bef43c3605510..0fe833da19c7e6de0a7a7f4b67ea0b36060be75a 100644
 --- a/ios/tabs/host/RNSTabBarController.mm
