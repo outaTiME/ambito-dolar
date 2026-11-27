@@ -7,13 +7,11 @@ Apple Watch set, the website phone or the social header. All of it comes from
 ## Files
 
 - `config.ts`: devices, frames, theme and scenes (headline, layout, flow, placement per device).
-  The device keys are the output folders and store slots.
-- `packages/screenshots/flows/`: one argent e2e test per screen, a scene names it in `flow`, `flows` overrides it per
-  device. They reach each screen through the tab and row names, a rename in the app breaks them.
-  The iPad tab bar exposes no name, so `markets-ipad`, `conversion-ipad` and `notifications-ipad`
-  tap its icons by position, in portrait axes while the iPad lies landscape, and a change in the
-  number or size of the tabs moves them. A deep link from outside the app raises "¿Abrir en Ámbito
-  Dólar?", which a flow cannot tap.
+  The device keys are the device types and output folders.
+- `packages/screenshots/flows/`: one argent e2e test per screen, a scene names it in `flow`, `flows`
+  overrides it per platform. They reach each screen through the tab and row names, a rename in the
+  app breaks them. A deep link from outside the app raises "¿Abrir en Ámbito Dólar?", which a flow
+  cannot tap.
 - `capture.sh <device>`: one device's raw captures into `packages/screenshots/out/raw/<device>/`.
   Boots it, pins the locale, appearance and status bar, installs over the app, runs each flow with
   `argent e2e run` and captures with `simctl io screenshot`, argent's `screenshot` on the folded Duo
@@ -41,8 +39,8 @@ Apple Watch set, the website phone or the social header. All of it comes from
   `packages/client/AGENTS.md` E2E. Then `background.ts`, the captures,
   `compose.ts`, the split into `packages/screenshots/release/app-store/` and
   `packages/screenshots/release/google-play/`, the extras, then `oxipng` when installed. What gets
-  uploaded into `packages/screenshots/release/`, committed, the rest into
-  `packages/screenshots/out/`, ignored.
+  uploaded into `packages/screenshots/release/`, committed, the website phone into
+  `packages/website/src/assets/images/`, the rest into `packages/screenshots/out/`, ignored.
 - `tsconfig.json`: for the editor and `tsc`, Node runs the `.ts` files without it.
 - `ipad-widgets.ts`: the iPad widget layout, see Widgets scene.
 
@@ -73,24 +71,22 @@ Apple Watch set, the website phone or the social header. All of it comes from
 ## Regenerating
 
 From the repo root, the morning after the 18:00 close and done before 9:41 and the market open, so
-every device shows the same values and the rows read yesterday next to the 9:41 status bar:
+every device shows the same values and the rows read yesterday next to the iOS 9:41 status bar:
 
 ```sh
 yarn screenshots
 ```
 
-- The Release builds, about 12 minutes, run only on a change, see `packages/client/AGENTS.md` E2E.
+- The Release builds run only on a change, see `packages/client/AGENTS.md` E2E.
   `--build` forces them after an Xcode bump or a deleted source file, the change check of `packages/client/scripts/unattended-build.sh` sees neither.
-- The captures take about 12 minutes. `run.sh` prints a start and an end line per step, the end one
-  with its time, on a terminal a spinner in place of the start line, and the output folder at the
-  end. Every command's output goes to `packages/screenshots/out/run.log`, `--verbose` shows it live
-  too, a failed step prints the log's last lines. Everything shut down, argent not driven by hand
-  while it runs. Not in parallel: an iOS boot restarts argent's tool server and drops a capture on
-  another device. Every run takes every device in `config.ts` plus the watch, a device that fails
-  gets a second try.
+- Every step's output goes to `packages/screenshots/out/run.log`, `--verbose` shows it live.
+  Everything shut down, argent not driven by hand while it runs. Not in parallel: an iOS boot
+  restarts argent's tool server and drops a capture on another device.
 - The captures share the iPhone and the Pixel with `yarn client:e2e` and keep the app's data. A failed
   or interrupted e2e run can leave the appearance or relative dates changed, run it green before.
-- `yarn screenshots pixel-10-pro` captures only the devices named, the rest compose from their last
+  No flow checks the rate order or the notification switches, a hand change on a capture device
+  ships in the captures: leave both on their defaults.
+- `yarn screenshots android-phone` captures only the devices named, the rest compose from their last
   raw captures. Its rates are from another moment than theirs, capture it close to the full run.
 - Upload `packages/screenshots/release/app-store/<device>/es-AR/` and
   `packages/screenshots/release/google-play/<device>/es-AR/`, plus
@@ -101,7 +97,7 @@ yarn screenshots
   they show. A test run rewrites it too, every run moves the rates and adds about 15 MB to the
   history, so `git checkout packages/screenshots/release` drops it.
 - A copy or layout change only: `node compose.ts` from `packages/screenshots/` recomposes the last
-  raw captures in about 4 seconds, then the store split and the extras of `run.sh` by hand.
+  raw captures, then the store split and the extras of `run.sh` by hand.
 
 The android widget gallery previews are separate, only when a widget changes, see
 `packages/client/docs/android-widgets.md`. iOS draws its gallery live.
@@ -144,14 +140,14 @@ The android widget gallery previews are separate, only when a widget changes, se
   sets 12 hour time. The injection stops mouse input in the simulator window, the shutdown at the
   end drops it.
 
-| Folder             | Size (px)   | Store slot             |
-| ------------------ | ----------- | ---------------------- |
-| `iphone-6.9`       | 1320 × 2868 | App Store iPhone       |
-| `iphone-duo-outer` | 1398 × 2034 | App Store Duo, folded  |
-| `ipad-11`          | 2752 × 2064 | App Store iPad 13"     |
-| `pixel-10-pro`     | 1080 × 1920 | Play phone             |
-| `pixel-tablet`     | 2560 × 1440 | Play tablet 7" and 10" |
-| `apple-watch`      | 422 × 514   | App Store Watch Ultra  |
+| Folder           | Size (px)   | Store slot             |
+| ---------------- | ----------- | ---------------------- |
+| `iphone`         | 1320 × 2868 | App Store iPhone       |
+| `iphone-duo`     | 1398 × 2034 | App Store Duo, folded  |
+| `ipad`           | 2752 × 2064 | App Store iPad 13"     |
+| `android-phone`  | 1080 × 1920 | Play phone             |
+| `android-tablet` | 2560 × 1440 | Play tablet 7" and 10" |
+| `apple-watch`    | 422 × 514   | App Store Watch Ultra  |
 
 ## Upgrading
 
@@ -165,15 +161,15 @@ check the clock, the widgets, the wallpaper and the bezel fit.
   `posture`, `orientation`) and its bezel in `packages/screenshots/frames/`, the geometry from
   `node measure-frame.ts <png>` from `packages/screenshots/`; an Apple cutout's radius goes a little
   under the measured one, a larger one shows the background between the screen and the bezel. Keep
-  the device key, it is the folder, the store slot and what the extras read; update the setup list
-  and the table here. A new iPad also retunes the tab taps of the `-ipad` flows and `SLOTS` in
-  `ipad-widgets.ts`, a wrong one lands on another tab or off center without an error.
+  the device key, it is the device type, the folder and what the extras read; update the setup list
+  and the table here. A new iPad retunes `SLOTS` in `ipad-widgets.ts`, a wrong one lands off
+  center without an error.
 - New Android: the profiles in its `DEVICES` `name`, all with the `native` screen, or `native` and
   `ANDROID_SIZE` retuned. A new system image wipes the wallpaper and the widgets; check the corners
   are square and the clock reads 12:30.
 - New watch or watchOS: `WATCH` and `WATCH_PAGES` in `config.ts`. Nothing checks the 10:09 or the
   size, look at them, and recheck the title and the page count.
-- New scene: an entry in `SCENES` (`id`, `flow`, `flows` per device, `appearance`, `layout`,
+- New scene: an entry in `SCENES` (`id`, `flow`, `flows` per platform, `appearance`, `layout`,
   `device` and `placements`, `headline`) and its flow. Store order is array order, the marble
   follows `SCENES.length`. `feature-graphic.ts` reads the `rates`, `markets` and `conversion`
   captures, `website-phone.ts` `rates` and `dark`. Play takes 8 screenshots.

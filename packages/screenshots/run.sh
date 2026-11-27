@@ -11,7 +11,7 @@ for arg; do
   case $arg in
     --build) rebuild=1 ;;
     -v | --verbose) verbose=1 ;;
-    -*) echo "usage: yarn screenshots [--build] [--verbose] [device...]" >&2 && exit 2 ;;
+    -* | '') echo "usage: yarn screenshots [--build] [--verbose] [device...]" >&2 && exit 2 ;;
     *) only="$only $arg" ;;
   esac
 done
@@ -23,7 +23,6 @@ repo=$(cd "$here/../.." && pwd)
 cd "$here"
 mkdir -p out
 log=$here/out/run.log
-: >"$log"
 
 # colors only on a terminal, NO_COLOR turns them off
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -138,9 +137,6 @@ finish() {
   close_all >>"$log" 2>&1
   exit "$status"
 }
-trap finish EXIT
-# macOS sh can skip the EXIT trap on a ctrl-c otherwise
-trap 'exit 130' INT
 
 # simulators, AVDs, flows, tools, font and client env first, a missing one stops it in seconds
 # the watch first, its failure stops the run in a minute, then the devices in config order
@@ -186,35 +182,37 @@ for name in $only; do
   esac
 done
 devices=${only:-$devices}
-step build "$repo/packages/client/scripts/unattended-build.sh" ${rebuild:+--force}
+# the log and the cleanup only once the run is valid, a typo leaves the last log and the devices alone
+: >"$log"
+trap finish EXIT
+# macOS sh can skip the EXIT trap on a ctrl-c otherwise
+trap 'exit 130' INT
+build=$repo/packages/client/scripts/unattended-build.sh
+# the build step shows only when it builds
+[ -z "$rebuild" ] && "$build" --check >/dev/null || step build "$build" --force
 close_all >>"$log" 2>&1
 # the marble strip behind every set, each scene shows its own stretch of it, and the social header
 step background node background.ts
 # one device at a time: an iOS boot restarts argent's tool server, which drops the connections
 # of a capture on another device
 for device in $devices; do
-  # the kind of device, the folder names say the rest
-  case $device in
-    apple-watch) kind="apple watch" ;; iphone-duo-*) kind="iphone duo" ;; iphone-*) kind=iphone ;;
-    ipad-*) kind=ipad ;; pixel-tablet) kind="android tablet" ;; pixel-*) kind="android phone" ;;
-    *) kind=$device ;;
-  esac
-  step "$kind" capture "$device"
+  # the key is the device type, its words the label
+  step "$(echo "$device" | tr - ' ')" capture "$device"
   close_all >>"$log" 2>&1
 done
+# a folder left by a cut run would ship with this one
+command rm -rf out/screenshots
 step compose node compose.ts
 
 # one folder per store in release/, ready to upload, before the extras so a failing one leaves
 # them in place
 for dir in out/screenshots/*/; do
   device=$(basename "$dir")
-  case $device in pixel-*) store=google-play ;; *) store=app-store ;; esac
+  case $device in android-*) store=google-play ;; *) store=app-store ;; esac
   command rm -rf "release/$store/$device"
   mkdir -p "release/$store"
   mv "$dir" "release/$store/$device"
 done
-# out/raw and out/background for a node compose.ts by hand
-command rm -rf out/screenshots
 
 # the Play feature graphic at the Play folder's root, and the website phone
 step extras sh -c 'node feature-graphic.ts && node website-phone.ts'

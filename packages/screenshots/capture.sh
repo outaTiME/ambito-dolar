@@ -17,12 +17,13 @@ build=$here/../client/build/unattended
 config=$(node -e '
   import("./config.ts").then(({ DEVICES, SCENES, WATCH, WATCH_PAGES }) => {
     const key = process.argv[1];
-    const d = DEVICES[key] ?? { platform: "watch", name: WATCH, native: { width: 0, height: 0 } };
+    const d = key === "apple-watch"
+      ? { platform: "watch", name: WATCH, native: { width: 0, height: 0 } } : DEVICES[key];
     console.log(`platform=${d.platform} name="${d.name}"`);
     console.log(`posture=${d.posture ?? ""} orientation=${d.orientation ?? ""}`);
     console.log(`native=${d.native.width}x${d.native.height} pages="${WATCH_PAGES.join(" ")}"`);
     console.log(`scenes="${SCENES.map((s) =>
-      [s.id, s.flows?.[key] ?? s.flow, s.appearance ?? "light"].join(" ")).join("\n")}"`);
+      [s.id, s.flows?.[d.platform] ?? s.flow, s.appearance ?? "light"].join(" ")).join("\n")}"`);
   })
 ' "$device")
 eval "$config"
@@ -185,6 +186,9 @@ shoot() {
   argent e2e run "flows/$flow.yaml" --device "$udid" >/dev/null ||
     { sleep 5 && argent e2e run "flows/$flow.yaml" --device "$udid"; }
   # the flow runner pins and restores the bar around a run, so it is pinned per capture
+  status_bar
+  sleep 0.4
+  # once the cleared bar landed after the pin, the cause was never seen, a second pin covers it
   status_bar
   sleep 0.4
   screenshot "$out/$id.png"

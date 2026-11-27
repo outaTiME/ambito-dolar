@@ -10,12 +10,12 @@ import { frameImage, rgbPng } from './compose.ts';
 import { DEVICES } from './config.ts';
 
 const here = import.meta.dirname;
-const phone = DEVICES['pixel-10-pro']!;
+const phone = DEVICES['android-phone']!;
 const [background, frame, ...shots] = await Promise.all([
   loadImage(`${here}/out/background/feature-graphic.png`),
   frameImage(phone),
   ...['rates', 'markets', 'conversion'].map((id) =>
-    loadImage(`${here}/out/raw/pixel-10-pro/${id}.png`),
+    loadImage(`${here}/out/raw/android-phone/${id}.png`),
   ),
 ]);
 
