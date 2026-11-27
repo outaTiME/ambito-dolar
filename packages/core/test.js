@@ -1,9 +1,25 @@
 /* eslint-disable no-sparse-arrays */
 import test from 'ava';
-import moment from 'moment-timezone';
+import moment from 'moment-timezone/moment-timezone.js';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import { MockAgent, setGlobalDispatcher } from 'undici';
 
 import AmbitoDolar from './index.js';
+
+const { zones } = createRequire(import.meta.url)(
+  'moment-timezone/data/packed/latest.json',
+);
+const getZone = (name) => zones.find((zone) => zone.startsWith(`${name}|`));
+
+test('Timezone data matches the installed moment-timezone', (t) => {
+  // a tzdata bump that changes argentina fails here, copy the new entry to index.js
+  t.true(
+    fs
+      .readFileSync(new URL('./index.js', import.meta.url), 'utf8')
+      .includes(getZone('America/Argentina/Buenos_Aires')),
+  );
+});
 
 const mockAgent = new MockAgent();
 mockAgent.disableNetConnect();
@@ -93,8 +109,17 @@ test('Number should be formatted as a percentage', (t) => {
   t.is(AmbitoDolar.formatRateChange(''), null);
   t.is(AmbitoDolar.getRateChange(1), '+1,00%');
   t.is(AmbitoDolar.getRateChange(1, true), '+1,00% ↑');
-  t.is(AmbitoDolar.getRateChange([, 208.89, 0.14, 208.58]), '+0,30 (+0,14%)');
+  t.is(AmbitoDolar.getRateChange([, 208.89, 0.14, 208.58]), '+0,31 (+0,14%)');
+  t.is(AmbitoDolar.getRateChange([, 208.58, -0.14, 208.89]), '-0,31 (-0,14%)');
+  // a float residue rounds back before truncating, a real fraction still truncates
+  t.is(AmbitoDolar.getNumber(10 * 1000.42), 10004.2);
+  t.is(AmbitoDolar.getNumber((1005 / 1000 - 1) * 100), 0.5);
+  t.is(AmbitoDolar.getNumber(0.436), 0.43);
+  t.is(AmbitoDolar.formatRateCurrency(3 * 1000.42), '3.001,26');
   t.is(AmbitoDolar.getRateChange([, [201, 205], 0, 205]), '0,00 (0,00%)');
+  // under half a cent shows no sign
+  t.is(AmbitoDolar.getRateChange([, 100.004, 0, 100]), '0,00 (0,00%)');
+  t.is(AmbitoDolar.getRateChange([, 99.996, 0, 100]), '0,00 (0,00%)');
   // compact
   t.is(AmbitoDolar.formatRateChange(1.5, true, true), '+1,5%');
   t.is(AmbitoDolar.formatRateChange(0, true, true), '');
@@ -143,8 +168,10 @@ test('Stats in range should use market days', (t) => {
     ['2026-08-31T00:00:00-03:00', 3],
   ];
   // a phone west of buenos aires reads the first of january as december
+  moment.tz.add(getZone('America/Los_Angeles'));
   moment.tz.setDefault('America/Los_Angeles');
   try {
+    t.is(moment(stats[1][0]).format('YYYY-MM-DD'), '2025-12-31');
     t.deepEqual(
       AmbitoDolar.getStatsInRange(stats, year).map((stat) => stat[1]),
       [2, 3],

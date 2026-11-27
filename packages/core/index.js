@@ -1,6 +1,7 @@
 import ky from 'ky';
 import _ from 'lodash';
-import moment from 'moment-timezone';
+// the library without data, only the one zone in use is loaded below
+import moment from 'moment-timezone/moment-timezone.js';
 import numeral from 'numeral';
 import prettyMilliseconds from 'pretty-ms';
 import pRetry from 'promise-retry';
@@ -19,6 +20,10 @@ numeral.locale(chosenLocale);
 // constants
 
 const TIMEZONE = 'America/Argentina/Buenos_Aires';
+// packed entry copied from moment-timezone data/packed/latest.json, a test keeps it equal
+moment.tz.add(
+  'America/Argentina/Buenos_Aires|LMT CMT -04 -03 -02|3R.M 4g.M 40 30 20|012323232323232323232323232323232323232323234343434343434343|-331U6.c 125cn pKnH.c Mn0 1iN0 Tb0 1C10 LX0 1C10 LX0 1C10 LX0 1C10 Mn0 1C10 LX0 1C10 LX0 1C10 LX0 1C10 Mn0 MN0 2jz0 MN0 4lX0 u10 5Lb0 1pB0 Fnz0 u10 uL0 1vd0 SL0 1vd0 SL0 1vd0 17z0 1cN0 1fz0 1cN0 1cL0 1cN0 asn0 Db0 zvd0 Bz0 1tB0 TX0 1wp0 Rb0 1wp0 Rb0 1wp0 TX0 A4p0 uL0 1qN0 WL0|',
+);
 
 const OFFICIAL_TYPE = 'oficial';
 const INFORMAL_TYPE = 'informal';
@@ -54,14 +59,11 @@ const NOTIFICATION_VARIATION_TYPE = 'variation';
 // Portrait IGTV: 1080 x 1920 pixels, 9:16 aspect ratio
 
 const VIEWPORT_PORTRAIT_WIDTH = 648;
-// const VIEWPORT_PORTRAIT_WIDTH = 684;
 const SOCIAL_IMAGE_WIDTH = 1080;
 // 810 (648)
-// 855
 const VIEWPORT_PORTRAIT_HEIGHT = (VIEWPORT_PORTRAIT_WIDTH / 4) * 5;
 const SOCIAL_IMAGE_HEIGHT = (SOCIAL_IMAGE_WIDTH / 4) * 5;
 // 1152 (648)
-// 1216
 const VIEWPORT_PORTRAIT_STORY_HEIGHT = (VIEWPORT_PORTRAIT_WIDTH / 9) * 16;
 const SOCIAL_STORY_IMAGE_HEIGHT = (SOCIAL_IMAGE_WIDTH / 9) * 16;
 
@@ -126,9 +128,8 @@ const toFixedNoRounding = (num, n) => {
 const getNumber = (value, maxDigits = FRACTION_DIGITS) => {
   value = numeral(value).value();
   if (typeof value === 'number' && !isNaN(value)) {
-    // return +value.toFixed(maxDigits);
-    // truncate to max digits
-    return +toFixedNoRounding(value, maxDigits);
+    // rounded past the digits first, a float residue like 10004.199999999999 would truncate a cent down
+    return +toFixedNoRounding(_.round(value, maxDigits + 4), maxDigits);
   }
   return value;
 };
@@ -151,22 +152,9 @@ const formatNumber = (
   return num;
 };
 
-/* const localeData = numeral.localeData();
-Object.assign(localeData.abbreviations, {
-  million: 'm',
-});
-
-const formatNumberHumanized = (num, maxDigits = FRACTION_DIGITS) => {
-  const decimal_digits = '0'.repeat(maxDigits);
-  const fmt = '0.' + decimal_digits + 'a';
-  return numeral(num).format(fmt);
-}; */
-
-const formatNumberHumanized = (num, maxDigits = FRACTION_DIGITS) => {
+const formatNumberHumanized = (num) => {
   return Intl.NumberFormat(chosenLocale, {
     notation: 'compact',
-    // minimumFractionDigits: 2,
-    // maximumFractionDigits: maxDigits,
     compactDisplay: 'long',
   }).format(num);
 };
@@ -217,24 +205,25 @@ const getStatsInRange = (stats, from) => {
     return [];
   }
   const to = getTimezoneDate(_.last(stats)[0]);
-  const start = from(to, getTimezoneDate(stats[0][0]));
-  return stats.filter(([timestamp]) =>
-    getTimezoneDate(timestamp).isBetween(start, to, 'day', '[]'),
-  );
+  // day bounds computed once, a moment per stat costs milliseconds over a year of history
+  const lower = from(to, getTimezoneDate(stats[0][0]))
+    .clone()
+    .startOf('day')
+    .valueOf();
+  const upper = to.clone().endOf('day').valueOf();
+  return stats.filter(([timestamp]) => {
+    const time = Date.parse(timestamp);
+    return time >= lower && time <= upper;
+  });
 };
 
-const hasRatesFromToday = (rates = {}) =>
-  !_.isEmpty(_.pickBy(rates, (rate) => isRateFromToday(rate)));
+const hasRatesFromToday = (rates = {}) => _.some(rates, isRateFromToday);
 
 const getAvailableRateTypes = () => [
   OFFICIAL_TYPE,
   BNA_TYPE,
   INFORMAL_TYPE,
   TOURIST_TYPE,
-  // QATAR_TYPE,
-  // SAVING_TYPE,
-  // LUXURY_TYPE,
-  // CULTURAL_TYPE,
   CCL_TYPE,
   MEP_TYPE,
   CCB_TYPE,
@@ -282,7 +271,6 @@ const getRateTitle = (type) => {
   } else if (type === CULTURAL_TYPE) {
     return 'Cultural';
   } else if (type === CCL_TYPE) {
-    // return 'Contado con liquidación',
     return 'CCL';
   } else if (type === MEP_TYPE) {
     return 'MEP';
@@ -369,7 +357,11 @@ const getRateChange = (stat, include_symbol = false) => {
     const prev_value = stat[3];
     if (prev_value) {
       const value = getRateValue(stat);
-      const formatted_diff = formatRateChange(value - prev_value, false);
+      // rounded to cents, a sub cent difference would print a sign on 0,00
+      const formatted_diff = formatRateChange(
+        _.round(value - prev_value, FRACTION_DIGITS),
+        false,
+      );
       if (formatted_diff) {
         str.push(formatted_diff);
       }
