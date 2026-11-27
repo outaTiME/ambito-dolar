@@ -18,7 +18,7 @@ import { getKind, useKindItems } from '@/config/kinds';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
-const SpreadCardItemView = ({ rateType, nominalValue, percentageValue }) => {
+const SpreadCardItemView = ({ rateType, change, rowChange, colorChange }) => {
   const { theme, fonts } = Helper.useTheme();
   return (
     <View
@@ -45,7 +45,7 @@ const SpreadCardItemView = ({ rateType, nominalValue, percentageValue }) => {
         ]}
         numberOfLines={1}
       >
-        {nominalValue}
+        {change}
       </Text>
       <Text
         style={[
@@ -53,20 +53,23 @@ const SpreadCardItemView = ({ rateType, nominalValue, percentageValue }) => {
           {
             // same share as the victory chart header, of the row without its gaps
             flex: 35,
-            color: Helper.getChangeColor(percentageValue, theme),
+            color: Helper.getChangeColor(colorChange, theme),
             textAlign: 'right',
           },
         ]}
         numberOfLines={1}
         ellipsizeMode="middle"
       >
-        {AmbitoDolar.getRateChange(percentageValue, true)}
+        {rowChange}
       </Text>
     </View>
   );
 };
 
 const Spreads = ({ type, stat }) => {
+  // the same formats as a rate detail
+  const { formatChange, getViewProps } = getKind('rates');
+  const { formatRowChange, getColorChange } = getViewProps();
   const rates = Helper.useRates(true);
   const rateValue = AmbitoDolar.getRateValue(stat);
   // every available rate carries stats, getAvailableRates drops the rest
@@ -76,20 +79,20 @@ const Spreads = ({ type, stat }) => {
       const itemRateValue = AmbitoDolar.getRateValue(
         _.last(rates[itemType].stats),
       );
-      // calculate from open / close rate and truncate
-      const rateChangePercent = AmbitoDolar.getNumber(
-        (rateValue / itemRateValue - 1) * 100,
-      );
-      const rateChange = AmbitoDolar.getRateChange(
-        [null, rateValue, null, itemRateValue],
-        true,
-      );
+      // the other rate stands as the previous close, the change truncated
+      const spreadStat = [
+        null,
+        rateValue,
+        AmbitoDolar.getNumber((rateValue / itemRateValue - 1) * 100),
+        itemRateValue,
+      ];
       return (
         <SpreadCardItemView
           {...{
             rateType: itemType,
-            nominalValue: rateChange,
-            percentageValue: rateChangePercent,
+            change: formatChange(itemType, spreadStat),
+            rowChange: formatRowChange(spreadStat),
+            colorChange: getColorChange(spreadStat),
           }}
           key={itemType}
         />
