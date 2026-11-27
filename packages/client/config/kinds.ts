@@ -80,7 +80,7 @@ const getMarketDiff = (type, stat) => {
   return close == null ? 0 : _.round(stat[1] - close, decimals);
 };
 
-// the detail summary shows the difference alone, a row drops the arrow of the card, same as the rates
+// the detail summary shows the difference alone, the card and the rows carry the arrow, same as the rates
 const formatMarketChange = (type, stat, mode = 'card') => {
   const { decimals = 2, points } = getMarket(type);
   const diff = getMarketDiff(type, stat);
@@ -92,11 +92,8 @@ const formatMarketChange = (type, stat, mode = 'card') => {
   }
   // a percentage moves in points, the others in percent
   const text = points ? value : AmbitoDolar.formatRateChange(stat[2]);
-  if (mode === 'row') {
-    return text;
-  }
   const symbol = diff === 0 ? '=' : diff > 0 ? '↑' : '↓';
-  return `${text} ${symbol}`;
+  return text && `${text} ${symbol}`;
 };
 
 // the first range is the stats already in the payload, the rest come from the historical file
@@ -167,7 +164,7 @@ const KINDS = {
     getViewProps: (type) => ({
       formatValue: (value) => formatMarketValue(type, value),
       formatChange: (stat) => formatMarketChange(type, stat),
-      formatRowChange: (stat) => formatMarketChange(type, stat, 'row'),
+      formatRowChange: (stat) => formatMarketChange(type, stat),
       formatAxis: (value) => formatMarketAxis(type, value),
       // up is bad news on an inverse market, so the colors swap
       getColorChange: (stat) =>
