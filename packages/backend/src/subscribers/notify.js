@@ -23,8 +23,6 @@ const MIN_CLIENT_VERSIONS = {
   [AmbitoDolar.CCB_TYPE]: MIN_CLIENT_VERSION_FOR_CCB,
   [AmbitoDolar.SAVING_TYPE]: MIN_CLIENT_VERSION_FOR_SAVING,
   [AmbitoDolar.QATAR_TYPE]: MIN_CLIENT_VERSION_FOR_QATAR,
-  // [AmbitoDolar.LUXURY_TYPE]: MIN_CLIENT_VERSION_FOR_QATAR,
-  // [AmbitoDolar.CULTURAL_TYPE]: MIN_CLIENT_VERSION_FOR_QATAR,
   [AmbitoDolar.BNA_TYPE]: MIN_CLIENT_VERSION_FOR_BNA,
   [AmbitoDolar.EURO_TYPE]: MIN_CLIENT_VERSION_FOR_EURO_AND_REAL,
   [AmbitoDolar.EURO_INFORMAL_TYPE]: MIN_CLIENT_VERSION_FOR_EURO_AND_REAL,
@@ -46,30 +44,35 @@ const getMessagesFromCurrentRate = (items, type, rates) => {
     const title = AmbitoDolar.getNotificationTitle(type);
     const messages = items.map(
       ({ push_token, app_version, notification_settings }) => {
-        const settings = AmbitoDolar.getNotificationSettings(
-          notification_settings,
-        )[type];
-        const rates_for_settings = _.pickBy(
-          rates,
-          (value, type) =>
-            AmbitoDolar.isNotificationRateEnabled(settings, type) &&
-            !(
-              MIN_CLIENT_VERSIONS[type] &&
-              Shared.isSemverLt(app_version, MIN_CLIENT_VERSIONS[type])
-            ),
-        );
-        const body = Shared.getBodyMessage(rates_for_settings);
-        if (body) {
-          return getMessage({
-            to: push_token,
-            title,
-            body,
-            // internal
-            source: {
-              push_token,
-              app_version,
-            },
-          });
+        // a malformed row is skipped and never empties the batch
+        try {
+          const settings = AmbitoDolar.getNotificationSettings(
+            notification_settings,
+          )[type];
+          const rates_for_settings = _.pickBy(
+            rates,
+            (value, type) =>
+              AmbitoDolar.isNotificationRateEnabled(settings, type) &&
+              !(
+                MIN_CLIENT_VERSIONS[type] &&
+                Shared.isSemverLt(app_version, MIN_CLIENT_VERSIONS[type])
+              ),
+          );
+          const body = Shared.getBodyMessage(rates_for_settings);
+          if (body) {
+            return getMessage({
+              to: push_token,
+              title,
+              body,
+              // internal
+              source: {
+                push_token,
+                app_version,
+              },
+            });
+          }
+        } catch {
+          return undefined;
         }
       },
     );
@@ -87,7 +90,7 @@ const getMessagesFromCurrentRate = (items, type, rates) => {
 
 const checkForSetting = (notification_settings = {}, type) => {
   const settings = AmbitoDolar.getNotificationSettings(notification_settings);
-  return settings.enabled === true && settings[type].enabled === true;
+  return settings.enabled === true && settings[type]?.enabled === true;
 };
 
 const sendPushNotifications = async (
@@ -115,15 +118,6 @@ const sendPushNotifications = async (
   const tickets = [];
   if (items.length > 0) {
     const messages = [];
-    /* items = _.chain(items)
-      // leave the most updated devices on top (newest settings first)
-      .orderBy(
-        ({ last_update }) => AmbitoDolar.getTimezoneDate(last_update).valueOf(),
-        ['desc'],
-      )
-      // exclude duplicates (removing from below)
-      .uniqBy('push_token')
-      .value(); */
     if (body_message) {
       const { push_token, app_version } = items[0];
       // single item only allowed (push_token as parameter)
@@ -145,12 +139,6 @@ const sendPushNotifications = async (
       );
       messages.push(...(await getMessagesFromCurrentRate(items, type, rates)));
     }
-    /* console.info(
-      'Generated messages',
-      JSON.stringify({
-        amount: messages.length,
-      })
-    ); */
     const expo_start_time = Date.now();
     if (messages.length > 0) {
       const expo = Shared.getExpoClient();
