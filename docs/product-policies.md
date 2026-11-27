@@ -41,9 +41,14 @@ interval from `getPollInterval` in `packages/client/utilities/Polling.ts`.
 - **The cadence gate lives inside `fetchRates`, not in the effects**, so every trigger shares it.
   Callers bypassing it with `{ force: true }`: the store clear, the retry button, the connectivity
   listener and a push, received with the app open or tapped.
-- **`historical_rates` is persisted on purpose.** It draws yesterday's chart when the refetch fails
-  instead of raising the alert, so never blacklist it out of the store to keep the blob small. Cost:
-  it rides along on every rewrite of the rates slice.
+- **`historical_rates` is persisted on purpose.** A type no update changed since its history was
+  fetched draws its longer ranges from it with no fetch, so an offline range tap raises no alert;
+  never blacklist it out of the store to keep the blob small. Cost: it rides along on every rewrite
+  of the rates slice.
+- **A rates update drops only the history of the types it changed**, the rest keeps drawing from
+  the cache. A history download behind the rates is left out for that type and the range keeps what
+  it drew. The history written before the rates and served `no-cache` prevents it, see
+  `packages/backend/AGENTS.md`.
 - **An empty screen belongs to the retry button.** With no rates in the store and a failed attempt
   behind it the tick does not run (not blocked): `useTickProvider` takes the same test
   `AppContainer` makes, so the interval stops exactly where the button appears. It resumes when the

@@ -6,6 +6,7 @@ import {
   PRUNE_RATES,
   PRUNE,
 } from '@/actions/types';
+import { dropBehind, dropChanged } from '@/utilities/History';
 
 const INITIAL_STATE = {
   rates: null,
@@ -15,7 +16,14 @@ const INITIAL_STATE = {
   historical_rates: null,
 };
 
-export default (state = INITIAL_STATE, { type, payload }) => {
+// an unchanged entry keeps its identity, its memoized card skips the update
+const keepEqual = (prev, next) =>
+  next &&
+  _.mapValues(next, (value, key) =>
+    _.isEqual(prev?.[key], value) ? prev[key] : value,
+  );
+
+const ratesReducer = (state = INITIAL_STATE, { type, payload }) => {
   switch (type) {
     case ADD_RATES: {
       const { rates, markets = null, updated_at, is_open } = payload;
@@ -31,21 +39,29 @@ export default (state = INITIAL_STATE, { type, payload }) => {
         return state;
       }
       // same identity so the rows do not re-render
+      const next_rates = same_rates
+        ? state.rates
+        : keepEqual(state.rates, rates);
+      const next_markets = same_markets
+        ? state.markets
+        : keepEqual(state.markets, markets);
       return {
         ...state,
-        rates: same_rates ? state.rates : rates,
-        markets: same_markets ? state.markets : markets,
+        rates: next_rates,
+        markets: next_markets,
         updated_at,
         is_open,
-        // the cached historical ends on the old stat, drop it so the next range refetches
-        historical_rates:
-          same_rates && same_markets ? state.historical_rates : null,
+        // rates and markets share the flat keys of the history
+        historical_rates: dropChanged(state.historical_rates, [
+          [state.rates, next_rates],
+          [state.markets, next_markets],
+        ]),
       };
     }
     case UPDATE_HISTORICAL_RATES:
       return {
         ...state,
-        historical_rates: payload,
+        historical_rates: dropBehind(payload, state.rates, state.markets),
       };
     case PRUNE_RATES:
     case PRUNE:
@@ -54,3 +70,5 @@ export default (state = INITIAL_STATE, { type, payload }) => {
       return state;
   }
 };
+
+export default ratesReducer;
