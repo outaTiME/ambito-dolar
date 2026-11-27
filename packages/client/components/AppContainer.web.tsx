@@ -106,14 +106,13 @@ const withStats =
 
 const StatView = ({ title, current, change }) => {
   const { theme, fonts } = Helper.useTheme();
-  const changeValue = parseFloat(change);
   const color = React.useMemo(
-    () => Helper.getChangeColor(changeValue, theme),
-    [changeValue, theme],
+    () => Helper.getChangeColor(change, theme),
+    [change, theme],
   );
   const change_fmt = React.useMemo(
-    () => AmbitoDolar.getRateChange(changeValue, true),
-    [changeValue],
+    () => AmbitoDolar.getRateChange(change, true),
+    [change],
   );
   return (
     <CardView>
@@ -208,7 +207,6 @@ const FundingContainer = compose(withStats)(({
           <StatView
             {...{
               title: 'Interacciones',
-              prev: events[0],
               current: events[1],
               change: events[2],
             }}
@@ -216,7 +214,6 @@ const FundingContainer = compose(withStats)(({
           <StatView
             {...{
               title: 'Nuevos usuarios',
-              prev: users[0],
               current: users[1],
               change: users[2],
             }}
@@ -224,7 +221,6 @@ const FundingContainer = compose(withStats)(({
           <StatView
             {...{
               title: 'Conversiones',
-              prev: conversions[0],
               current: conversions[1],
               change: conversions[2],
             }}

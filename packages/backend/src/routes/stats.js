@@ -30,6 +30,12 @@ export const handler = Shared.wrapHandler(async (event) => {
           .last()
           .chunk(3)
           .filter((stats) => stats.length === 3)
+          // same change as getNextRateStat, truncated from the two values
+          .map(([prev, curr]) => [
+            prev,
+            curr,
+            prev ? AmbitoDolar.getNumber((curr / prev - 1) * 100) : 0,
+          ])
           .value();
         if (date && users && events && conversions) {
           return {
