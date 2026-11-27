@@ -1,127 +1,44 @@
-import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
-import { Animated, View, StyleSheet, Platform } from 'react-native';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
 
 import FloatingEmoji from '@/components/FloatingEmoji';
 
-function useTimeout() {
-  const handle = useRef<any>(null);
-  const start = useCallback((func, ms) => {
-    handle.current = setTimeout(func, ms);
-  }, []);
-  const stop = useCallback(() => {
-    if (handle.current) {
-      clearTimeout(handle.current);
-    }
-  }, []);
-  useEffect(() => () => stop(), [stop]);
-  return [start, stop, handle] as const;
-}
+const DURATION = 750;
+const EMPTY = [];
 
-const EMPTY_ARRAY: any[] = [];
-const getEmoji = (emojis) => Math.floor(Math.random() * emojis.length);
-const getRandomNumber = (min, max) => Math.random() * (max - min) + min;
-
-const FloatingEmojis = ({
-  centerVertically,
-  children,
-  disableHorizontalMovement,
-  disableVerticalMovement,
-  distance = 130,
-  duration = 2000,
-  emojis = ['💸'],
-  fadeOut = true,
-  marginTop,
-  opacity = 1,
-  opacityThreshold,
-  range: [rangeMin, rangeMax] = [0, 80],
-  scaleTo = 1,
-  setOnNewEmoji,
-  size = 30,
-  wiggleFactor = 0.5,
-  style,
-  disableMoneyMouthFace,
-  ...props
-}) => {
-  const emojisArray = useMemo(
-    () => (Array.isArray(emojis) ? emojis : [emojis]),
-    [emojis],
-  );
-  const [floatingEmojis, setEmojis] = useState(EMPTY_ARRAY);
-  const [startTimeout, stopTimeout] = useTimeout();
-  const clearEmojis = useCallback(() => setEmojis(EMPTY_ARRAY), []);
-  // emoji not available on older android versions
-  const hideMoneyMouthFace =
-    disableMoneyMouthFace ||
-    (Platform.OS === 'android' && Platform.Version < 24);
-  const onNewEmoji = useCallback(
-    (x, y) => {
-      // Set timeout to automatically clearEmojis after the latest one has finished animating
-      stopTimeout();
-      startTimeout(clearEmojis, duration * 1.1);
-      setEmojis((existingEmojis) => {
-        const newEmoji = {
-          // if a user has smashed the button 7 times, they deserve a 🤑 money mouth face
-          emojiToRender:
-            (existingEmojis.length + 1) % 7 === 0 && !hideMoneyMouthFace
-              ? '🤑'
-              : emojisArray.length === 1
-                ? emojisArray[0]
-                : emojisArray[getEmoji(emojisArray)],
-          x:
-            x !== undefined
-              ? x - getRandomNumber(-20, 20)
-              : getRandomNumber(rangeMin, rangeMax),
-          y: y || 0,
-        };
-        return [...existingEmojis, newEmoji];
-      });
-    },
-    [
-      clearEmojis,
-      hideMoneyMouthFace,
-      duration,
-      emojisArray,
-      rangeMin,
-      rangeMax,
-      startTimeout,
-      stopTimeout,
-    ],
-  );
-  useEffect(() => {
-    setOnNewEmoji?.(onNewEmoji);
-    return () => setOnNewEmoji?.(undefined);
-  }, [setOnNewEmoji, onNewEmoji]);
+const FloatingEmojis = ({ children }) => {
+  const [emojis, setEmojis] = React.useState<any[]>(EMPTY);
+  // clear once the latest one finished animating, the same empty array ends the loop
+  React.useEffect(() => {
+    // a tap landing before this cleanup keeps its emoji
+    const timeout = setTimeout(
+      () => setEmojis((current) => (current === emojis ? EMPTY : current)),
+      DURATION * 1.1,
+    );
+    return () => clearTimeout(timeout);
+  }, [emojis]);
+  const onNewEmoji = (x) =>
+    setEmojis((existing) => [
+      ...existing,
+      {
+        // if a user has smashed the button 7 times, they deserve a money mouth face
+        emoji: (existing.length + 1) % 7 === 0 ? '🤑' : '💸',
+        x: x - (Math.random() * 40 - 20),
+      },
+    ]);
   return (
-    <View style={[{ zIndex: 1 }, style]} {...props}>
-      {typeof children === 'function' ? children({ onNewEmoji }) : children}
-      <Animated.View
-        style={{
-          pointerEvents: 'none',
-          opacity,
-          ...StyleSheet.absoluteFill,
-        }}
-      >
-        {floatingEmojis.map(({ emojiToRender, x, y }, index) => (
+    <View style={{ zIndex: 1 }}>
+      {children({ onNewEmoji })}
+      <View style={[StyleSheet.absoluteFill, { pointerEvents: 'none' }]}>
+        {emojis.map(({ emoji, x }, index) => (
           <FloatingEmoji
-            centerVertically={centerVertically}
-            disableHorizontalMovement={disableHorizontalMovement}
-            disableVerticalMovement={disableVerticalMovement}
-            distance={Math.ceil(distance)}
-            duration={duration}
-            emoji={emojiToRender}
-            fadeOut={fadeOut}
-            index={index}
-            key={`${x}${y}`}
+            key={x}
+            {...{ emoji, index }}
             left={x}
-            marginTop={marginTop}
-            opacityThreshold={opacityThreshold}
-            scaleTo={scaleTo}
-            size={size}
-            top={y}
-            wiggleFactor={wiggleFactor}
+            duration={DURATION}
           />
         ))}
-      </Animated.View>
+      </View>
     </View>
   );
 };

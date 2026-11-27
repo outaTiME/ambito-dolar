@@ -47,7 +47,7 @@ export default function ModalsLayout() {
       <Stack.Screen
         name="customize-rates/index"
         options={{
-          title: Helper.getScreenTitle(I18n.t('customize_rates')),
+          title: I18n.t('customize_rates'),
           ...doneOptions,
         }}
       >
@@ -56,7 +56,7 @@ export default function ModalsLayout() {
       <Stack.Screen
         name="customize-markets/index"
         options={{
-          title: Helper.getScreenTitle(I18n.t('markets')),
+          title: I18n.t('markets'),
           ...doneOptions,
         }}
       >
@@ -65,7 +65,7 @@ export default function ModalsLayout() {
       <Stack.Screen
         name="customize-rates/order"
         options={{
-          title: Helper.getScreenTitle(I18n.t('rate_order')),
+          title: I18n.t('rate_order'),
         }}
       />
     </Stack>

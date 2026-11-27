@@ -1,6 +1,5 @@
-import { useAppState } from '@react-native-community/hooks';
+import { useAppState as useCommunityAppState } from '@react-native-community/hooks';
 
-export default (state) => {
-  const currentAppState = useAppState();
-  return state ? currentAppState === state : currentAppState;
-};
+const useAppState = (state) => useCommunityAppState() === state;
+
+export default useAppState;

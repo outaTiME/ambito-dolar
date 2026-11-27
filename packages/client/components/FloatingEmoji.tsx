@@ -8,107 +8,56 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-const FloatingEmoji = ({
-  centerVertically,
-  disableHorizontalMovement,
-  disableVerticalMovement,
-  distance,
-  duration,
-  emoji,
-  fadeOut,
-  index,
-  left,
-  marginTop,
-  opacityThreshold,
-  scaleTo,
-  size,
-  top,
-  wiggleFactor,
-}) => {
-  const TextComponent = Text as any;
+const DISTANCE = 130;
+const SIZE = 40;
+
+const FloatingEmoji = ({ emoji, index, left, duration }) => {
   const animation = useSharedValue(0);
   useLayoutEffect(() => {
-    animation.value = withTiming(1, {
-      duration,
-      easing: Easing.linear,
-    });
+    animation.set(withTiming(1, { duration, easing: Easing.linear }));
   }, []);
-
-  const animatedStyle = useAnimatedStyle<any>(() => {
-    const progress = interpolate(animation.value, [0, 1], [0, distance]);
-    const opacity = interpolate(
-      progress,
-      [0, distance * (opacityThreshold ?? 0.5), distance - Number(size)],
-      [1, fadeOut ? 0.89 : 1, fadeOut ? 0 : 1],
-    );
+  const animatedStyle = useAnimatedStyle(() => {
+    const progress = animation.get() * DISTANCE;
     const rotate =
       interpolate(
         progress,
-        [0, distance / 4, distance / 3, distance / 2, distance],
+        [0, DISTANCE / 4, DISTANCE / 3, DISTANCE / 2, DISTANCE],
         [0, -2, 0, 2, 0],
       ) + 'deg';
     const scale = interpolate(
       progress,
-      [0, 15, 30, 50, distance],
-      [0, 1.2, 1.1, 1, scaleTo],
+      [0, 15, 30, 50, DISTANCE],
+      [0, 1.2, 1.1, 1, 0],
     );
-    const everyThirdEmojiMultiplier = index % 3 === 0 ? 3 : 2;
-    const everySecondEmojiMultiplier = index % 2 === 0 ? -1 : 1;
-    // Horizontal movement
-    const translateXComponentA =
-      animation.value *
-      Number(size) *
-      everySecondEmojiMultiplier *
-      everyThirdEmojiMultiplier;
-    // "Wiggle" calculations
-    const wiggleMultiplierA = Math.sin(progress * (distance / 23.3));
-    const wiggleMultiplierB = interpolate(
-      progress,
-      [0, distance / 10, distance],
-      [
-        10 * (wiggleFactor ?? 1),
-        6.9 * (wiggleFactor ?? 1),
-        4.2137 * (wiggleFactor ?? 1),
-      ],
-    );
-    const translateXComponentB = wiggleMultiplierA * wiggleMultiplierB;
-    const translateX = disableHorizontalMovement
-      ? 0
-      : translateXComponentA + translateXComponentB;
-    // Vertical movement
-    const translateY = disableVerticalMovement ? 0 : -progress;
+    // every other emoji drifts to the other side, every third one further
+    const translateX =
+      animation.get() *
+      SIZE *
+      (index % 2 === 0 ? -1 : 1) *
+      (index % 3 === 0 ? 3 : 2);
     return {
-      opacity,
-      transform: [{ rotate }, { scale }, { translateX }, { translateY }],
+      transform: [
+        { rotate },
+        { scale },
+        { translateX },
+        { translateY: -progress },
+      ],
     };
-  }, []);
+  });
   return (
-    <Animated.View
-      style={[
-        {
-          left,
-          marginTop,
-          position: 'absolute',
-          top: centerVertically ? undefined : (top ?? size * -0.5),
-        },
-        animatedStyle,
-      ]}
-    >
-      <TextComponent
+    <Animated.View style={[{ left, position: 'absolute' }, animatedStyle]}>
+      <Text
         style={{
-          fontSize: size,
+          fontSize: SIZE,
           includeFontPadding: false,
           // solid color for android to avoid translucent text
           color: '#000',
         }}
-        letterSpacing="zero"
-        lineHeight="none"
       >
         {emoji}
-      </TextComponent>
+      </Text>
     </Animated.View>
   );
 };
 
-const neverRerender = () => true;
-export default React.memo(FloatingEmoji, neverRerender);
+export default React.memo(FloatingEmoji);

@@ -7,11 +7,9 @@ import FixedScrollView from '@/components/FixedScrollView';
 import MessageView from '@/components/MessageView';
 import withContainer from '@/components/withContainer';
 import I18n from '@/config/I18n';
-import {
-  formatProductPrice,
-  useDonationProducts,
-} from '@/hooks/useDonationProducts';
+import { useDonationProducts } from '@/hooks/useDonationProducts';
 import { useDonationPurchase } from '@/hooks/useDonationPurchase';
+import { formatProductPrice } from '@/utilities/Donation';
 
 const DonateScreen = () => {
   const { products } = useDonationProducts();
@@ -33,7 +31,6 @@ const DonateScreen = () => {
               title={I18n.t(`donate_product_${product.identifier}`, {
                 defaultValue: product.title,
               })}
-              useSwitch={false}
               chevron={false}
               value={formatProductPrice(product)}
               onAction={

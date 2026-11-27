@@ -1,146 +1,38 @@
-import * as React from 'react';
-import { useMemo } from 'react';
 import { TapGestureHandler, State } from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
+  withDelay,
   withSpring,
-  runOnJS,
 } from 'react-native-reanimated';
 
-export default ({
-  children,
-  disabled = false,
-  noBounce = false,
-  onPress,
-  activeScale = 0.95,
-  springConfig = {
-    damping: 10,
-    mass: 1,
-    stiffness: 300,
-  },
-  contentContainerStyle,
-  delayLongPress = 800,
-  delayActiveScale = 0,
-  onLongPress,
-  immediatePress = true,
-  duration = 160,
-}) => {
-  const onLongPressTimeoutId = useSharedValue<any>(null);
-  const activeScaleTimeoutRef = React.useRef<any>(null);
-  const endScaleTimeoutRef = React.useRef<any>(null);
-  React.useEffect(
-    () => () => {
-      if (activeScaleTimeoutRef.current) {
-        clearTimeout(activeScaleTimeoutRef.current);
-      }
-      if (endScaleTimeoutRef.current) {
-        clearTimeout(endScaleTimeoutRef.current);
-      }
-      if (onLongPressTimeoutId.value !== null) {
-        clearTimeout(Number(onLongPressTimeoutId.value));
-      }
-    },
-    [onLongPressTimeoutId],
-  );
+const ACTIVE_SCALE = 0.95;
+const SPRING_CONFIG = { damping: 10, mass: 1, stiffness: 300 };
+
+const Bounceable = ({ children, onPress }) => {
   const scale = useSharedValue(1);
-  const isActive = useSharedValue(0);
-  const sz = useAnimatedStyle(() => {
-    'worklet';
-    return {
-      transform: [
-        {
-          scale: scale.value,
-        },
-      ],
-    };
-  });
-  const beginScale = () => {
-    scale.value = withSpring(activeScale, springConfig);
-  };
-  const endScale = () => {
-    // clearing up
-    isActive.value = 0;
-    if (onLongPressTimeoutId.value !== null) {
-      clearTimeout(Number(onLongPressTimeoutId.value));
-      onLongPressTimeoutId.value = null;
-    }
-    scale.value = withSpring(1, springConfig);
-  };
-  const Children = useMemo(
-    () =>
-      React.createElement(
-        Animated.View,
-        { style: [contentContainerStyle, sz] },
-        children,
-      ),
-    [contentContainerStyle, sz, children],
-  );
-  if (noBounce) {
-    return Children;
-  }
-  return React.createElement(
-    TapGestureHandler,
-    {
-      maxDurationMs: 99999999,
-      shouldCancelWhenOutside: true,
-      onHandlerStateChange: ({ nativeEvent: { state, x, y } }) => {
-        if (disabled) {
-          return;
-        }
+  const style = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.get() }],
+  }));
+  return (
+    <TapGestureHandler
+      maxDurationMs={99999999}
+      shouldCancelWhenOutside
+      onHandlerStateChange={({ nativeEvent: { state, x } }) => {
         if (state === State.BEGAN) {
-          isActive.value = 1;
-          // delaying scale beginning
-          if (delayActiveScale <= 0) {
-            beginScale();
-          } else {
-            activeScaleTimeoutRef.current = setTimeout(() => {
-              if (isActive.value === 1) {
-                beginScale();
-              }
-              activeScaleTimeoutRef.current = null;
-            }, delayActiveScale);
-          }
-          if (onLongPress) {
-            onLongPressTimeoutId.value = setTimeout(() => {
-              if (isActive.value === 1) {
-                endScale();
-                runOnJS(onLongPress)(x, y);
-              }
-            }, delayLongPress + delayActiveScale);
-          }
-          return;
+          scale.set(withSpring(ACTIVE_SCALE, SPRING_CONFIG));
+        } else if (state === State.END) {
+          // the press lands right away, the scale settles a beat later
+          scale.set(withDelay(50, withSpring(1, SPRING_CONFIG)));
+          onPress(x);
+        } else if (state !== State.ACTIVE) {
+          scale.set(withSpring(1, SPRING_CONFIG));
         }
-        if (state === State.END) {
-          if (onPress && isActive.value === 1) {
-            // mimicing bounce effect if delay active scale is set
-            if (delayActiveScale > 0) {
-              beginScale();
-            }
-            endScaleTimeoutRef.current = setTimeout(() => {
-              endScale();
-              if (!immediatePress) {
-                runOnJS(onPress)(x, y);
-              }
-              endScaleTimeoutRef.current = null;
-            }, 50);
-            if (immediatePress) {
-              runOnJS(onPress)(x, y);
-            }
-            return;
-          }
-          endScale(); // ending scaling here just in case
-          return;
-        }
-        if (
-          state === State.UNDETERMINED ||
-          state === State.FAILED ||
-          state === State.CANCELLED
-        ) {
-          endScale();
-        }
-      },
-    },
-    Children,
+      }}
+    >
+      <Animated.View style={style}>{children}</Animated.View>
+    </TapGestureHandler>
   );
 };
+
+export default Bounceable;

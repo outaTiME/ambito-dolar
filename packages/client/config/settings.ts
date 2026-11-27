@@ -21,7 +21,6 @@ const BORDER_RADIUS = IS_LIQUID_GLASS ? 16 : PADDING / 2;
 const APP_ICON_RADIUS_RATIO = 0.2237;
 const BORDER_WIDTH = 1;
 const MAX_FONT_SIZE_MULTIPLIER = 1.2;
-const SPACE_SEPARATOR = ' ';
 const DASH_SEPARATOR = '‒';
 const MAX_DAYS_FOR_REVIEW = 5;
 // TODO: leave 6 days like the source website?
@@ -31,8 +30,6 @@ const FOREGROUND_TOAST_WINDOW = 10 * 1000;
 // the backend writes every 5 minutes, a minute is already finer than that
 const RATES_REFRESH_INTERVAL = 60 * 1000;
 const ANIMATION_DURATION = 250;
-// half from longPress default
-// const INTERACTION_DELAY = 185;
 const INTERACTION_DELAY = 120;
 const ICON_SIZE = 24;
 const SOCIAL_ICON_SIZE = 17;
@@ -57,9 +54,6 @@ const {
     },
   },
 } = Constants;
-// force local fixtures
-// const RATES_URI = null;
-// const HISTORICAL_RATES_URI = null;
 const APP_COPYRIGHT = `© ${new Date().getFullYear()} ${APP_NAME}`;
 const APP_DOMAIN = 'ambito-dolar.app';
 const WEBSITE_URL = `https://${APP_DOMAIN}`;
@@ -86,8 +80,6 @@ const Settings: any = {
   CONTENT_TOP_SHRINK_STYLE: IS_LIQUID_GLASS
     ? { marginTop: -CONTENT_MARGIN / 1.5 }
     : null,
-  NEW_HEADER_SCHEME: false,
-  HEADER_EPHEMERAL_CONCAT: true,
   MAX_FONT_SIZE_MULTIPLIER,
   RATES_URI,
   HISTORICAL_RATES_URI,
@@ -100,7 +92,6 @@ const Settings: any = {
     ios: REVENUECAT_IOS_API_KEY,
     android: REVENUECAT_ANDROID_API_KEY,
   }),
-  SPACE_SEPARATOR,
   DASH_SEPARATOR,
   MAX_DAYS_FOR_REVIEW,
   MAX_NUMBER_OF_STATS,
@@ -139,7 +130,7 @@ const Settings: any = {
   },
   getBackgroundColor(theme, alternative = false, modal = false) {
     if (theme === 'dark') {
-      if (modal && Platform.OS === 'ios' /* && IS_IPAD */) {
+      if (modal && Platform.OS === 'ios') {
         // systemGray6
         return 'rgb(28,28,30)';
       }
@@ -149,7 +140,7 @@ const Settings: any = {
   },
   getContentColor(theme, alternative = false, modal = false) {
     if (theme === 'dark') {
-      if (modal && Platform.OS === 'ios' /* && IS_IPAD */) {
+      if (modal && Platform.OS === 'ios') {
         // systemGray5
         return 'rgb(44,44,46)';
       }
@@ -161,7 +152,7 @@ const Settings: any = {
   getStrokeColor(theme, soft = false, modal = false) {
     if (soft === true) {
       if (theme === 'dark') {
-        if (modal && Platform.OS === 'ios' /* && IS_IPAD */) {
+        if (modal && Platform.OS === 'ios') {
           // systemGray4
           return 'rgb(58,58,60)';
         }
@@ -172,17 +163,15 @@ const Settings: any = {
       return 'rgb(229,229,234)';
     }
     if (theme === 'dark') {
-      if (modal && Platform.OS === 'ios' /* && IS_IPAD */) {
+      if (modal && Platform.OS === 'ios') {
         // systemGray3
         return 'rgb(72,72,74)';
       }
       // systemGray4
       return 'rgb(58,58,60)';
-      // return 'rgba(56, 56, 58, 1.0)';
     }
     // systemGray4
     return 'rgb(209,209,214)';
-    // return 'rgba(198, 198, 200, 1.0)';
   },
   // M3 pressed state layer .12 (PlatformPressable default .32 is M2)
   getRippleColor(theme) {
@@ -193,10 +182,8 @@ const Settings: any = {
     if (Platform.OS === 'ios') {
       if (theme === 'dark') {
         return 'rgba(84, 84, 88, 0.6)';
-        // return 'rgba(255,255,255,0.15)';
       }
       return 'rgba(60, 60, 67, 0.29)';
-      // return 'rgba(0,0,0,0.25)';
     }
     return this.getStrokeColor(theme);
   },

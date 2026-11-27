@@ -10,16 +10,20 @@ bypass.
   filters by product category, so a subscription dropped into the current offering would
   render and the note would lie. Keep it consumables only.
 - The offering is the catalog and the dashboard is where the ladder changes, with no release. A
-  package removed from it also drops its key from `priceMap`, so past transactions of that product
-  stop counting in `computeLifetime`, and a donor whose reduced total falls into a lower step gets
-  re-asked sooner. Add steps, do not remove them.
+  package's score is its position in the offering sorted by price, so adding one below, removing one
+  or a price change that crosses another moves the score of the purchases above it in
+  `computeLifetime`, a removed one scores 1, and one added on top leaves the rest as they were. A
+  donor whose score falls into a lower step gets re-asked sooner. Add steps on top, do not remove
+  them or move a price past another.
 - Cooldown in distinct usage days, not wall-clock. Heavy users steady cadence, casual users + sleepers respected.
-- Both schedules and the checks applying them, `getDonationCooldown` and `getDonationReAsk`, live in `packages/client/utilities/Donation.ts`, tested in `packages/client/test.js`. `getCooldownDays` governs the first appearance and every post-dismiss wait: 15, 30, 45, 60 and 75 usage days, capped. `getReAskMs` governs the ask after a donation, date based so a donor is not penalized for low usage, with the one exception spelled out further down: 90, 180 or 360 days for a total donated under 2, under 10, or 10 and over. The top step stretches the wait, it does not end it, and there is no amount that stops the asking.
+- Both schedules and the checks applying them, `getDonationCooldown` and `getDonationReAsk`, live in `packages/client/utilities/Donation.ts`, tested in `packages/client/test.js`. `getCooldownDays` governs the first appearance and every post-dismiss wait: 15, 30, 45, 60 and 75 usage days, capped. `getReAskMs` governs the ask after a donation, date based so a donor is not penalized for low usage, with the one exception spelled out further down: 90, 180 or 360 days for a lifetime score under 2, under 4, or 4 and over. The top step stretches the wait, it does not end it, and there is no score that stops the asking.
 - The re-ask measures from `customerInfo.requestDate`, the server time of that snapshot, and the device clock only when it is missing. A clock months ahead would re-ask a donor the next day, one behind would never re-ask. A cached snapshot carries an older time, so it can only push the ask to the next usage day and never bring it forward.
-- Forced opens via Developer screen bypass cooldown but don't increment dismiss counter.
+- Forced opens via Developer screen bypass the cooldown and the re-ask but don't increment dismiss counter.
 - An unattended build (`Settings.UNATTENDED`, the local screenshot and e2e builds) opens it forced
   only, never by cooldown, a run would capture it or break a test. It lists the mock products of
-  `packages/client/hooks/useDonationProducts.ts` and Settings shows Donar with no store key.
+  `packages/client/hooks/useDonationProducts.ts` and Settings shows Donar with no store key. Without
+  a key `Purchases.configure` throws and `purchasesConfigured` stays false, so not even the forced
+  open shows there.
 - The modal is the `packages/client/app/donate.tsx` route, a native `formSheet` with `fitToContents`
   opened by `goToDonateModal()`. `withAppDonation` in `packages/client/components/AppContainer.tsx`
   only decides when, and waits for valid rates: the initial screen mounts no navigator, `navigate`
@@ -48,7 +52,7 @@ bypass.
   the close spends the cooldown as usual.
 - Only two persisted state fields: `ignore_donation_days_used` (snapshot of `days_used` at last dismiss), `ignore_donation_count` (consecutive dismisses, resets on donate). New fields only with strong reason.
 - The usage day gate runs before the re-ask, so a donor under 15 usage days waits for both. Donating resets the snapshot to `0` and not to the current `days_used`, so `elapsedDays` becomes the whole history and anyone past 15 days clears it at once. The deviation from "never penalized" only reaches someone who donated that early, and it asks them less rather than more.
-- `computeLifetime` sums today's prices in the store's own currency, and the 2 and 10 thresholds read as USD. A storefront in another currency applies the same numeric thresholds without converting, so the step a donor lands on follows the raw number and not what it is worth. `currencyCode` comes back from the catalog and nothing reads it. `formatProductPrice` and the Statistics total use the app currency format labelled `US$`, on purpose, so prices read like the rest of the app. `price` comes in the store currency: the products are defined in USD, each store sets the local price per country, and Argentina buys in USD on both. Do not switch to the store `priceString`, its format does not match the app.
+- `computeLifetime` sums a score per purchase, the product position in the current offering sorted by price (small 1 to extra large 4). A product the store fails to resolve drops out of the offering for that session and shifts the positions above it down. Scores keep the cadence out of the store currency, `price` comes in the buyer's currency and no transaction carries a USD amount. `formatProductPrice` in `packages/client/utilities/Donation.ts` formats ARS, USD, EUR and BRL with `formatCurrency` of `packages/core`, any other currency shows the RevenueCat `priceString` untouched: Play in Argentina sends `price: 1480.05`, `currencyCode: ARS`, `priceString: $ 1.480,05`. `getProducts` returns the same `PurchasesStoreProduct` with the offering context null, and needs `NON_SUBSCRIPTION` for these consumables. Statistics shows the donation count and the last one, no total, since a sum mixes currencies.
 - The donation history belongs to `installation_id`, the RevenueCat App User ID, and RevenueCat holds
   a store account's purchases for one App User ID at a time. The id is persisted in the app
   container, so an app update keeps it and a clean install mints a new one that reads zero, which is
@@ -69,7 +73,7 @@ bypass.
   icloud keychain is the one technique that works, ios only and a native module.
 - When someone asks for their donations back, transfer by Order ID from the RevenueCat dashboard.
 - A purchase goes through `useDonationPurchase` in `packages/client/hooks/useDonationPurchase.ts`, one at a time, from the `/donate` route and `packages/client/screens/DonateScreen.tsx`. Settings keeps its own guard, its wait also covers loading the products.
-- `purchaseDonation`, in `packages/client/hooks/useDonationPurchase.ts`, resolves `true` once charged and reports any failure itself, callers only branch on it. A pending purchase (ask to buy, a pending store payment) rejects with `PAYMENT_PENDING_ERROR` and is not a failure: no alert and no Sentry. Its close still counts as a dismiss on purpose: nothing registers a donation until the transaction lands, so a close that spent no cooldown would ask again on the next usage day while the approval is pending. Once it lands the re-ask gate reads the transaction.
+- `purchaseDonation`, in `packages/client/hooks/useDonationPurchase.ts`, resolves `true` once charged, `false` otherwise, and reports every failure itself except a cancel, callers only branch on it. A pending purchase (ask to buy, a pending store payment) makes the store reject with `PAYMENT_PENDING_ERROR` and is not a failure: no alert and no Sentry. Its close still counts as a dismiss on purpose: nothing registers a donation until the transaction lands, so a close that spent no cooldown would ask again on the next usage day while the approval is pending. Once it lands the re-ask gate reads the transaction.
 - A failed boot fetch of the catalog leaves no dep changed, so `withAppDonation` retries on the next foreground, through `ensureProducts` of `useDonationProducts`. The retry lives there and not in the hook, every screen using the hook would re-render on each app state change. Without it a launch without network skips the automatic modal for as long as the process lives.
 - Clearing the rates removes the navigator rendered inside `AppContainer`, so an open donation route
   unmounts and records a dismiss unless it was forced, a purchase is in flight or a purchase

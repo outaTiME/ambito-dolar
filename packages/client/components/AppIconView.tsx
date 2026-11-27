@@ -3,11 +3,8 @@ import { Platform, View } from 'react-native';
 
 import Settings from '@/config/settings';
 
-export default ({ half = false, ...props }) => {
-  let size = Platform.OS === 'web' ? 62 : 72;
-  if (half) {
-    size = size / 2;
-  }
+const AppIconView = () => {
+  const size = Platform.OS === 'web' ? 62 : 72;
   return (
     <View
       style={{
@@ -24,8 +21,9 @@ export default ({ half = false, ...props }) => {
           height: size,
         }}
         source={require('../assets/about-icon-borderless.png')}
-        {...props}
       />
     </View>
   );
 };
+
+export default AppIconView;

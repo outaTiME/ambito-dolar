@@ -18,7 +18,7 @@ import { HeaderComponent, FooterComponent } from '@/components/FixedFlatList';
 import FixedScrollView from '@/components/FixedScrollView';
 import withContainer from '@/components/withContainer';
 import I18n from '@/config/I18n';
-import { getKind } from '@/config/kinds';
+import { getKind, useKindItems } from '@/config/kinds';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 import { goToRateOrder } from '@/utilities/Navigation';
@@ -89,8 +89,8 @@ const GridItem = ({ kind, id, isModal }) => {
 };
 
 const CustomizeRatesScreen = ({ kind, isModal }) => {
-  const { useItems, typesKey, hasOrder, updateTypes, restore } = getKind(kind);
-  const rates = useItems();
+  const { typesKey, hasOrder, updateTypes, restore } = getKind(kind);
+  const rates = useKindItems(kind);
   const scrollableRef = useAnimatedRef();
   const { rate_order, rate_types } = useSelector(
     ({ application }) => ({
@@ -99,19 +99,14 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
     }),
     shallowEqual,
   );
+  // the types alone, an update that keeps them does not render the grid again
+  const sortedKey = Object.keys(
+    // use the same rendering logic of the main screen
+    Helper.getSortedRates(rates, 'custom', undefined, undefined, rate_types),
+  ).join();
   const rateTypes = React.useMemo(
-    () =>
-      Object.keys(
-        // use the same rendering logic of the main screen
-        Helper.getSortedRates(
-          rates,
-          'custom',
-          undefined,
-          undefined,
-          rate_types,
-        ),
-      ),
-    [rates, rate_types],
+    () => _.compact(sortedKey.split(',')),
+    [sortedKey],
   );
   const data = React.useMemo(
     () =>
@@ -139,7 +134,6 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
         <CardView {...{ plain: true, isModal }}>
           <CardItemView
             title={I18n.t('rate_order')}
-            useSwitch={false}
             value={Helper.getRateOrderString(rate_order)}
             onAction={() => {
               goToRateOrder(isModal);
@@ -151,15 +145,9 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
       <HeaderComponent title={I18n.t('rate_order_and_display')} />
       <Sortable.Grid
         activeItemScale={1}
-        // activeItemScale={1.03}
-        // inactiveItemOpacity={1}
-        // activeItemShadowOpacity={0}
         autoScrollSpeed={0.5}
         data={data}
         dragActivationDelay={Settings.INTERACTION_DELAY}
-        // dragActivationDelay={0}
-        // activationAnimationDuration={Settings.ANIMATION_DURATION}
-        // dropAnimationDuration={Settings.ANIMATION_DURATION}
         overDrag="vertical"
         renderItem={renderItem}
         scrollableRef={scrollableRef}
@@ -189,7 +177,6 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
       <CardView {...{ plain: true, isModal }}>
         <CardItemView
           title={I18n.t('reset')}
-          useSwitch={false}
           chevron={false}
           onAction={() => {
             dispatch(restore());

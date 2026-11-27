@@ -30,6 +30,8 @@ module.exports = (async () => {
         'react-hooks/refs': 'off',
         'react-hooks/set-state-in-effect': 'off',
         'react-hooks/purity': 'off',
+        // the compiler skips an anonymous component
+        'import/no-anonymous-default-export': ['error', { allowObject: true }],
       },
     },
     {

@@ -8,7 +8,7 @@ import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
 import { goToCustomizeRatesModal } from '@/utilities/Navigation';
 
-export default ({
+const EmptyRatesView = ({
   edges,
   backgroundColor,
   // a content colored view passes another color, the default button vanishes on it
@@ -43,3 +43,5 @@ export default ({
     </View>
   );
 };
+
+export default EmptyRatesView;

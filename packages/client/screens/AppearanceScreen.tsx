@@ -23,7 +23,6 @@ const AppearanceScreen = () => {
           <CardItemView
             key={appearance}
             title={Helper.getAppearanceString(appearance)}
-            useSwitch={false}
             chevron={false}
             check={
               (!selectedAppearance && index === 0) ||

@@ -15,15 +15,13 @@ import TextCardView from '@/components/TextCardView';
 import withContainer from '@/components/withContainer';
 import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
-import {
-  formatProductPrice,
-  useDonationProducts,
-} from '@/hooks/useDonationProducts';
+import { useDonationProducts } from '@/hooks/useDonationProducts';
 import {
   purchaseDonation,
   showGenericErrorAlert,
 } from '@/hooks/useDonationPurchase';
 import DateUtils from '@/utilities/Date';
+import { formatProductPrice } from '@/utilities/Donation';
 import Helper from '@/utilities/Helper';
 import {
   goToAbout,
@@ -36,10 +34,11 @@ import {
   goToStatistics,
 } from '@/utilities/Navigation';
 
-// a leaf, the tick refreshes the relative time without re-rendering the screen
-const GeneralNote = ({ updatedAt }) => {
+// a leaf, the tick and a rates update refresh the time without re-rendering the screen
+const GeneralNote = () => {
   // calendar() reads the clock, the compiler would keep the first text
   'use no memo';
+  const updatedAt = useSelector(({ rates }) => rates.updated_at);
   Helper.useNow();
   return I18n.t('opts_general_note', {
     lastUpdate: DateUtils.get(updatedAt).calendar(),
@@ -47,10 +46,9 @@ const GeneralNote = ({ updatedAt }) => {
 };
 
 const SettingsScreen = () => {
-  const { updatedAt, pushToken, appearance, showUpdateToast, installationId } =
+  const { pushToken, appearance, showUpdateToast, installationId } =
     useSelector(
       ({
-        rates: { updated_at: updatedAt },
         application: {
           push_token: pushToken,
           appearance,
@@ -58,7 +56,6 @@ const SettingsScreen = () => {
           installation_id: installationId,
         },
       }) => ({
-        updatedAt,
         pushToken,
         appearance,
         showUpdateToast,
@@ -104,29 +101,33 @@ const SettingsScreen = () => {
   const { products: donationProducts, ensureProducts } = useDonationProducts();
   const [purchaseLoading, setPurchaseLoading] = React.useState(false);
   const purchaseLoadingRef = React.useRef(false);
-  const onPressDonate = React.useCallback(async () => {
+  const onPressDonate = React.useCallback(() => {
     if (purchaseLoadingRef.current) {
       return;
     }
     purchaseLoadingRef.current = true;
     setPurchaseLoading(true);
-    try {
-      const items = await ensureProducts();
-      if (!items.length) {
-        showGenericErrorAlert();
-        return;
-      }
-      if (items.length > 1) {
-        goToDonate();
-        return;
-      }
-      if (await purchaseDonation(items[0])) {
-        dispatch(actions.registerApplicationDonation());
-      }
-    } finally {
-      purchaseLoadingRef.current = false;
-      setPurchaseLoading(false);
-    }
+    // a promise finally, the compiler skips a component holding try finally
+    ensureProducts()
+      .then((items) => {
+        if (!items.length) {
+          showGenericErrorAlert();
+          return;
+        }
+        if (items.length > 1) {
+          goToDonate();
+          return;
+        }
+        return purchaseDonation(items[0]).then((donated) => {
+          if (donated) {
+            dispatch(actions.registerApplicationDonation());
+          }
+        });
+      })
+      .finally(() => {
+        purchaseLoadingRef.current = false;
+        setPurchaseLoading(false);
+      });
   }, [ensureProducts, dispatch]);
   const handleIdentifierInteraction = React.useCallback(
     () =>
@@ -141,21 +142,15 @@ const SettingsScreen = () => {
   );
   return (
     <FixedScrollView>
-      <CardView
-        title={I18n.t('opts_general')}
-        note={<GeneralNote updatedAt={updatedAt} />}
-        plain
-      >
+      <CardView title={I18n.t('opts_general')} note={<GeneralNote />} plain>
         <CardItemView
           title={I18n.t('notifications')}
-          useSwitch={false}
           onAction={() => {
             goToNotifications();
           }}
         />
         <CardItemView
           title={I18n.t('appearance')}
-          useSwitch={false}
           value={Helper.getAppearanceString(appearance)}
           onAction={() => {
             goToAppearance();
@@ -163,7 +158,6 @@ const SettingsScreen = () => {
         />
         <CardItemView
           title={I18n.t('customize_rates')}
-          useSwitch={false}
           onAction={() => {
             goToCustomizeRates();
           }}
@@ -171,21 +165,18 @@ const SettingsScreen = () => {
         {marketsEnabled && (
           <CardItemView
             title={I18n.t('markets')}
-            useSwitch={false}
             onAction={() => {
               goToCustomizeMarkets();
             }}
           />
         )}
-        {!Settings.NEW_HEADER_SCHEME && (
-          <CardItemView
-            title={I18n.t('show_toast')}
-            value={showUpdateToast}
-            onValueChange={(value) => {
-              dispatch(actions.showUpdateToast(value));
-            }}
-          />
-        )}
+        <CardItemView
+          title={I18n.t('show_toast')}
+          value={showUpdateToast}
+          onValueChange={(value) => {
+            dispatch(actions.showUpdateToast(value));
+          }}
+        />
         <CardItemView
           title={I18n.t('relative_dates')}
           value={relativeDates}
@@ -197,7 +188,6 @@ const SettingsScreen = () => {
       <CardView plain>
         <CardItemView
           title={I18n.t('statistics')}
-          useSwitch={false}
           onAction={() => {
             goToStatistics();
           }}
@@ -205,7 +195,6 @@ const SettingsScreen = () => {
         {(__DEV__ || Settings.UNATTENDED) && (
           <CardItemView
             title={I18n.t('developer')}
-            useSwitch={false}
             onAction={() => {
               goToDeveloper();
             }}
@@ -221,7 +210,6 @@ const SettingsScreen = () => {
         {(purchasesConfigured || Settings.UNATTENDED) && (
           <CardItemView
             title={I18n.t('donate')}
-            useSwitch={false}
             chevron={donationProducts.length !== 1}
             onAction={onPressDonate}
             loading={purchaseLoading}
@@ -234,7 +222,6 @@ const SettingsScreen = () => {
         {contactAvailable && (
           <CardItemView
             title={I18n.t('send_app_feedback')}
-            useSwitch={false}
             chevron={false}
             onAction={onPressContact}
           />
@@ -242,14 +229,12 @@ const SettingsScreen = () => {
         {storeAvailable && (
           <CardItemView
             title={I18n.t('leave_app_review')}
-            useSwitch={false}
             chevron={false}
             onAction={onPressReview}
           />
         )}
         <CardItemView
           title={I18n.t('share')}
-          useSwitch={false}
           chevron={false}
           onAction={onPressShare}
         />
@@ -257,7 +242,6 @@ const SettingsScreen = () => {
       <CardView plain>
         <CardItemView
           title={I18n.t('about')}
-          useSwitch={false}
           onAction={() => {
             goToAbout();
           }}

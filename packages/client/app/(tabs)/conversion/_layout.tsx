@@ -16,7 +16,7 @@ export default function ConversionStackLayout() {
       <Stack.Screen
         name="index"
         options={{
-          title: Helper.getScreenTitle(I18n.t('conversion')),
+          title: I18n.t('conversion'),
         }}
       />
     </Stack>

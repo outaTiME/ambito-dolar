@@ -53,7 +53,6 @@ const SocialPortraitView = ({
               {
                 borderColor: Settings.getSeparatorColor(theme),
                 borderStyle: 'dashed',
-                // borderRadius: Settings.BORDER_RADIUS,
                 borderWidth: 1,
               },
             ]}
@@ -230,18 +229,6 @@ const FundingContainer = compose(withStats)(({
               change: conversions[2],
             }}
           />
-          {false && (
-            <View
-              style={{
-                margin: Settings.CARD_PADDING * 2,
-                marginBottom: Settings.CARD_PADDING,
-                backgroundColor: Settings.getSeparatorColor(theme),
-                height: StyleSheet.hairlineWidth,
-                width: 100,
-                alignSelf: 'center',
-              }}
-            />
-          )}
         </View>
         <View
           style={{
@@ -263,15 +250,6 @@ const FundingContainer = compose(withStats)(({
             {Settings.APP_NAME} es gratuita, de código abierto y garantiza la
             transparencia compartiendo sus métricas.
           </Text>
-          {false && (
-            <FundingView
-              style={[
-                {
-                  paddingTop: Settings.PADDING,
-                },
-              ]}
-            />
-          )}
           <View
             style={{
               flexDirection: 'row',
@@ -334,10 +312,7 @@ const withRates = (Component) => (props) => {
 
 const RatesContainer = compose(withRates)(({ title, rates, processedAt }) => {
   const { theme, fonts } = Helper.useTheme();
-  const rateTypes = React.useMemo(
-    () => Object.keys(rates) /*.slice(0, -1)*/,
-    [rates],
-  );
+  const rateTypes = React.useMemo(() => Object.keys(rates), [rates]);
   const rows = React.useMemo(
     () => _.chunk(rateTypes, LAYOUT_RATE_COLUMNS),
     [rateTypes],
@@ -411,7 +386,6 @@ const RatesContainer = compose(withRates)(({ title, rates, processedAt }) => {
             </Text>
           )}
         </View>
-        {false && <AppIconView />}
       </View>
       {/* two columns layout */}
       {rows.map((types, index) => {

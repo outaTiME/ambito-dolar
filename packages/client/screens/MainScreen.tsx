@@ -9,7 +9,7 @@ import FixedScrollView from '@/components/FixedScrollView';
 import HeaderButton from '@/components/HeaderButton';
 import RateView from '@/components/RateView';
 import withContainer from '@/components/withContainer';
-import { getKind } from '@/config/kinds';
+import { getKind, useKindItems } from '@/config/kinds';
 import Settings from '@/config/settings';
 
 // the kind brings the formats
@@ -27,9 +27,9 @@ const QuoteView = ({ kind, type, ...props }) => {
 };
 
 const MainScreen = ({ kind, backgroundColor }) => {
-  const { useItems, goToCustomize } = getKind(kind);
-  const rates = useItems(true);
-  const rateTypes = React.useMemo(() => Object.keys(rates || {}), [rates]);
+  const { goToCustomize } = getKind(kind);
+  const rates = useKindItems(kind, true);
+  const rateTypes = Object.keys(rates || {});
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const relativeDates = useSelector(
@@ -49,11 +49,7 @@ const MainScreen = ({ kind, backgroundColor }) => {
     }
     navigation.setOptions({
       headerRight: () => (
-        <HeaderButton.Icon
-          iconName="filter-list"
-          // iconName="tune"
-          onPress={goToCustomize}
-        />
+        <HeaderButton.Icon iconName="filter-list" onPress={goToCustomize} />
       ),
     });
   }, [navigation, goToCustomize]);
@@ -63,7 +59,6 @@ const MainScreen = ({ kind, backgroundColor }) => {
         <Stack.Toolbar placement="right">
           <Stack.Toolbar.Button
             icon="line.3.horizontal.decrease"
-            // icon="slider.horizontal.3"
             onPress={goToCustomize}
           />
         </Stack.Toolbar>
@@ -75,10 +70,7 @@ const MainScreen = ({ kind, backgroundColor }) => {
           onSelect={goToCustomize}
         />
       ) : (
-        <FixedScrollView
-          key={rateTypes.length}
-          backgroundColor={backgroundColor}
-        >
+        <FixedScrollView key={rateTypes.length}>
           {rateTypes.map((type) => (
             <QuoteView
               key={type}

@@ -14,43 +14,25 @@ const TAB_BAR_HEIGHT = Platform.OS === 'android' ? 64 : 49;
 
 export default function ToastOverlay() {
   const insets = useSafeAreaInsets();
-  const [activityToast, setActivityToast] =
-    Helper.useSharedState('activityToast');
-  const [activeToast, setActiveToast] = React.useState<any>();
-  const timeoutRef = React.useRef<any>(null);
+  const [toast] = Helper.useSharedState('activityToast');
+  // seeded with the cached toast so a remount does not show it again
+  const [hidden, setHidden] = React.useState(toast);
+  const isVisible = !!toast && toast !== hidden;
+  // a newer toast replaces the one on screen and restarts its time
   React.useEffect(() => {
-    if (activityToast) {
-      setActivityToast(null);
-      if (!activeToast?.isVisible) {
-        setActiveToast({ isVisible: true, ...activityToast });
-        activityToast.feedback &&
-          Settings.HAPTICS_ENABLED &&
-          Haptics.notificationAsync();
-        if (timeoutRef.current) {
-          clearTimeout(timeoutRef.current);
-        }
-        timeoutRef.current = setTimeout(() => {
-          setActiveToast({ isVisible: false, ...activityToast });
-          timeoutRef.current = null;
-        }, 2 * 1000);
-      }
+    if (!isVisible) {
+      return;
     }
-  }, [activeToast?.isVisible, activityToast, setActivityToast]);
-  React.useEffect(
-    () => () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-    },
-    [],
-  );
-  // the focused screen inset, published by withContainer
+    toast.feedback && Settings.HAPTICS_ENABLED && Haptics.notificationAsync();
+    const id = setTimeout(() => setHidden(toast), 2 * 1000);
+    return () => clearTimeout(id);
+  }, [isVisible, toast]);
+  // the focused tab screen inset, published by withContainer
   const [screenInset] = Helper.useSharedState('toastInset');
   const bottom =
     Platform.OS === 'ios'
       ? (screenInset?.bottom ?? insets.bottom)
-      : insets.bottom +
-        (screenInset?.hasBottomTab === false ? 0 : TAB_BAR_HEIGHT);
+      : insets.bottom + TAB_BAR_HEIGHT;
   return (
     <View
       style={{
@@ -66,8 +48,8 @@ export default function ToastOverlay() {
     >
       <View style={COLUMN_STYLE}>
         <Toast
-          isVisible={activeToast?.isVisible}
-          text={activeToast?.message}
+          isVisible={isVisible}
+          text={toast?.message}
           hiddenOffset={TAB_BAR_HEIGHT}
         />
       </View>

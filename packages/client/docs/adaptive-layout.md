@@ -1,9 +1,9 @@
 # Adaptive layout
 
 Read before touching `packages/client/hooks/useContentLayout.ts`, `ContentView`,
-`ToastInsetPublisher` in `withContainer`, `ToastOverlay`, `Toast`, the donate route in
-`packages/client/app/donate.tsx`, the mini chart in `RateView`, the detail chart height in
-`RateDetailScreen`, `AnimatedSegmentedControl`, the Done button in
+`ToastInsetPublisher` in `withContainer`, `ToastOverlay` in `NativeTabsLayout`, `Toast`, the
+donate route in `packages/client/app/donate.tsx`, the mini chart in `RateView`, the detail chart
+height in `RateDetailScreen`, `AnimatedSegmentedControl`, the Done button in
 `packages/client/app/(modals)/_layout.tsx`, the orientation keys in `packages/client/app.config.ts`
 or the orientation lock in `RootLayout`. Covers iPhone Duo (folded, open, rail on either side),
 resizable iPad windows and Android tablets.
@@ -36,8 +36,9 @@ resizable iPad windows and Android tablets.
   own docs, kept the landscape rail inset more than a second after a rotation to portrait in dev,
   the cards narrow and then stretching. The safe-area-context `SafeAreaView` is native too but its
   source queues the state update for the js thread.
-- **Js insets kept on purpose**: `ToastOverlay` has no screen ancestor, `FixedScrollView` on an
-  Android modal and the Android donate card only pad the bottom.
+- **Js insets kept on purpose**: `ToastOverlay` sits beside the per tab providers, not inside one,
+  `FixedScrollView` on an Android modal and the Android donate card only pad the bottom, the iOS
+  donate card its top.
 - **The js width only drives decisions**, the mini chart. `useContentLayout` reads
   `useSafeAreaFrame` plus the safe area insets of the nearest provider per render, never a module
   global. A module global plus a `key` on the root `Stack` remounted the whole navigation on every
@@ -51,15 +52,17 @@ resizable iPad windows and Android tablets.
 
 ## Toast
 
-- **The focused screen publishes its insets**, `withContainer` through `useFocusEffect` into the
+- **The focused tab screen publishes its insets**, `withContainer` through `useFocusEffect` into the
   `toastInset` shared state. `ToastOverlay` pads by those left and right and uses the same
-  `COLUMN_STYLE`, so the toast centers with the cards. It sits outside any screen, no native
-  provider, and a transient toast can follow js. The bottom is the screen inset on iOS, Android adds
-  the bar height unless `hasBottomTab` is false.
+  `COLUMN_STYLE`, so the toast centers with the cards. It renders beside `NativeTabs` in
+  `NativeTabsLayout`, outside the per tab providers, and a transient toast can follow js. The bottom
+  is the screen inset on iOS, Android adds the bar height.
+- **Under anything presented over the tabs**: the modals and the donate sheet cover it on both
+  platforms, so only screens under `(tabs)` publish. A newer toast replaces the one on screen.
 - **iOS**: the per tab `SafeAreaProvider` of `NativeTabs` holds the tab bar in the bottom inset
   only while the bar runs along the bottom (iPhone, iPad, Duo open portrait). The Duo folded or
   open landscape puts it in the rail, so the toast drops to the bottom edge there.
-- **Android**: the tab bar is not in the inset, so the bar height is added on tab screens only.
+- **Android**: the tab bar is not in the inset, so the bar height is always added.
 
 ## Tab bar
 
@@ -91,7 +94,8 @@ resizable iPad windows and Android tablets.
 ## Resizing without jumps
 
 - **The detail chart measures on every layout**, it takes the live width and height over its data
-  snapshot. The mini chart box is fixed, it measures once.
+  snapshot. The row mini chart takes its fixed size and draws without measuring, the card one
+  measures once.
 - **The detail chart height follows the width natively**, the old `moderateScale(300)` as a fixed
   `marginTop` plus a 7/3 `aspectRatio` strut, so a fold moves the scroll below it in the same frame.
   The strut needs `width: '100%'`, stretch alone gave it a smaller width there.
@@ -108,12 +112,15 @@ resizable iPad windows and Android tablets.
   container. `Sortable.Flex` does not pass `itemStyle` to its cells, so it cannot take a native
   width either. The mini chart shows or hides from the js width, the change text rewraps after the
   column.
-- **The donate route is a native `formSheet` with `fitToContents`**, it follows a fold natively. iOS
-  adds the sheet bottom inset below the content, 34 on an iPhone or the Duo folded, about 10 on an
-  iPad window docked at the bottom, none on the centered iPad or Duo open card. An empty rn-screens
-  `SafeAreaView` with the bottom edge on top mirrors it, so both ends stay even. iPad regular width
-  always shows it as a centered card, no public API docks it. Android spans the window, the route
-  draws a card at `COLUMN_STYLE` with `sheetElevation: 0` and a transparent `contentStyle`.
+- **The donate route is a native `formSheet` with `fitToContents`**, it follows a fold natively.
+  iOS adds the sheet bottom inset below the content, 34 on an iPhone and the Duo, about 10 on an
+  iPad window docked at the bottom, none on the centered iPad card. Outside the iPad the card pads its top by
+  `useSafeAreaInsets().bottom` instead of its bottom, so both ends match. The iPad and an iPhone
+  with no inset keep `PADDING * 2`, the hook reads 20 on the iPad, a docked window sits 10 heavier
+  below. No rn-screens `SafeAreaView`, it changes the height while the sheet presents and the
+  dimming glitches. The iPad card width is UIKit's, narrower than the column. Android spans the
+  window, the route draws a card at `COLUMN_STYLE` with `sheetElevation: 0` and a transparent
+  `contentStyle`.
 - **Tab tap scroll to top on the Duo stops one header short**, the first card under the header, a
   second tap lands right. rn-screens `rnscreens_scrollToTop` sets `-adjustedContentInset.top` with
   the header height of that moment, likely shorter while scrolled on the Duo. The status bar tap is

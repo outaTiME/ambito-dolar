@@ -10,53 +10,40 @@ import Settings from '@/config/settings';
 import useContentLayout from '@/hooks/useContentLayout';
 import Helper from '@/utilities/Helper';
 
-const InlineRateView = ({ title, value, onSelected, compact }) => {
+// the height matches the change font
+const MINI_CHART_SIZE = { width: 40, height: 15 };
+// a module constant keeps the memoized chart from rendering again
+const MINI_CHART_STYLE = { marginHorizontal: Settings.SMALL_PADDING * 2 };
+
+const InlineRateView = ({ title, value, onSelected }) => {
   const { theme, fonts } = Helper.useTheme();
   const title_font = fonts.title;
   return (
-    <View
-      style={[
-        {
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <View
+        style={{
+          flex: 1,
           flexDirection: 'row',
           alignItems: 'center',
-        },
-      ]}
-    >
-      <View
-        style={[
-          {
-            flex: 1,
-            flexDirection: 'row',
-            alignItems: 'center',
-            marginRight: Settings.PADDING / 2,
-          },
-        ]}
+          marginRight: Settings.PADDING / 2,
+        }}
       >
-        <Text
-          style={[
-            title_font,
-            {
-              flexShrink: 1,
-            },
-          ]}
-          numberOfLines={1}
-        >
+        <Text style={[title_font, { flexShrink: 1 }]} numberOfLines={1}>
           {title}
         </Text>
         {onSelected && (
-          <View style={{ marginLeft: Settings.PADDING / 2 }}>
-            <MaterialIcons
-              name="chevron-right"
-              size={20}
-              color={Settings.getStrokeColor(theme)}
-              style={{
-                height: 20, // same as title_font
-              }}
-            />
-          </View>
+          <MaterialIcons
+            name="chevron-right"
+            size={20}
+            color={Settings.getStrokeColor(theme)}
+            style={{
+              marginLeft: Settings.PADDING / 2,
+              height: 20, // same as title_font
+            }}
+          />
         )}
       </View>
-      <Text style={[title_font]} numberOfLines={1}>
+      <Text style={title_font} numberOfLines={1}>
         {value}
       </Text>
     </View>
@@ -165,15 +152,11 @@ const InlineRateDetailView = ({
         {timestamp}
       </Text>
       {showMiniRateChart && (
-        <View
-          style={{
-            height: 15, // sames as change font height
-            width: 40,
-            marginHorizontal: Settings.SMALL_PADDING * 2,
-          }}
-        >
-          <MiniRateChartView {...{ stats, color }} />
-        </View>
+        <MiniRateChartView
+          {...{ stats, color }}
+          size={MINI_CHART_SIZE}
+          style={MINI_CHART_STYLE}
+        />
       )}
       <Text
         style={[
@@ -208,7 +191,6 @@ const RateView = ({
   stats,
   onSelected,
   large = false,
-  highlight = true,
   compact = null,
   smallPadding = false,
   relativeDates = false,
@@ -216,50 +198,32 @@ const RateView = ({
   title = AmbitoDolar.getRateTitle(type),
   formatValue,
   formatChange,
-  inverse,
+  getColorChange,
   formatDate,
 }) => {
   const { theme } = Helper.useTheme();
-  const [timestamp, value, change] = React.useMemo(
-    () => stats[stats.length - 1],
-    [stats],
+  const [timestamp, value] = stats[stats.length - 1];
+  const color = Helper.getChangeColor(
+    getColorChange(stats[stats.length - 1]),
+    theme,
   );
-  const color = React.useMemo(
-    () => Helper.getChangeColor(inverse ? -change : change, theme),
-    [change, inverse, theme],
+  const value_fmt = formatValue(value);
+  const timestamp_fmt = relativeDates ? (
+    <RelativeTimestamp {...{ timestamp, formatDate }} />
+  ) : (
+    formatDate(timestamp, 'card')
   );
-  const value_fmt = React.useMemo(
-    () => formatValue(value),
-    [formatValue, value],
-  );
-  const timestamp_fmt = React.useMemo(
-    () =>
-      relativeDates ? (
-        <RelativeTimestamp {...{ timestamp, formatDate }} />
-      ) : (
-        formatDate(timestamp, 'card')
-      ),
-    [timestamp, relativeDates, formatDate],
-  );
-  const change_fmt = React.useMemo(
-    () => formatChange(stats[stats.length - 1]),
-    [formatChange, stats],
-  );
+  const change_fmt = formatChange(stats[stats.length - 1]);
   const onPress = React.useCallback(() => onSelected(type), [onSelected, type]);
   return (
     <CardView
-      style={[
+      style={
         Platform.OS === 'web' && {
           flex: 1,
-        },
-        highlight === false && {
-          opacity: 0.3,
-        },
-        // same as marginHorizontal from title
-        Platform.OS === 'web' && {
+          // same as marginHorizontal from title
           margin: Settings.CONTENT_MARGIN * (compact ?? 1.5),
-        },
-      ]}
+        }
+      }
       {...(onSelected && { onPress })}
       {...(Platform.OS === 'web' && {
         containerStyle: {
@@ -273,7 +237,6 @@ const RateView = ({
             title,
             value: value_fmt,
             onSelected,
-            compact,
           }}
         />
         <InlineRateDetailView

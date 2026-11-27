@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
-export default ({ style, message }) => {
+const MessageView = ({ style, message }) => {
   const { fonts } = Helper.useTheme();
   return (
     <View
@@ -28,3 +28,5 @@ export default ({ style, message }) => {
     </View>
   );
 };
+
+export default MessageView;

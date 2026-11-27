@@ -8,37 +8,39 @@ import Helper from '@/utilities/Helper';
 
 // ios tab screens hold the tab bar in their bottom inset only while it runs along the bottom
 // a leaf, a new inset must not re-render the screen
-const ToastInsetPublisher = ({ hasBottomTab }) => {
+const ToastInsetPublisher = () => {
   const { bottom, left, right } = useSafeAreaInsets();
   const setToastInset = Helper.useSharedSetter('toastInset');
   useFocusEffect(
     React.useCallback(() => {
-      setToastInset({ bottom, left, right, hasBottomTab });
-    }, [bottom, left, right, hasBottomTab, setToastInset]),
+      setToastInset({ bottom, left, right });
+    }, [bottom, left, right, setToastInset]),
   );
   return null;
 };
 
-export default (Component: any) => (props: any) => {
-  const navigation = useNavigation();
-  const { theme } = Helper.useTheme();
-  // the navigator id is the layout path, set from the first render
-  const isModal = navigation?.getId() === '/(modals)';
-  const hasBottomTab = navigation?.getParent()?.getId() === '/(tabs)';
-  const isRoot = !(isModal || hasBottomTab) && Platform.OS !== 'web';
-  const backgroundColor = Settings.getBackgroundColor(theme, isRoot, isModal);
-  const containerStyle = React.useMemo(
-    () => ({
-      flex: 1,
-      justifyContent: 'center' as const,
-      backgroundColor,
-    }),
-    [backgroundColor],
-  );
-  return (
-    <View collapsable={false} style={containerStyle}>
-      <ToastInsetPublisher hasBottomTab={hasBottomTab} />
-      <Component {...{ backgroundColor, isModal, ...props }} />
-    </View>
-  );
+const withContainer = (Component: any) => {
+  // named so the compiler takes it as a component
+  const WithContainer = (props: any) => {
+    const navigation = useNavigation();
+    const { theme } = Helper.useTheme();
+    // the navigator id is the layout path, set from the first render
+    const isModal = navigation?.getId() === '/(modals)';
+    const hasBottomTab = navigation?.getParent()?.getId() === '/(tabs)';
+    const isRoot = !(isModal || hasBottomTab) && Platform.OS !== 'web';
+    const backgroundColor = Settings.getBackgroundColor(theme, isRoot, isModal);
+    return (
+      <View
+        collapsable={false}
+        style={{ flex: 1, justifyContent: 'center', backgroundColor }}
+      >
+        {/* the toast lives in the tabs layout, anything presented over it covers it */}
+        {hasBottomTab && <ToastInsetPublisher />}
+        <Component {...{ backgroundColor, isModal, ...props }} />
+      </View>
+    );
+  };
+  return WithContainer;
 };
+
+export default withContainer;

@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { compose } from '@reduxjs/toolkit';
 import * as Haptics from 'expo-haptics';
-import React from 'react';
 import { View, Text, Linking, Platform } from 'react-native';
 
 import AppIconView from '@/components/AppIconView';
@@ -35,7 +34,6 @@ const MASTODON_URI = 'mastodon.social/@AmbitoDolar';
 // https://github.com/mastodon/mastodon-ios/blob/develop/Mastodon/Info.plist#L28
 const MASTODON_DEEP_LINK = `mastodon://${MASTODON_URI}`;
 const MASTODON_WEB_URL = `https://${MASTODON_URI}`;
-const WHATSAPP_WEB_URL = `https://whatsapp.com/channel/0029VaNvh4LGpLHUyd75cO1P`;
 const BLUESKY_URI = 'profile/ambitodolar.bsky.social';
 const BLUESKY_DEEP_LINK = `bluesky://${BLUESKY_URI}`;
 const BLUESKY_WEB_URL = `https://bsky.app/${BLUESKY_URI}`;
@@ -45,233 +43,135 @@ const GITHUB_URI = 'github.com/outaTiME/ambito-dolar';
 const GITHUB_DEEP_LINK = `github://${GITHUB_URI}`;
 const GITHUB_WEB_URL = `https://${GITHUB_URI}`;
 
+// opens the first url an installed app handles, the last one as is
+const openLink = async ([url, ...fallbacks]) =>
+  fallbacks.length === 0 || (await Linking.canOpenURL(url))
+    ? Linking.openURL(url)
+    : openLink(fallbacks);
+
+const onLink =
+  (...urls) =>
+  () =>
+    openLink(urls).catch(console.warn);
+
 const AboutScreen = () => {
   const { theme, fonts } = Helper.useTheme();
-  const onPressAppIcon = React.useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  }, []);
-  const onPressWebsite = React.useCallback(() => {
-    Linking.openURL(Settings.WEBSITE_URL).catch(console.warn);
-  }, []);
-  const onPressTwitter = React.useCallback(() => {
-    Linking.canOpenURL(TWITTER_DEEP_LINK)
-      .then((supported) =>
-        supported
-          ? Linking.openURL(TWITTER_DEEP_LINK)
-          : Linking.openURL(TWITTER_WEB_URL),
-      )
-      .catch(console.warn);
-  }, []);
-  const onPressTelegram = React.useCallback(() => {
-    Linking.canOpenURL(TELEGRAM_DEEP_LINK)
-      .then((supported) =>
-        supported
-          ? Linking.openURL(TELEGRAM_DEEP_LINK)
-          : Linking.openURL(TELEGRAM_WEB_URL),
-      )
-      .catch(console.warn);
-  }, []);
-  const onPressInstagram = React.useCallback(() => {
-    Linking.canOpenURL(INSTAGRAM_DEEP_LINK)
-      .then((supported) =>
-        supported
-          ? Linking.openURL(INSTAGRAM_DEEP_LINK)
-          : Linking.openURL(INSTAGRAM_WEB_URL),
-      )
-      .catch(console.warn);
-  }, []);
-  const onPressFacebook = React.useCallback(() => {
-    Linking.canOpenURL(FACEBOOK_DEEP_LINK)
-      .then((supported) =>
-        supported
-          ? Linking.openURL(FACEBOOK_DEEP_LINK)
-          : Linking.openURL(FACEBOOK_WEB_URL),
-      )
-      .catch(console.warn);
-  }, []);
-  const onPressReddit = React.useCallback(() => {
-    Linking.canOpenURL(REDDIT_DEEP_LINK)
-      .then((supported) =>
-        supported
-          ? Linking.openURL(REDDIT_DEEP_LINK)
-          : Linking.openURL(REDDIT_WEB_URL),
-      )
-      .catch(console.warn);
-  }, []);
-  const onPressMastodon = React.useCallback(() => {
-    Linking.canOpenURL(IVORY_DEEP_LINK)
-      .then((supported) =>
-        supported
-          ? Linking.openURL(IVORY_DEEP_LINK)
-          : Linking.canOpenURL(MASTODON_DEEP_LINK).then((supported) =>
-              supported
-                ? Linking.openURL(MASTODON_DEEP_LINK)
-                : Linking.openURL(MASTODON_WEB_URL),
-            ),
-      )
-      .catch(console.warn);
-  }, []);
-  const onPressWhatsapp = React.useCallback(() => {
-    Linking.openURL(WHATSAPP_WEB_URL).catch(console.warn);
-  }, []);
-  const onPressBluesky = React.useCallback(() => {
-    Linking.canOpenURL(BLUESKY_DEEP_LINK)
-      .then((supported) =>
-        supported
-          ? Linking.openURL(BLUESKY_DEEP_LINK)
-          : Linking.openURL(BLUESKY_WEB_URL),
-      )
-      .catch(console.warn);
-  }, []);
-  const onPressThreads = React.useCallback(() => {
-    Linking.canOpenURL(THREADS_DEEP_LINK)
-      .then((supported) =>
-        supported
-          ? Linking.openURL(THREADS_DEEP_LINK)
-          : Linking.openURL(THREADS_WEB_URL),
-      )
-      .catch(console.warn);
-  }, []);
-  const onPressGithub = React.useCallback(() => {
-    Linking.canOpenURL(GITHUB_DEEP_LINK)
-      .then((supported) =>
-        supported
-          ? Linking.openURL(GITHUB_DEEP_LINK)
-          : Linking.openURL(GITHUB_WEB_URL),
-      )
-      .catch(console.warn);
-  }, []);
-  const onPressCafecito = React.useCallback(() => {
-    Linking.openURL(Settings.CAFECITO_URL).catch(console.warn);
-  }, []);
   return (
-    <>
-      <FixedScrollView>
+    <FixedScrollView>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'center',
+          alignItems: 'center',
+          margin: Settings.CONTENT_MARGIN,
+          paddingVertical: Settings.PADDING,
+        }}
+      >
+        <FloatingEmojis>
+          {({ onNewEmoji }) => (
+            <Bounceable
+              onPress={(x) => {
+                // according to the emoji size (40)
+                onNewEmoji(x - 20);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }}
+            >
+              <AppIconView />
+            </Bounceable>
+          )}
+        </FloatingEmojis>
         <View
           style={{
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-            margin: Settings.CONTENT_MARGIN,
-            paddingVertical: Settings.PADDING,
+            marginLeft: Settings.PADDING,
           }}
         >
-          <FloatingEmojis
-            centerVertically
-            duration={750}
-            fadeOut={false}
-            scaleTo={0}
-            size={40}
-            wiggleFactor={0}
+          <Text style={fonts.body} numberOfLines={1}>
+            {Settings.APP_NAME} {Settings.APP_VERSION}
+          </Text>
+          <Text
+            style={[
+              fonts.subhead,
+              {
+                color: Settings.getGrayColor(theme),
+              },
+            ]}
+            numberOfLines={1}
           >
-            {({ onNewEmoji }) => (
-              <Bounceable
-                onPress={(x, y) => {
-                  // according to the emoji size (40)
-                  onNewEmoji(x - 20, y - 20);
-                  onPressAppIcon();
-                }}
-              >
-                <AppIconView />
-              </Bounceable>
-            )}
-          </FloatingEmojis>
-          <View
-            style={{
-              marginLeft: Settings.PADDING,
-            }}
-          >
-            <Text style={fonts.body} numberOfLines={1}>
-              {Settings.APP_NAME} {Settings.APP_VERSION}
-            </Text>
-            <Text
-              style={[
-                fonts.subhead,
-                {
-                  color: Settings.getGrayColor(theme),
-                },
-              ]}
-              numberOfLines={1}
-            >
-              por Ariel Falduto
-            </Text>
-          </View>
+            por Ariel Falduto
+          </Text>
         </View>
-        <CardView plain>
-          <IconCardItemView
-            title={I18n.t('website')}
-            iconName="link"
-            iconStyle="solid"
-            onAction={onPressWebsite}
-          />
-        </CardView>
-        <CardView plain>
-          <IconCardItemView
-            title="Twitter"
-            iconName="x-twitter"
-            onAction={onPressTwitter}
-          />
-          <IconCardItemView
-            title="Telegram"
-            iconName="telegram"
-            onAction={onPressTelegram}
-          />
-          <IconCardItemView
-            title="Instagram"
-            iconName="instagram"
-            onAction={onPressInstagram}
-          />
-          <IconCardItemView
-            title="Facebook"
-            iconName="facebook"
-            onAction={onPressFacebook}
-          />
-          <IconCardItemView
-            title="Reddit"
-            iconName="reddit-alien"
-            onAction={onPressReddit}
-          />
-          <IconCardItemView
-            title="Mastodon"
-            iconName="mastodon"
-            onAction={onPressMastodon}
-          />
-          {false && (
-            <IconCardItemView
-              title="WhatsApp"
-              iconName="whatsapp"
-              onAction={onPressWhatsapp}
-            />
-          )}
-          <IconCardItemView
-            title="Bluesky"
-            iconName="bluesky"
-            onAction={onPressBluesky}
-          />
-          <IconCardItemView
-            title="Threads"
-            iconName="threads"
-            onAction={onPressThreads}
-          />
-          <IconCardItemView
-            title="GitHub"
-            iconName="github"
-            onAction={onPressGithub}
-          />
-        </CardView>
-        <CardView plain>
-          <IconCardItemView
-            title="Cafecito"
-            iconName="mug-hot"
-            iconStyle="solid"
-            onAction={onPressCafecito}
-          />
-        </CardView>
-        <TextCardView
-          text={`${Settings.APP_COPYRIGHT} ${Settings.DASH_SEPARATOR} Hecho con ♥ desde algún lugar de la Argentina.`}
+      </View>
+      <CardView plain>
+        <IconCardItemView
+          title={I18n.t('website')}
+          iconName="link"
+          iconStyle="solid"
+          onAction={onLink(Settings.WEBSITE_URL)}
         />
-      </FixedScrollView>
-    </>
+      </CardView>
+      <CardView plain>
+        <IconCardItemView
+          title="Twitter"
+          iconName="x-twitter"
+          onAction={onLink(TWITTER_DEEP_LINK, TWITTER_WEB_URL)}
+        />
+        <IconCardItemView
+          title="Telegram"
+          iconName="telegram"
+          onAction={onLink(TELEGRAM_DEEP_LINK, TELEGRAM_WEB_URL)}
+        />
+        <IconCardItemView
+          title="Instagram"
+          iconName="instagram"
+          onAction={onLink(INSTAGRAM_DEEP_LINK, INSTAGRAM_WEB_URL)}
+        />
+        <IconCardItemView
+          title="Facebook"
+          iconName="facebook"
+          onAction={onLink(FACEBOOK_DEEP_LINK, FACEBOOK_WEB_URL)}
+        />
+        <IconCardItemView
+          title="Reddit"
+          iconName="reddit-alien"
+          onAction={onLink(REDDIT_DEEP_LINK, REDDIT_WEB_URL)}
+        />
+        <IconCardItemView
+          title="Mastodon"
+          iconName="mastodon"
+          onAction={onLink(
+            IVORY_DEEP_LINK,
+            MASTODON_DEEP_LINK,
+            MASTODON_WEB_URL,
+          )}
+        />
+        <IconCardItemView
+          title="Bluesky"
+          iconName="bluesky"
+          onAction={onLink(BLUESKY_DEEP_LINK, BLUESKY_WEB_URL)}
+        />
+        <IconCardItemView
+          title="Threads"
+          iconName="threads"
+          onAction={onLink(THREADS_DEEP_LINK, THREADS_WEB_URL)}
+        />
+        <IconCardItemView
+          title="GitHub"
+          iconName="github"
+          onAction={onLink(GITHUB_DEEP_LINK, GITHUB_WEB_URL)}
+        />
+      </CardView>
+      <CardView plain>
+        <IconCardItemView
+          title="Cafecito"
+          iconName="mug-hot"
+          iconStyle="solid"
+          onAction={onLink(Settings.CAFECITO_URL)}
+        />
+      </CardView>
+      <TextCardView
+        text={`${Settings.APP_COPYRIGHT} ${Settings.DASH_SEPARATOR} Hecho con ♥ desde algún lugar de la Argentina.`}
+      />
+    </FixedScrollView>
   );
 };
 

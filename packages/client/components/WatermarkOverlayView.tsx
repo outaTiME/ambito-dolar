@@ -4,7 +4,7 @@ import Svg, { Defs, Pattern, Rect, Text as SvgText } from 'react-native-svg';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
-export default () => {
+const WatermarkOverlayView = () => {
   const { theme } = Helper.useTheme();
   // https://codepen.io/dudleystorey/pen/PqBLjd/
   return (
@@ -42,3 +42,5 @@ export default () => {
     </Svg>
   );
 };
+
+export default WatermarkOverlayView;

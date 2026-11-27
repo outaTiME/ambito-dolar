@@ -18,7 +18,7 @@ const springConfig = {
   restSpeedThreshold: 0.001,
 };
 
-export default ({ isVisible, text, hiddenOffset }) => {
+const Toast = ({ isVisible, text, hiddenOffset }) => {
   const targetTranslate = -Settings.CONTENT_MARGIN * 2;
   const animatedStyle = useAnimatedStyle(() => {
     return {
@@ -37,9 +37,7 @@ export default ({ isVisible, text, hiddenOffset }) => {
   });
   const { invertedTheme } = Helper.useTheme();
   return (
-    <Animated.View
-      style={[animatedStyle, { marginHorizontal: 19, pointerEvents: 'none' }]}
-    >
+    <Animated.View style={[animatedStyle, { marginHorizontal: 19 }]}>
       <View
         style={{
           alignSelf: 'center',
@@ -71,3 +69,5 @@ export default ({ isVisible, text, hiddenOffset }) => {
     </Animated.View>
   );
 };
+
+export default Toast;

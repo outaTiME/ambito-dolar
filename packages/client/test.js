@@ -5,11 +5,17 @@ import { readFileSync } from 'node:fs';
 import { getSortedRates } from './utilities/Customize.ts';
 import {
   computeLifetime,
+  formatProductPrice,
   getCooldownDays,
   getDonationCooldown,
   getDonationReAsk,
   getReAskMs,
 } from './utilities/Donation.ts';
+import {
+  closeOnPrevious,
+  dropBehind,
+  dropChanged,
+} from './utilities/History.ts';
 import { getPollInterval } from './utilities/Polling.ts';
 
 const MINUTE = 60 * 1000;
@@ -30,6 +36,89 @@ test('Polling should only slow down from the payload cadence', (t) => {
   t.is(getPollInterval(2 * 60 * MINUTE, true, MINUTE), 60 * MINUTE);
 });
 
+const historyStat = (day, value) => [
+  `2026-11-${String(day).padStart(2, '0')}T12:00:00-03:00`,
+  value,
+  0,
+];
+
+test('History should drop only the types a rates update changed', (t) => {
+  const official = { stats: [historyStat(20, 1)] };
+  const informal = { stats: [historyStat(20, 2)] };
+  const merval = { stats: [historyStat(20, 3)] };
+  const historical = { official: [], informal: [], merval: [] };
+  const rates = { official, informal };
+  const markets = { merval };
+  const next = (entries) => Object.keys(dropChanged(historical, entries));
+  t.deepEqual(
+    next([
+      [rates, { official: { stats: [historyStat(20, 9)] }, informal }],
+      [markets, markets],
+    ]),
+    ['informal', 'merval'],
+  );
+  // rates and markets share the flat keys of the history
+  t.deepEqual(
+    next([
+      [rates, rates],
+      [markets, { merval: { stats: [historyStat(20, 8)] } }],
+    ]),
+    ['official', 'informal'],
+  );
+  // a new or removed type leaves the cached ones alone
+  t.deepEqual(
+    next([
+      [rates, { official, informal, euro: { stats: [historyStat(20, 5)] } }],
+      [markets, null],
+    ]),
+    ['official', 'informal', 'merval'],
+  );
+  t.is(dropChanged(null, [[rates, { official: { stats: [] } }]]), null);
+  t.is(dropChanged(historical, [[null, null]]).official, historical.official);
+});
+
+test('History should leave out a type behind its rate', (t) => {
+  const rates = {
+    official: { stats: [historyStat(19, 1), [...historyStat(20, 2), 9, 9]] },
+  };
+  const markets = { merval: { stats: [historyStat(20, 3)] } };
+  const keys = (historical) =>
+    Object.keys(dropBehind(historical, rates, markets));
+  t.deepEqual(
+    keys({ official: [historyStat(20, 2)], merval: [historyStat(20, 3)] }),
+    ['official', 'merval'],
+  );
+  t.deepEqual(
+    keys({ official: [historyStat(19, 1)], merval: [historyStat(19, 3)] }),
+    [],
+  );
+  // ahead of the rate it waits for the next update, which drops it
+  t.deepEqual(keys({ official: [historyStat(21, 3)] }), ['official']);
+  // an empty or unknown series is no reason to fetch again
+  t.deepEqual(keys({ official: [], unknown: [historyStat(1, 1)] }), [
+    'official',
+    'unknown',
+  ]);
+  t.deepEqual(keys({ official: [historyStat(1, 1)] }), []);
+  // a correction keeps its date, the same day is not behind
+  t.deepEqual(keys({ official: [historyStat(20, 1)] }), ['official']);
+  // a rate wins a collision with a market, as in the backend
+  t.deepEqual(
+    Object.keys(
+      dropBehind(
+        { shared: [historyStat(19, 1)] },
+        { shared: { stats: [historyStat(20, 1)] } },
+        { shared: { stats: [historyStat(19, 1)] } },
+      ),
+    ),
+    [],
+  );
+  t.deepEqual(
+    Object.keys(dropBehind({ official: [historyStat(1, 1)] }, null, null)),
+    ['official'],
+  );
+});
+
 test('Donation cooldown should wait more usage days after each dismiss', (t) => {
   t.deepEqual(
     [0, 1, 2, 3, 4, 9].map(getCooldownDays),
@@ -46,35 +135,51 @@ test('Donation cooldown should wait more usage days after each dismiss', (t) => 
   t.true(getDonationCooldown(50, 20, 1).due);
 });
 
-test('Donation re-ask should follow the total and the server time', (t) => {
-  const prices = { small: 1, large: 5 };
+test('Donation re-ask should follow the score and the server time', (t) => {
+  const scores = { small: 1, large: 3 };
   const info = (purchaseDate, productIdentifier, requestDate) => ({
     requestDate,
     nonSubscriptionTransactions: [{ purchaseDate, productIdentifier }],
   });
-  t.true(getDonationReAsk({ nonSubscriptionTransactions: [] }, prices).due);
-  t.true(getDonationReAsk(null, prices).due);
+  t.true(getDonationReAsk({ nonSubscriptionTransactions: [] }, scores).due);
+  t.true(getDonationReAsk(null, scores).due);
   t.is(getReAskMs(1), 90 * DAY);
-  t.is(getReAskMs(5), 180 * DAY);
-  t.is(getReAskMs(10), 360 * DAY);
+  t.is(getReAskMs(2), 180 * DAY);
+  t.is(getReAskMs(3), 180 * DAY);
+  t.is(getReAskMs(4), 360 * DAY);
   const bought = '2026-01-01T00:00:00Z';
   const at = (days) => new Date(Date.parse(bought) + days * DAY).toISOString();
-  t.false(getDonationReAsk(info(bought, 'small', at(89)), prices).due);
-  t.true(getDonationReAsk(info(bought, 'small', at(90)), prices).due);
-  // a bigger total waits longer
-  t.false(getDonationReAsk(info(bought, 'large', at(90)), prices).due);
-  t.true(getDonationReAsk(info(bought, 'large', at(180)), prices).due);
+  t.false(getDonationReAsk(info(bought, 'small', at(89)), scores).due);
+  t.true(getDonationReAsk(info(bought, 'small', at(90)), scores).due);
+  // a bigger tier waits longer
+  t.false(getDonationReAsk(info(bought, 'large', at(90)), scores).due);
+  t.true(getDonationReAsk(info(bought, 'large', at(180)), scores).due);
+  // the device clock only when the snapshot has no server time
+  const ago = (days) => new Date(Date.now() - days * DAY).toISOString();
+  t.false(getDonationReAsk(info(ago(89), 'small'), scores).due);
+  t.true(getDonationReAsk(info(ago(91), 'small'), scores).due);
 });
 
-test('Donation lifetime should sum every purchase at the current catalog', (t) => {
-  const prices = { small: 1, large: 5 };
+test('History should close every point on the previous one', (t) => {
+  const stats = [
+    ['2026-01-01T00:00:00-03:00', 100, 1, 99],
+    ['2026-01-02T00:00:00-03:00', 102, 2, 101],
+  ];
+  t.deepEqual(closeOnPrevious(stats), [
+    stats[0],
+    ['2026-01-02T00:00:00-03:00', 102, 2, 100],
+  ]);
+});
+
+test('Donation lifetime should sum the offering score of every purchase', (t) => {
+  const scores = { small: 1, large: 3 };
   const tx = (productIdentifier, purchaseDate) => ({
     productIdentifier,
     purchaseDate,
   });
-  t.is(computeLifetime([tx('small'), tx('large'), tx('small')], prices), 7);
-  // a tier removed from the offering stops counting
-  t.is(computeLifetime([tx('small'), tx('retired')], prices), 1);
+  t.is(computeLifetime([tx('small'), tx('large'), tx('small')], scores), 5);
+  // a tier removed from the offering counts as the lowest
+  t.is(computeLifetime([tx('small'), tx('retired')], scores), 2);
   // two small donations reach the next step and wait from the last one
   const info = {
     requestDate: '2026-04-15T00:00:00Z',
@@ -83,8 +188,8 @@ test('Donation lifetime should sum every purchase at the current catalog', (t) =
       tx('small', '2026-01-01T00:00:00Z'),
     ],
   };
-  t.false(getDonationReAsk(info, prices).due);
-  t.is(getDonationReAsk(info, prices).reAskMs, 180 * DAY);
+  t.false(getDonationReAsk(info, scores).due);
+  t.is(getDonationReAsk(info, scores).reAskMs, 180 * DAY);
 });
 
 // the payload a release serves next to what an older one persisted
@@ -201,5 +306,27 @@ test('Widget catalogs should match core on both platforms and fit the rows', (t)
   t.deepEqual(
     swift.filter(([, display, short]) => (short ?? display).length > 11),
     [],
+  );
+});
+
+test('Donation price should use the app notation or the store string', (t) => {
+  // a float32 from the store bridge sits a hair below the price
+  t.is(
+    formatProductPrice({ price: Math.fround(4.99), currencyCode: 'USD' }),
+    'US$4,99',
+  );
+  t.is(
+    formatProductPrice({ price: Math.fround(14935.05), currencyCode: 'ARS' }),
+    '$14.935,05',
+  );
+  t.is(formatProductPrice({ price: 4.99, currencyCode: 'EUR' }), '€4,99');
+  t.is(formatProductPrice({ price: 4.99, currencyCode: 'BRL' }), 'R$4,99');
+  t.is(
+    formatProductPrice({
+      price: 99,
+      currencyCode: 'MXN',
+      priceString: 'MX$99.00',
+    }),
+    'MX$99.00',
   );
 });

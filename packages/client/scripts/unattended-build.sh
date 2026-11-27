@@ -1,8 +1,10 @@
 #!/bin/sh
 # the unattended Release builds the e2e tests and the store screenshots run on, into build/unattended
-# run as yarn client:build:unattended [--force], it builds only when the app sources, core or the
-# lockfile changed after the last build, --force builds anyway after an Xcode bump or a deleted source file
+# run as yarn client:build:unattended [--force|--check], it builds only when the app sources, core or the
+# lockfile changed after the last build, --force builds anyway after an Xcode bump or a deleted source file,
+# --check builds nothing, 0 when up to date and 1 when a build is due
 set -eu
+case $#:${1:-} in 0: | 1:--force | 1:--check) ;; *) echo "usage: yarn client:build:unattended [--force|--check]" >&2 && exit 2 ;; esac
 
 client=$(cd "$(dirname "$0")/.." && pwd)
 repo=$(cd "$client/../.." && pwd)
@@ -16,11 +18,12 @@ changed=$([ ! -d "$app" ] || find "$client" "$repo/packages/core" "$repo/yarn.lo
   -not -path '*.xcassets/*.colorset/*' -not -path '*.xcassets/*.appiconset/*' \
   -not -path '*/.expo/*' -not -path '*/.argent/*' -not -path '*/docs/*' -not -path '*/scripts/*' \
   -not -path "$client/dist/*" -not -path "$client/web-build/*" -not -name test.js -not -name '*.md' -not -name sst-env.d.ts \
-  -not -name .DS_Store | sed -n 1p)
+  -not -name .DS_Store -print -quit)
 if [ "${1:-}" != --force ] && [ -d "$app" ] && [ -f "$apk" ] && [ -z "$changed" ]; then
   echo "unattended builds up to date in $out"
   exit 0
 fi
+[ "${1:-}" != --check ] || exit 1
 
 # a failed build leaves nothing behind, the next run builds again
 command rm -rf "$out"

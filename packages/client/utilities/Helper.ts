@@ -1,5 +1,6 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
+import { createSelector } from '@reduxjs/toolkit';
 import * as d3Array from 'd3-array';
 import * as Application from 'expo-application';
 import * as MailComposer from 'expo-mail-composer';
@@ -8,7 +9,6 @@ import hash from 'object-hash';
 import React from 'react';
 import { Platform, Linking } from 'react-native';
 import { useSelector, shallowEqual } from 'react-redux';
-import { createSelector } from 'reselect';
 import semverCoerce from 'semver/functions/coerce';
 import semverDiff from 'semver/functions/diff';
 import semverValid from 'semver/functions/valid';
@@ -50,13 +50,17 @@ const debug = (...args) => {
   }
 };
 
+// an uncut stats array keeps its identity, the memoized card skips the update
+const cutStats = (stats) =>
+  stats.length > Settings.MAX_NUMBER_OF_STATS
+    ? _.takeRight(stats, Settings.MAX_NUMBER_OF_STATS)
+    : stats;
+
 const getJson = (url, opts = {}) => {
   debug('Get json', url, opts);
   // the ky shortcut below, a native response.json() reads outside the timeout and can hang forever
   return AmbitoDolar.fetch(url, {
-    // method: 'GET',
     headers: {
-      // Accept: 'application/json',
       'Content-Type': 'application/json; charset=utf-8',
     },
     ...opts,
@@ -137,7 +141,6 @@ export default {
         resolve();
       }, ms);
     }),
-  getJson,
   registerDevice: (data = {}) =>
     getJson(Settings.API_URL + '/register-device', {
       method: 'POST',
@@ -160,13 +163,11 @@ export default {
   getHistoricalRates: async () => {
     if (Settings.HISTORICAL_RATES_URI) {
       return getJson(Settings.HISTORICAL_RATES_URI);
-      // return getJson('https://httpstat.us/200?sleep=30000');
     }
     throw new Error('No historical rates available');
   },
   getStats: (earlier) => {
     let url = Settings.API_URL + '/stats';
-    // TODO: add parameters to url like getSocialScreenshotUrl ???
     if (earlier) {
       url += `?earlier=${earlier}`;
     }
@@ -193,7 +194,7 @@ export default {
         .pickBy(({ stats }) => stats?.length > 1)
         .mapValues(({ stats, ...rate }) => ({
           ...rate,
-          stats: _.takeRight(stats, Settings.MAX_NUMBER_OF_STATS),
+          stats: cutStats(stats),
         }))
         .value();
     }
@@ -206,20 +207,15 @@ export default {
       excluded_rates: excludedRates,
       rate_types: rateTypes,
     } = useSelector(
-      ({
-        rates: { rates },
-        application: {
-          rate_order,
-          rate_order_direction,
-          excluded_rates,
-          rate_types,
-        },
-      }) => ({
+      ({ rates: { rates }, application }) => ({
         rates,
-        rate_order,
-        rate_order_direction,
-        excluded_rates,
-        rate_types,
+        // the plain list ignores the order and exclusions, a change there does not re-render it
+        ...(customized === true && {
+          rate_order: application.rate_order,
+          rate_order_direction: application.rate_order_direction,
+          excluded_rates: application.excluded_rates,
+          rate_types: application.rate_types,
+        }),
       }),
       shallowEqual,
     );
@@ -246,7 +242,7 @@ export default {
         .pickBy(({ stats }) => stats?.length > 0)
         .mapValues(({ stats, ...market }) => ({
           ...market,
-          stats: _.takeRight(stats, Settings.MAX_NUMBER_OF_STATS),
+          stats: cutStats(stats),
         }))
         .value()
     );
@@ -264,13 +260,13 @@ export default {
       excluded_markets: excludedMarkets,
       market_types: marketTypes,
     } = useSelector(
-      ({
-        rates: { markets },
-        application: { excluded_markets, market_types },
-      }) => ({
+      ({ rates: { markets }, application }) => ({
         markets,
-        excluded_markets,
-        market_types,
+        // same as useRates, the plain list skips the customization
+        ...(customized === true && {
+          excluded_markets: application.excluded_markets,
+          market_types: application.market_types,
+        }),
       }),
       shallowEqual,
     );
@@ -351,10 +347,6 @@ export default {
       }),
     };
   },
-  getScreenTitle(title) {
-    // return title?.toUpperCase();
-    return title;
-  },
   // https://paco.im/blog/shared-hook-state-with-swr
   useSharedState: (key, initial = undefined) => {
     const { data: state, mutate: setState } = useSWR(key, {
@@ -416,8 +408,6 @@ export default {
           extraLargeTitle: Settings.getFontObject(colorScheme, 'largeTitle'), // 34 (41)
         },
         invertedTheme: this.getInvertedTheme(colorScheme),
-        // TODO: add fonts with theme here ??
-        // getFontObject: (name) => Settings.getFontObject(theme, name),
       }),
       [colorScheme],
     );

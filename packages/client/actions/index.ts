@@ -93,14 +93,15 @@ const doRegisterDevice = (dispatch, state, value = {}) => {
   });
 };
 
-const doRegisterDeviceForNotifications = (dispatch, current_state) =>
+const doRegisterDeviceForNotifications = (dispatch, getState) =>
   // retry to handle keychain or network issues
   Helper.promiseRetry((retry) =>
     Notifications.getExpoPushTokenAsync({
       projectId: Constants.expoConfig.extra.eas.projectId,
     })
       .then(({ data: push_token }) =>
-        doRegisterDevice(dispatch, current_state, { push_token }).then(
+        // fresh state per attempt, a toggle during the backoff would be overwritten
+        doRegisterDevice(dispatch, getState(), { push_token }).then(
           () => push_token,
         ),
       )
@@ -112,8 +113,7 @@ export const registerDeviceForNotifications =
     await dispatch({
       type: NOTIFICATIONS_REGISTER_PENDING,
     });
-    const current_state = getState();
-    return doRegisterDeviceForNotifications(dispatch, current_state)
+    return doRegisterDeviceForNotifications(dispatch, getState)
       .then((push_token) =>
         dispatch({
           type: NOTIFICATIONS_REGISTER_SUCCESS,

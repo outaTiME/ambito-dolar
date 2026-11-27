@@ -18,57 +18,55 @@ export default function SettingsStackLayout() {
       <Stack.Screen
         name="index"
         options={{
-          title: Helper.getScreenTitle(I18n.t('settings')),
+          title: I18n.t('settings'),
         }}
       />
       <Stack.Screen
         name="notifications"
         options={{
-          title: Helper.getScreenTitle(I18n.t('notifications')),
+          title: I18n.t('notifications'),
         }}
       />
       <Stack.Screen
         name="notifications/[type]"
         options={({ route }) => ({
-          title: Helper.getScreenTitle(
-            AmbitoDolar.getNotificationTitle((route as any).params?.type),
-          ),
+          title: AmbitoDolar.getNotificationTitle((route as any).params?.type),
         })}
       />
       <Stack.Screen
         name="appearance"
         options={{
-          title: Helper.getScreenTitle(I18n.t('appearance')),
+          title: I18n.t('appearance'),
         }}
       />
       <Stack.Screen
         name="customize-rates/index"
         options={{
-          title: Helper.getScreenTitle(I18n.t('customize_rates')),
+          title: I18n.t('customize_rates'),
         }}
       />
       <Stack.Screen
         name="customize-markets/index"
         options={{
-          title: Helper.getScreenTitle(I18n.t('markets')),
+          title: I18n.t('markets'),
         }}
       />
       <Stack.Screen
         name="customize-rates/order"
         options={{
-          title: Helper.getScreenTitle(I18n.t('rate_order')),
+          title: I18n.t('rate_order'),
         }}
       />
       <Stack.Screen
         name="statistics"
         options={{
-          title: Helper.getScreenTitle(I18n.t('statistics')),
+          title: I18n.t('statistics'),
         }}
       />
       <Stack.Screen
         name="about"
         options={{
-          title: Helper.getScreenTitle(I18n.t('about')),
+          title: I18n.t('about'),
         }}
       />
       {/* dev and unattended builds only, a deep link must not open it in a store release */}
@@ -76,14 +74,14 @@ export default function SettingsStackLayout() {
         <Stack.Screen
           name="developer"
           options={{
-            title: Helper.getScreenTitle(I18n.t('developer')),
+            title: I18n.t('developer'),
           }}
         />
       </Stack.Protected>
       <Stack.Screen
         name="donate"
         options={{
-          title: Helper.getScreenTitle(I18n.t('donate')),
+          title: I18n.t('donate'),
         }}
       />
     </Stack>

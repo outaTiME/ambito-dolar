@@ -1,6 +1,7 @@
+// same generator as nanoid/non-secure, 21 chars of the url alphabet
+import { nanoid } from '@reduxjs/toolkit';
 import update from 'immutability-helper';
 import * as _ from 'lodash';
-import { nanoid } from 'nanoid/non-secure';
 
 import {
   NOTIFICATIONS_REGISTER_PENDING,
@@ -36,7 +37,6 @@ import DateUtils from '@/utilities/Date';
 const INITIAL_STATE: Record<string, any> = {
   push_token: null,
   sending_push_token: false,
-  // days_used_for_review: 0,
   last_review: null,
   last_version_reviewed: null,
   notification_settings: null,
@@ -75,7 +75,18 @@ const increment = (state, key, extra = {}) =>
     ...extra,
   });
 
-export default (state = INITIAL_STATE, action) => {
+// value true keeps the type visible, false excludes it
+const exclude = (state, key, { type, value }) =>
+  update(state, {
+    [key]: {
+      $set:
+        value === true
+          ? _.without(state[key], type)
+          : [type].concat(state[key] ?? []),
+    },
+  });
+
+const applicationReducer = (state = INITIAL_STATE, action) => {
   switch (action.type) {
     case NOTIFICATIONS_REGISTER_PENDING:
       return update(state, {
@@ -143,18 +154,8 @@ export default (state = INITIAL_STATE, action) => {
       return update(state, {
         rate_order_direction: { $set: action.payload },
       });
-    case EXCLUDE_RATE: {
-      // value true keeps the rate visible, false excludes it
-      const { type, value } = action.payload;
-      if (value === true) {
-        return update(state, {
-          excluded_rates: { $set: _.without(state.excluded_rates, type) },
-        });
-      }
-      return update(state, {
-        excluded_rates: { $set: [type].concat(state.excluded_rates ?? []) },
-      });
-    }
+    case EXCLUDE_RATE:
+      return exclude(state, 'excluded_rates', action.payload);
     case UPDATE_RATE_TYPES:
       return update(state, {
         rate_types: { $set: action.payload },
@@ -166,20 +167,8 @@ export default (state = INITIAL_STATE, action) => {
         excluded_rates: { $set: null },
         rate_types: { $set: null },
       });
-    case EXCLUDE_MARKET: {
-      // value true keeps the market visible, false excludes it
-      const { type, value } = action.payload;
-      if (value === true) {
-        return update(state, {
-          excluded_markets: { $set: _.without(state.excluded_markets, type) },
-        });
-      }
-      return update(state, {
-        excluded_markets: {
-          $set: [type].concat(state.excluded_markets ?? []),
-        },
-      });
-    }
+    case EXCLUDE_MARKET:
+      return exclude(state, 'excluded_markets', action.payload);
     case UPDATE_MARKET_TYPES:
       return update(state, {
         market_types: { $set: action.payload },
@@ -217,3 +206,5 @@ export default (state = INITIAL_STATE, action) => {
       return state;
   }
 };
+
+export default applicationReducer;

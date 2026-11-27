@@ -39,12 +39,6 @@ const withScope = ({ extras, tags, level = 'error' } = {}, cb) => {
   });
 };
 
-const captureMessage = (msg, opts) => {
-  withScope(opts, () => {
-    Sentry.captureMessage(msg);
-  });
-};
-
 const captureException = (e, opts) => {
   withScope(opts, () => {
     Sentry.captureException(e);
@@ -64,13 +58,9 @@ const addBreadcrumb = ({ data, ...opts }) => {
   });
 };
 
-const nativeCrash = Sentry.nativeCrash;
-
 export default {
   setUserContext,
-  captureMessage,
   captureException,
   addBreadcrumb,
-  nativeCrash,
   wrap,
 };

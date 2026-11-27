@@ -71,14 +71,19 @@ const formatMarketValue = (type, value) => {
   return prefix + formatMarketAxis(type, value) + suffix;
 };
 
-// the detail summary shows the difference alone, a row drops the arrow of the card, same as the rates
-const formatMarketChange = (type, stat, mode = 'card') => {
-  const { decimals = 2, points } = getMarket(type);
+const getMarketDiff = (type, stat) => {
+  const { decimals = 2 } = getMarket(type);
   // the first point of a history has no previous one, its percentage gives it back
   const close =
     stat[3] ?? (stat[2] == null ? null : stat[1] / (1 + stat[2] / 100));
-  // rounded first, a float residue would truncate a whole step down
-  const diff = close == null ? 0 : _.round(stat[1] - close, decimals);
+  // rounded at the market digits, the arrow, the sign and the color read the diff
+  return close == null ? 0 : _.round(stat[1] - close, decimals);
+};
+
+// the detail summary shows the difference alone, a row drops the arrow of the card, same as the rates
+const formatMarketChange = (type, stat, mode = 'card') => {
+  const { decimals = 2, points } = getMarket(type);
+  const diff = getMarketDiff(type, stat);
   const value =
     (diff > 0 ? '+' : '') +
     AmbitoDolar.formatNumber(diff, decimals, decimals > 0);
@@ -124,7 +129,8 @@ const RATE_VIEW_PROPS = {
       ? undefined
       : AmbitoDolar.getRateChange(stat[2], true),
   formatAxis: (value) => Helper.getCurrency(value),
-  inverse: false,
+  // the value the change color reads
+  getColorChange: (stat) => stat[2],
   formatDate: (timestamp, style) => DateUtils.humanize(timestamp, style),
 };
 
@@ -163,7 +169,9 @@ const KINDS = {
       formatChange: (stat) => formatMarketChange(type, stat),
       formatRowChange: (stat) => formatMarketChange(type, stat, 'row'),
       formatAxis: (value) => formatMarketAxis(type, value),
-      inverse: getMarket(type).inverse === true,
+      // up is bad news on an inverse market, so the colors swap
+      getColorChange: (stat) =>
+        (getMarket(type).inverse ? -1 : 1) * getMarketDiff(type, stat),
       formatDate: (timestamp, style) =>
         formatMarketDate(type, timestamp, style),
     }),
@@ -192,3 +200,7 @@ const KINDS = {
 };
 
 export const getKind = (kind = 'rates') => KINDS[kind];
+
+// the compiler bails out on a screen calling a hook read from getKind, this name is static
+export const useKindItems = (kind, customized?) =>
+  getKind(kind).useItems(customized);

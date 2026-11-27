@@ -21,23 +21,21 @@ export default function MarketsStackLayout() {
       <Stack.Screen
         name="index"
         options={{
-          title: Helper.getScreenTitle(I18n.t('markets')),
+          title: I18n.t('markets'),
         }}
       />
       <Stack.Screen
         name="[type]"
         options={({ route }) => ({
-          title: Helper.getScreenTitle(
-            (route as any)?.params?.type
-              ? AmbitoDolar.getMarketTitle((route as any).params.type)
-              : I18n.t('detail'),
-          ),
+          title: (route as any)?.params?.type
+            ? AmbitoDolar.getMarketTitle((route as any).params.type)
+            : I18n.t('detail'),
         })}
       />
       <Stack.Screen
         name="[type]/raw"
         options={{
-          title: Helper.getScreenTitle(I18n.t('detail')),
+          title: I18n.t('detail'),
         }}
       />
     </Stack>

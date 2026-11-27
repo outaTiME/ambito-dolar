@@ -21,7 +21,11 @@ const fetchProductsOnce = () => {
         ['medium', 2.99],
         ['large', 4.99],
         ['extra_large', 9.99],
-      ].map(([size, price]) => ({ identifier: `${size}_contribution`, price })),
+      ].map(([size, price]) => ({
+        identifier: `${size}_contribution`,
+        price,
+        currencyCode: 'USD',
+      })),
     );
   }
   // the current offering drives the ladder, so tiers move without a release
@@ -52,13 +56,10 @@ export const useDonationProducts = () => {
     async () => (products.length ? products : fetchAndCache()),
     [products, fetchAndCache],
   );
-  const priceMap = React.useMemo(
-    () => Object.fromEntries(products.map((p) => [p.identifier, p.price])),
+  // the offering position scores each tier
+  const scoreMap = React.useMemo(
+    () => Object.fromEntries(products.map((p, i) => [p.identifier, i + 1])),
     [products],
   );
-  return { products, priceMap, ensureProducts };
+  return { products, scoreMap, ensureProducts };
 };
-
-// the app currency format, rounded so toFixedNoRounding does not show 2.99 as 2.98
-export const formatProductPrice = (product) =>
-  Helper.getCurrency(Math.round(product.price * 100) / 100, true, true);

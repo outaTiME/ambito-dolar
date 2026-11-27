@@ -17,71 +17,33 @@ const DeveloperScreen = () => {
   return (
     <FixedScrollView>
       <CardView title="Acciones" plain>
-        <CardItemView
-          title="Limpiar almacenamiento"
-          useSwitch={false}
-          chevron={false}
-          onAction={() => {
-            dispatch(actions.clearStore());
-          }}
-        />
-        <CardItemView
-          title="Limpiar cotizaciones"
-          useSwitch={false}
-          chevron={false}
-          onAction={() => {
-            dispatch(actions.clearRates());
-          }}
-        />
-        <CardItemView
-          title="Simular error de carga"
-          useSwitch={false}
-          chevron={false}
-          onAction={() => {
-            Helper.failNextRates = true;
-            dispatch(actions.clearRates());
-          }}
-        />
-        <CardItemView
-          title="Ver cotizaciones"
-          useSwitch={false}
-          chevron={false}
-          onAction={() => {
-            goToRatesWithPopToTop();
-          }}
-        />
-        <CardItemView
-          title="Ver conversor"
-          useSwitch={false}
-          chevron={false}
-          onAction={() => {
-            goToConversion();
-          }}
-        />
-        <CardItemView
-          title="Simular excepción"
-          useSwitch={false}
-          chevron={false}
-          // onAction={Sentry.nativeCrash}
-          onAction={() => Helper.forceException()}
-        />
-        <CardItemView
-          title="Ver modal de donación"
-          useSwitch={false}
-          chevron={false}
-          onAction={() => {
-            // force open at every change of value
-            setAppDonationModal(Date.now());
-          }}
-        />
-        <CardItemView
-          title="Ver toast de actividad"
-          useSwitch={false}
-          chevron={false}
-          onAction={() => {
-            showActivityToast('Toast de actividad');
-          }}
-        />
+        {[
+          ['Limpiar almacenamiento', () => dispatch(actions.clearStore())],
+          ['Limpiar cotizaciones', () => dispatch(actions.clearRates())],
+          [
+            'Simular error de carga',
+            () => {
+              Helper.failNextRates = true;
+              dispatch(actions.clearRates());
+            },
+          ],
+          ['Ver cotizaciones', goToRatesWithPopToTop],
+          ['Ver conversor', goToConversion],
+          ['Simular excepción', () => Helper.forceException()],
+          // force open at every change of value
+          ['Ver modal de donación', () => setAppDonationModal(Date.now())],
+          [
+            'Ver toast de actividad',
+            () => showActivityToast('Toast de actividad'),
+          ],
+        ].map(([title, onAction]) => (
+          <CardItemView
+            key={title}
+            title={title}
+            chevron={false}
+            onAction={onAction}
+          />
+        ))}
       </CardView>
     </FixedScrollView>
   );

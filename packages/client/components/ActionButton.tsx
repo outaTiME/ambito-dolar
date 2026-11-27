@@ -40,7 +40,7 @@ const ButtonText = ({ title, colorScheme, loading }) => {
   );
 };
 
-export default ({
+const ActionButton = ({
   title,
   handleOnPress,
   borderless,
@@ -94,3 +94,5 @@ export default ({
     </View>
   );
 };
+
+export default ActionButton;

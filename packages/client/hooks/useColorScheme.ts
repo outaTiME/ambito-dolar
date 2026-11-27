@@ -1,9 +1,11 @@
-import { useColorScheme } from 'react-native';
+import { useColorScheme as useSystemColorScheme } from 'react-native';
 import { useSelector } from 'react-redux';
 
-export default () => {
+const useColorScheme = () => {
   const appearance = useSelector((state: any) => state.application.appearance);
-  const colorScheme = useColorScheme();
+  const colorScheme = useSystemColorScheme();
   const appColorScheme = appearance ?? colorScheme;
   return appColorScheme;
 };
+
+export default useColorScheme;

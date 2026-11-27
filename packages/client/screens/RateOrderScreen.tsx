@@ -29,12 +29,8 @@ const RateOrderScreen = ({ isModal }) => {
             <CardItemView
               key={order}
               title={Helper.getRateOrderString(order)}
-              useSwitch={false}
               chevron={false}
-              check={
-                (!selectedOrder && order === 'default') ||
-                selectedOrder === order
-              }
+              check={(selectedOrder ?? 'default') === order}
               onAction={() => {
                 const selection = order === 'default' ? null : order;
                 dispatch(actions.changeRateOrder(selection));
@@ -48,12 +44,8 @@ const RateOrderScreen = ({ isModal }) => {
           <CardItemView
             key={direction}
             title={direction === 'asc' ? 'Ascendente' : 'Descendente'}
-            useSwitch={false}
             chevron={false}
-            check={
-              (!selectedOrderDirection && direction === 'asc') ||
-              selectedOrderDirection === direction
-            }
+            check={(selectedOrderDirection ?? 'asc') === direction}
             onAction={() => {
               const selection = direction === 'asc' ? null : direction;
               dispatch(actions.changeRateOrderDirection(selection));

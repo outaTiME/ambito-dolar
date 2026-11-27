@@ -46,40 +46,11 @@ export default {
     }
     return `${from.format('ll')} al ${to.format('ll')}`;
   },
-  /* date(date, { short = false, long = false } = {}) {
-    if (date) {
-      date = this.get(date);
-      if (short === true) {
-        return date.format('D/M');
-      }
-      if (long === true) {
-        return date.format('ll');
-      }
-      return date.format('DD/MM/YY');
-    }
-  },
-  datetime(date, { short = false, seconds = false, long = false } = {}) {
-    date = this.get(date);
-    if (short === true) {
-      if (seconds === true) {
-        return date.format('DD/MM/YY HH:mm:ss');
-      }
-      return date.format('DD/MM/YY HH:mm');
-    }
-    if (long === true) {
-      return date.format('dddd, D [de] MMM [de] YYYY HH:mm');
-    }
-    return date.format('ddd, DD/MM/YY HH:mm');
-  }, */
   humanize(date, style) {
     date = this.get(date);
     if (style === 'card') {
       // rate view with relative dates off, and the android widget card. Padded hour so
       // every row keeps the same width, same as the ios widget dd/MM HH:mm
-      if (Platform.OS === 'web') {
-        // return date.format('ddd, D MMM HH:mm');
-      }
-      // return date.format('D MMM HH:mm');
       return date.format('DD/MM HH:mm');
     } else if (style === 'chart') {
       // timestamp on web, rate chart
@@ -96,9 +67,6 @@ export default {
         return date.format('DD/MM HH:mm');
       }
       return shortRelative(date);
-    } else if (style === 'header') {
-      // header subtitle day reference capitalized
-      return AmbitoDolar.getCapitalized(date.format('ddd, D MMM'));
     }
     // statistics
     return date.format('DD/MM/YY H:mm');

@@ -4,7 +4,6 @@ import * as _ from 'lodash';
 import React from 'react';
 import { Platform, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SafeAreaView } from 'react-native-screens/experimental';
 import { useDispatch, useSelector } from 'react-redux';
 
 import * as actions from '@/actions';
@@ -12,11 +11,9 @@ import ActionButton from '@/components/ActionButton';
 import { COLUMN_STYLE } from '@/components/ContentView';
 import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
-import {
-  formatProductPrice,
-  useDonationProducts,
-} from '@/hooks/useDonationProducts';
+import { useDonationProducts } from '@/hooks/useDonationProducts';
 import { useDonationPurchase } from '@/hooks/useDonationPurchase';
+import { formatProductPrice } from '@/utilities/Donation';
 import Helper from '@/utilities/Helper';
 import { goBack } from '@/utilities/Navigation';
 
@@ -110,18 +107,14 @@ const DonateScreen = () => {
           padding: Settings.PADDING * 2,
           ...(isAndroid
             ? { borderRadius: Settings.BORDER_RADIUS * 2 }
-            : // the iphone sheet inset gives room, the ipad one is small or none, the duo open takes the iphone padding
-              {
-                paddingVertical: Platform.isPad
-                  ? Settings.PADDING * 2
-                  : Settings.PADDING,
+            : // the sheet adds its bottom inset below the content, the same on top keeps both ends even
+              !Platform.isPad &&
+              safeAreaInsets.bottom > 0 && {
+                paddingTop: safeAreaInsets.bottom,
+                paddingBottom: 0,
               }),
         }}
       >
-        {!isAndroid && (
-          // the sheet adds its bottom inset below the content, the same on top keeps both ends even
-          <SafeAreaView edges={{ bottom: true }} style={{ flex: 0 }} />
-        )}
         <Text
           style={[
             fonts.extraLargeTitle,

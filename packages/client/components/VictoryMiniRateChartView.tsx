@@ -1,7 +1,8 @@
 import AmbitoDolar from '@ambito-dolar/core';
 import { useLayout } from '@react-native-community/hooks';
 import React from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
+import Svg, { G } from 'react-native-svg';
 import { VictoryGroup, VictoryArea } from 'victory-native';
 
 import Settings from '@/config/settings';
@@ -12,45 +13,33 @@ const VictoryMiniRateChartView = ({
   stats,
   color,
   borderless,
-  domainPaddingY,
-}) => {
-  const data = React.useMemo(
-    () =>
-      stats.map((datum, index) => ({
-        x: index,
-        y: AmbitoDolar.getRateValue(datum),
-        // prevent rendering issues when values are close to 0
-        y0: -Settings.PADDING * 2,
-      })),
-    [stats],
-  );
-  // data normalization
-  const sell_rates = React.useMemo(() => data.map(({ y }) => y), [data]);
-  const min_x = React.useMemo(() => data[0].x, [data]);
-  const max_x = React.useMemo(() => data[data.length - 1].x, [data]);
-  const min_y = React.useMemo(() => Math.min(...sell_rates), [sell_rates]);
-  const max_y = React.useMemo(() => Math.max(...sell_rates), [sell_rates]);
-  const domain = React.useMemo(
-    () => ({
-      x: [min_x, max_x],
-      y: min_y === max_y ? [min_y - 0.1, max_y + 0.1] : [min_y, max_y],
-    }),
-    [min_x, max_x, min_y, max_y],
-  );
-  const area_style = React.useMemo(
-    () => ({
-      data: {
-        stroke: color,
-        strokeWidth: Settings.CHART_STROKE_WIDTH,
-        strokeLinecap: 'round',
-        fill: color,
-        fillOpacity: 0.15,
-      },
-    }),
-    [color],
-  );
-  return (
+  style,
+}: any) => {
+  const data = stats.map((datum, index) => ({
+    x: index,
+    y: AmbitoDolar.getRateValue(datum),
+    // prevent rendering issues when values are close to 0
+    y0: -Settings.PADDING * 2,
+  }));
+  const sell_rates = data.map(({ y }) => y);
+  const min_y = Math.min(...sell_rates);
+  const max_y = Math.max(...sell_rates);
+  const domain = {
+    x: [0, data.length - 1],
+    y: min_y === max_y ? [min_y - 0.1, max_y + 0.1] : [min_y, max_y],
+  };
+  const area_style = {
+    data: {
+      stroke: color,
+      strokeWidth: Settings.CHART_STROKE_WIDTH,
+      strokeLinecap: 'round',
+      fill: color,
+      fillOpacity: 0.15,
+    },
+  };
+  const chart = (
     <VictoryGroup
+      standalone={Platform.OS === 'web'}
       width={width}
       height={height}
       singleQuadrantDomainPadding={false}
@@ -58,23 +47,44 @@ const VictoryMiniRateChartView = ({
         x: Settings.CHART_STROKE_WIDTH,
         y:
           borderless === true
-            ? // default matches the web card containerStyle padding
-              (domainPaddingY ?? Settings.CARD_PADDING + Settings.SMALL_PADDING)
+            ? // matches the web card containerStyle padding
+              Settings.CARD_PADDING + Settings.SMALL_PADDING
             : Settings.CHART_STROKE_WIDTH,
       }}
       padding={borderless === true ? -Settings.CHART_STROKE_WIDTH : 0}
       domain={domain as any}
       animate={false}
     >
-      <VictoryArea data={data} interpolation="monotoneX" style={area_style} />
+      <VictoryArea
+        data={data}
+        interpolation="monotoneX"
+        style={area_style}
+        // the svg already clips to its box, the default clip container adds four nodes per row
+        {...(Platform.OS !== 'web' && { groupComponent: <G /> })}
+      />
     </VictoryGroup>
+  );
+  // a bare svg on native, the victory container adds a touch responder and a portal per row
+  // the web keeps it, react-native-svg draws the line edges rougher there
+  return Platform.OS === 'web' ? (
+    chart
+  ) : (
+    <Svg {...{ width, height, style }}>{chart}</Svg>
   );
 };
 
-const MiniRateChart = ({ stats, color, borderless, domainPaddingY }) => {
-  // layout
+// a known size draws right away, otherwise the chart waits for its box
+const MiniRateChart = ({ stats, color, borderless, size, style }: any) => {
   const { onLayout, width, height } = useLayout();
-  const hasLayout = React.useMemo(() => width && height, [width, height]);
+  if (size) {
+    return (
+      <VictoryMiniRateChartView
+        {...size}
+        {...{ stats, color, borderless, style }}
+      />
+    );
+  }
+  const hasLayout = width && height;
   return (
     <View style={{ flex: 1 }} {...(!hasLayout && { onLayout })}>
       {hasLayout ? (
@@ -85,7 +95,6 @@ const MiniRateChart = ({ stats, color, borderless, domainPaddingY }) => {
             stats,
             color,
             borderless,
-            domainPaddingY,
           }}
         />
       ) : null}

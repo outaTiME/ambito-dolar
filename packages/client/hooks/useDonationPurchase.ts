@@ -37,21 +37,24 @@ export const useDonationPurchase = (onDonated) => {
   const [loadingProductId, setLoadingProductId] = React.useState(null);
   // mirrors loadingProductId so dismiss callbacks see the latest value
   const loadingRef = React.useRef(false);
-  const donate = async (product) => {
+  const donate = (product) => {
     if (loadingRef.current) {
       return;
     }
     loadingRef.current = true;
     setLoadingProductId(product.identifier);
-    try {
-      if (await purchaseDonation(product)) {
-        dispatch(actions.registerApplicationDonation());
-        onDonated?.();
-      }
-    } finally {
-      loadingRef.current = false;
-      setLoadingProductId(null);
-    }
+    // a promise finally, the compiler skips a hook holding try finally
+    purchaseDonation(product)
+      .then((donated) => {
+        if (donated) {
+          dispatch(actions.registerApplicationDonation());
+          onDonated?.();
+        }
+      })
+      .finally(() => {
+        loadingRef.current = false;
+        setLoadingProductId(null);
+      });
   };
   return { loadingProductId, loadingRef, donate };
 };

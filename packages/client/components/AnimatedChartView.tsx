@@ -14,11 +14,9 @@ import Animated, {
   useAnimatedReaction,
 } from 'react-native-reanimated';
 import { parse as parsePath, getYForX, clamp } from 'react-native-redash';
-import Svg, { Path } from 'react-native-svg';
 
 import Settings from '@/config/settings';
 
-const DEBUG_CHART = false;
 const CURSOR_SIZE = 10;
 const CURSOR_CONTAINER_SIZE = Settings.PADDING * 2;
 const EXTRA_OFFSET = Settings.PADDING;
@@ -99,7 +97,14 @@ const scaleInvert = (y, d, r) => {
   return interpolate(y, r, d, Extrapolation.CLAMP);
 };
 
-export default ({ data, domain, color, selectionIndex, width, height }) => {
+const AnimatedChartView = ({
+  data,
+  domain,
+  color,
+  selectionIndex,
+  width,
+  height,
+}) => {
   const range = React.useMemo(
     () => ({
       x: [0, width],
@@ -136,22 +141,7 @@ export default ({ data, domain, color, selectionIndex, width, height }) => {
       selectionIndex.value = index === data.length - 1 ? null : index;
     },
   );
-  return (
-    <>
-      {DEBUG_CHART && (
-        <Svg {...{ width, height }}>
-          <Path
-            fill="transparent"
-            stroke="magenta"
-            strokeWidth={Settings.CHART_STROKE_WIDTH}
-            strokeDasharray={[2, 4]}
-            {...{ d }}
-          />
-        </Svg>
-      )}
-      <Cursor {...{ length, point, width, color }} />
-    </>
-  );
+  return <Cursor {...{ length, point, width, color }} />;
 };
 
 const styles = StyleSheet.create({
@@ -160,9 +150,6 @@ const styles = StyleSheet.create({
     height: CURSOR_CONTAINER_SIZE,
     justifyContent: 'center',
     alignItems: 'center',
-    ...((DEBUG_CHART && {
-      backgroundColor: 'rgba(100, 200, 300, 0.4)',
-    }) as any),
   },
   cursor: {
     width: CURSOR_SIZE,
@@ -170,3 +157,5 @@ const styles = StyleSheet.create({
     borderRadius: CURSOR_SIZE / 2,
   },
 });
+
+export default AnimatedChartView;

@@ -5,7 +5,7 @@ import { View, ActivityIndicator } from 'react-native';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
-export default ({
+const ActionView = ({
   community = false,
   iconName,
   loading,
@@ -25,11 +25,6 @@ export default ({
           width: Settings.ICON_SIZE,
           justifyContent: 'center',
           alignItems: 'center',
-          overflow: 'hidden',
-        },
-        {
-          // borderColor: 'red',
-          // borderWidth: 1,
         },
         style,
       ]}
@@ -42,3 +37,5 @@ export default ({
     </View>
   );
 };
+
+export default ActionView;

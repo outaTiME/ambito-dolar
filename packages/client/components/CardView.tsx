@@ -5,28 +5,23 @@ import { RectButton } from 'react-native-gesture-handler';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
-export const Separator = ({
-  full = false,
-  style = undefined,
-  soft = false,
-  isModal = false,
-}) => {
+export const Separator = ({ isModal = false }) => {
   const { theme } = Helper.useTheme();
   return (
     <View
-      style={[
-        full === false && { marginLeft: Settings.PADDING },
-        {
-          height: StyleSheet.hairlineWidth,
-          backgroundColor: Settings.getStrokeColor(theme, soft, isModal),
-        },
-        style,
-      ]}
+      style={{
+        marginLeft: Settings.PADDING,
+        height: StyleSheet.hairlineWidth,
+        backgroundColor: Settings.getStrokeColor(theme, false, isModal),
+      }}
     />
   );
 };
 
-export default ({
+// flexGrow required when customization on CardItemView
+const GROW = Platform.OS === 'web' ? 'flex' : 'flexGrow';
+
+const CardView = ({
   style,
   containerStyle,
   onPress,
@@ -34,29 +29,18 @@ export default ({
   note,
   children,
   plain,
-  separatorStyle,
   transparent,
   isModal,
 }: any) => {
   const { theme, fonts } = Helper.useTheme();
-  const row_items = React.useMemo(
-    () =>
-      React.Children.toArray(children)
-        .filter((child) => child !== null)
-        // add separator for each item
-        .map((child, index, array) => {
-          return [
-            child,
-            index !== array.length - 1 && (
-              <Separator
-                key={`sep-${index}`}
-                style={separatorStyle}
-                isModal={isModal}
-              />
-            ),
-          ];
-        }),
-    [children, isModal, separatorStyle],
+  // a separator between items, toArray already drops null children
+  const row_items = React.Children.toArray(children).map(
+    (child, index, array) => [
+      child,
+      index !== array.length - 1 && (
+        <Separator key={`sep-${index}`} isModal={isModal} />
+      ),
+    ],
   );
   return (
     <View
@@ -69,12 +53,10 @@ export default ({
     >
       {title && (
         <View
-          style={[
-            {
-              padding: Settings.PADDING,
-              marginTop: -Settings.CONTENT_MARGIN,
-            },
-          ]}
+          style={{
+            padding: Settings.PADDING,
+            marginTop: -Settings.CONTENT_MARGIN,
+          }}
         >
           <Text
             style={[
@@ -90,18 +72,15 @@ export default ({
         </View>
       )}
       <View
-        style={[
-          {
-            borderRadius: Settings.BORDER_RADIUS,
-            borderCurve: 'continuous',
-            ...(transparent !== true && {
-              backgroundColor: Settings.getContentColor(theme, false, isModal),
-            }),
-            // flexGrow required when customization on CardItemView
-            [Platform.OS === 'web' ? 'flex' : 'flexGrow']: 1,
-            overflow: 'hidden',
-          },
-        ]}
+        style={{
+          borderRadius: Settings.BORDER_RADIUS,
+          borderCurve: 'continuous',
+          ...(transparent !== true && {
+            backgroundColor: Settings.getContentColor(theme, false, isModal),
+          }),
+          [GROW]: 1,
+          overflow: 'hidden',
+        }}
       >
         {onPress ? (
           <RectButton
@@ -131,12 +110,10 @@ export default ({
       </View>
       {note && (
         <View
-          style={[
-            {
-              padding: Settings.PADDING,
-              marginBottom: -Settings.CONTENT_MARGIN,
-            },
-          ]}
+          style={{
+            padding: Settings.PADDING,
+            marginBottom: -Settings.CONTENT_MARGIN,
+          }}
         >
           <Text
             style={[
@@ -164,3 +141,5 @@ const styles = StyleSheet.create({
     padding: 0,
   },
 });
+
+export default CardView;

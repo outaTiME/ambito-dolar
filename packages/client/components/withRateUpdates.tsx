@@ -1,6 +1,5 @@
 // @ts-nocheck
 import NetInfo from '@react-native-community/netinfo';
-import * as Haptics from 'expo-haptics';
 import * as Notifications from 'expo-notifications';
 import React from 'react';
 import { AppState } from 'react-native';
@@ -118,9 +117,7 @@ const withRateUpdates = (Component) => (props) => {
         WidgetKit.reloadAllTimelines();
         reloadWidgets();
         if (shouldShowToast) {
-          if (Settings.NEW_HEADER_SCHEME) {
-            Settings.HAPTICS_ENABLED && Haptics.notificationAsync();
-          } else if (showUpdateToastRef.current !== false) {
+          if (showUpdateToastRef.current !== false) {
             showActivityToast(I18n.t('rates_updated'), true);
           }
           timeInForeground.current = null;

@@ -1,15 +1,14 @@
-import React from 'react';
-import { Text } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { Text, View } from 'react-native';
 
 import { Separator } from '@/components/CardView';
 import ContentView from '@/components/ContentView';
-import FlatList from '@/components/FlatList';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
-export const HeaderComponent = ({ ListHeaderComponent, title }) => {
+export const HeaderComponent = ({ title }) => {
   const { theme, fonts } = Helper.useTheme();
-  const contents = title ? (
+  return (
     <ContentView
       contentContainerStyle={{
         padding: Settings.PADDING,
@@ -31,20 +30,12 @@ export const HeaderComponent = ({ ListHeaderComponent, title }) => {
         {title}
       </Text>
     </ContentView>
-  ) : (
-    <ContentView />
-  );
-  return (
-    <>
-      {ListHeaderComponent}
-      {contents}
-    </>
   );
 };
 
-export const FooterComponent = ({ ListFooterComponent, note }) => {
+export const FooterComponent = ({ note }) => {
   const { theme, fonts } = Helper.useTheme();
-  const contents = note ? (
+  return (
     <ContentView
       contentContainerStyle={{
         padding: Settings.PADDING,
@@ -63,106 +54,60 @@ export const FooterComponent = ({ ListFooterComponent, note }) => {
         {note}
       </Text>
     </ContentView>
-  ) : (
-    <ContentView />
-  );
-  return (
-    <>
-      {contents}
-      {ListFooterComponent}
-    </>
   );
 };
 
-const FixedFlatList = ({
-  title,
-  data,
-  itemHeight,
-  note,
-  ListHeaderComponent,
-  ListFooterComponent,
-  isModal,
-  ...extra
-}) => {
+const FixedFlatList = ({ title, data }) => {
   const { theme } = Helper.useTheme();
+  const indicatorStyle = Helper.useIndicatorStyle();
   const lastIndex = data.length - 1;
-  const renderItem = React.useCallback(
-    ({ item: { component }, index, drag, isActive, getIndex, onStartDrag }) => {
-      index = index ?? getIndex();
-      return (
-        <ContentView
-          contentContainerStyle={[
-            {
-              backgroundColor: Settings.getContentColor(theme, false, isModal),
-              marginVertical: 0,
-              marginHorizontal: Settings.CONTENT_MARGIN * 2,
-              // add shadow while dragging
-              ...(isActive && {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 0 },
-                shadowOpacity: 0.34,
-                shadowRadius: 6.27,
-                elevation: 10,
-              }),
-            },
-            index === 0 && {
-              borderTopLeftRadius: Settings.BORDER_RADIUS,
-              borderTopRightRadius: Settings.BORDER_RADIUS,
-              borderCurve: 'continuous',
-            },
-            index === lastIndex && {
-              borderBottomLeftRadius: Settings.BORDER_RADIUS,
-              borderBottomRightRadius: Settings.BORDER_RADIUS,
-              borderCurve: 'continuous',
-            },
-          ]}
-        >
-          {React.isValidElement(component)
-            ? component
-            : component({
-                index,
-                drag: drag ?? onStartDrag,
-                isActive,
-                isModal,
-              })}
-        </ContentView>
-      );
-    },
-    [theme, lastIndex, isModal],
-  );
-  const separatorComponent = React.useCallback(
-    () => (
-      <ContentView
-        contentContainerStyle={{
-          backgroundColor: Settings.getContentColor(theme, false, isModal),
+  const renderItem = ({ item: { component }, index }) => (
+    <ContentView
+      contentContainerStyle={[
+        {
+          backgroundColor: Settings.getContentColor(theme),
           marginVertical: 0,
           marginHorizontal: Settings.CONTENT_MARGIN * 2,
-        }}
-      >
-        <Separator style={undefined} isModal={isModal} />
-      </ContentView>
-    ),
-    [theme, isModal],
+        },
+        index === 0 && {
+          borderTopLeftRadius: Settings.BORDER_RADIUS,
+          borderTopRightRadius: Settings.BORDER_RADIUS,
+          borderCurve: 'continuous',
+        },
+        index === lastIndex && {
+          borderBottomLeftRadius: Settings.BORDER_RADIUS,
+          borderBottomRightRadius: Settings.BORDER_RADIUS,
+          borderCurve: 'continuous',
+        },
+      ]}
+    >
+      {component}
+    </ContentView>
   );
-  const headerComponent = React.useCallback(
-    () => <HeaderComponent {...{ ListHeaderComponent, title }} />,
-    [ListHeaderComponent, title],
-  );
-  const footerComponent = React.useCallback(
-    () => <FooterComponent {...{ ListFooterComponent, note }} />,
-    [ListFooterComponent, note],
+  // its own ContentView, the hairline rounds its pixels apart from the rows
+  const separatorComponent = () => (
+    <ContentView
+      contentContainerStyle={{
+        backgroundColor: Settings.getContentColor(theme),
+        marginVertical: 0,
+        marginHorizontal: Settings.CONTENT_MARGIN * 2,
+      }}
+    >
+      <Separator />
+    </ContentView>
   );
   return (
-    <FlatList
+    <FlashList
       contentInsetAdjustmentBehavior="automatic"
+      indicatorStyle={indicatorStyle}
       {...{ data }}
       renderItem={renderItem}
       ItemSeparatorComponent={separatorComponent}
-      ListHeaderComponent={headerComponent}
-      ListFooterComponent={footerComponent}
-      estimatedItemSize={itemHeight}
+      ListHeaderComponent={<HeaderComponent title={title} />}
+      ListFooterComponent={
+        <View style={{ height: Settings.CONTENT_MARGIN * 2 }} />
+      }
       extraData={theme}
-      {...extra}
     />
   );
 };

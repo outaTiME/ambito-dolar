@@ -34,7 +34,7 @@ if (__DEV__) {
 let donationShownDay = null;
 
 const AppContainer = ({ children, rates, loadingError, fetchRates }) => {
-  const hasRates = React.useMemo(() => Helper.isValid(rates), [rates]);
+  const hasRates = Helper.isValid(rates);
   if (!hasRates) {
     return <InitialScreen {...{ rates, loadingError, fetchRates }} />;
   }
@@ -309,7 +309,7 @@ const withAppDonation = (Component) => (props) => {
   );
   const {
     products: donationProducts,
-    priceMap,
+    scoreMap,
     ensureProducts,
   } = useDonationProducts();
   // a failed boot fetch changes no dep, the next foreground retries it
@@ -355,11 +355,11 @@ const withAppDonation = (Component) => (props) => {
     let cancelled = false;
     Purchases.getCustomerInfo()
       .then((customerInfo) => {
-        const reAsk = getDonationReAsk(customerInfo, priceMap);
+        const reAsk = getDonationReAsk(customerInfo, scoreMap);
         if (!(forced || reAsk.due) || cancelled) {
           Helper.debug('💖 Donation skipped', {
             lastPurchaseAt: Helper.formatTimestamp(reAsk.lastPurchaseDate),
-            lifetimeTotal: reAsk.lifetimeTotal,
+            lifetimeScore: reAsk.lifetimeScore,
             reAsk: AmbitoDolar.formatDuration(reAsk.reAskMs),
             cancelled,
           });
@@ -390,7 +390,7 @@ const withAppDonation = (Component) => (props) => {
 };
 
 export default compose(
-  withRates(),
+  withRates,
   withAppIdentifier,
   withRateUpdates,
   withAppUpdateCheck,

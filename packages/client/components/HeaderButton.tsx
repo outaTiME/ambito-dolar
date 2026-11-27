@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { HeaderButton } from 'expo-router/react-navigation';
 import { Text } from 'react-native';
@@ -14,7 +13,6 @@ const ButtonBase = ({ onPress, children }) => {
       onPress={onPress}
       pressColor={Settings.getRippleColor(theme)}
       style={{
-        // marginHorizontal: -8,
         // prevents ripple cutoff on android
         padding: 8,
       }}
@@ -24,12 +22,11 @@ const ButtonBase = ({ onPress, children }) => {
   );
 };
 
-const IconButton = ({ iconName, community = false, onPress }) => {
+const IconButton = ({ iconName, onPress }) => {
   const { theme } = Helper.useTheme();
-  const Icon = community === true ? MaterialCommunityIcons : MaterialIcons;
   return (
     <ButtonBase onPress={onPress}>
-      <Icon
+      <MaterialIcons
         name={iconName}
         size={Settings.ICON_SIZE}
         color={Settings.getForegroundColor(theme)}

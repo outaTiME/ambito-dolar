@@ -1,9 +1,15 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
-import { compose } from '@reduxjs/toolkit';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import React from 'react';
-import { Platform, View, TouchableWithoutFeedback } from 'react-native';
+import {
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  TextInput,
+  TouchableWithoutFeedback,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-screens/experimental';
 import { useDispatch } from 'react-redux';
 
@@ -11,13 +17,9 @@ import * as actions from '@/actions';
 import CardItemView from '@/components/CardItemView';
 import CardView from '@/components/CardView';
 import ContentView from '@/components/ContentView';
-import DividerView from '@/components/DividerView';
 import EmptyRatesView from '@/components/EmptyRatesView';
-import ScrollView from '@/components/ScrollView';
 import SegmentedControlTab from '@/components/SegmentedControl';
-import TextInput from '@/components/TextInput';
 import withContainer from '@/components/withContainer';
-import withRates from '@/components/withRates';
 import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
@@ -28,9 +30,26 @@ const CONVERSION_TYPES = [I18n.t('buy'), I18n.t('average'), I18n.t('sell')];
 
 const DEFAULT_NUMBER = 1;
 
-const ConversionScreen = ({ rates, rateTypes, backgroundColor }) => {
+const CONTAINER_STYLE = { flexGrow: 1 };
+
+const getValueFromType = (rate, typeIndex) => {
+  const value = rate[1];
+  const buy = Array.isArray(value) ? value[0] : value;
+  const sell = Array.isArray(value) ? value[1] : value;
+  if (typeIndex === 0) {
+    return buy;
+  } else if (typeIndex === 1) {
+    return (buy + sell) / 2;
+  }
+  return sell;
+};
+
+const ConversionScreen = ({ backgroundColor }) => {
+  const rates = Helper.useRates(true);
+  const rateTypes = Object.keys(rates || {});
   const params = useLocalSearchParams();
   const { theme, fonts } = Helper.useTheme();
+  const indicatorStyle = Helper.useIndicatorStyle();
   const [numberValue, setNumberValue] = React.useState(DEFAULT_NUMBER);
   const [inputText, setInputText] = React.useState(
     Helper.formatFloatingPointNumber(DEFAULT_NUMBER),
@@ -38,11 +57,11 @@ const ConversionScreen = ({ rates, rateTypes, backgroundColor }) => {
   const [currencyIndex, setCurrencyIndex] = React.useState(0);
   const [typeIndex, setTypeIndex] = React.useState(1);
   const inputTextRef = React.useRef();
-  const onTextInputFocus = React.useCallback(() => {
+  const onTextInputFocus = () => {
     setInputText('');
-  }, []);
+  };
   const dispatch = useDispatch();
-  const onTextInputBlur = React.useCallback(() => {
+  const onTextInputBlur = () => {
     let number = Helper.getNumber(inputText);
     if (!number) {
       number = numberValue;
@@ -51,44 +70,23 @@ const ConversionScreen = ({ rates, rateTypes, backgroundColor }) => {
     }
     setNumberValue(number);
     setInputText(Helper.formatFloatingPointNumber(number));
-  }, [numberValue, inputText, dispatch]);
-  const onTextInputChangeText = React.useCallback((text) => {
+  };
+  const onTextInputChangeText = (text) => {
     const formatted = Helper.formatFloatingPointNumber(text);
     setInputText((prev) => (prev === formatted ? prev : formatted));
-  }, []);
-  const dismissKeyboard = React.useCallback(() => {
+  };
+  const dismissKeyboard = () => {
     inputTextRef.current?.blur();
-  }, []);
-  const handleCurrencyTypeChange = React.useCallback(
-    (index) => {
-      dismissKeyboard();
-      setCurrencyIndex(index);
-    },
-    [dismissKeyboard],
-  );
-  const handleConversionTypeChange = React.useCallback(
-    (index) => {
-      dismissKeyboard();
-      setTypeIndex(index);
-    },
-    [dismissKeyboard],
-  );
-  const getValueFromType = React.useCallback((rate, typeIndex) => {
-    const value = rate[1];
-    const buy = Array.isArray(value) ? value[0] : value;
-    const sell = Array.isArray(value) ? value[1] : value;
-    if (typeIndex === 0) {
-      return buy;
-    } else if (typeIndex === 1) {
-      return (buy + sell) / 2;
-    }
-    return sell;
-  }, []);
-  const containerStyle = React.useMemo(() => ({ flexGrow: 1 }), []);
-  const titleStyle = React.useMemo(
-    () => ({ color: Settings.getGrayColor(theme) }),
-    [theme],
-  );
+  };
+  const handleCurrencyTypeChange = (index) => {
+    dismissKeyboard();
+    setCurrencyIndex(index);
+  };
+  const handleConversionTypeChange = (index) => {
+    dismissKeyboard();
+    setTypeIndex(index);
+  };
+  const titleStyle = { color: Settings.getGrayColor(theme) };
   const getItemView = (type) => {
     const stats = rates[type].stats;
     const rate = stats[stats.length - 1];
@@ -96,10 +94,9 @@ const ConversionScreen = ({ rates, rateTypes, backgroundColor }) => {
     return (
       <CardItemView
         key={type}
-        containerStyle={containerStyle}
+        containerStyle={CONTAINER_STYLE}
         title={AmbitoDolar.getRateTitle(type)}
         titleStyle={titleStyle}
-        useSwitch={false}
         value={Helper.getCurrency(
           currencyIndex === 0
             ? numberValue * rate_value
@@ -151,6 +148,7 @@ const ConversionScreen = ({ rates, rateTypes, backgroundColor }) => {
             >
               <TextInput
                 ref={inputTextRef}
+                keyboardAppearance={theme}
                 value={inputText}
                 onFocus={onTextInputFocus}
                 onEndEditing={onTextInputBlur}
@@ -182,7 +180,12 @@ const ConversionScreen = ({ rates, rateTypes, backgroundColor }) => {
           </ContentView>
         </View>
       </TouchableWithoutFeedback>
-      <DividerView />
+      <View
+        style={{
+          height: StyleSheet.hairlineWidth,
+          backgroundColor: Settings.getSeparatorColor(theme),
+        }}
+      />
       {rateTypes.length === 0 ? (
         <EmptyRatesView
           edges={{ bottom: true }}
@@ -191,6 +194,7 @@ const ConversionScreen = ({ rates, rateTypes, backgroundColor }) => {
         />
       ) : (
         <ScrollView
+          indicatorStyle={indicatorStyle}
           contentInsetAdjustmentBehavior="automatic"
           // explicit value disables broken auto-inset calculation for partial-screen ScrollViews
           scrollIndicatorInsets={{ top: 0, bottom: 0.1 }}
@@ -214,4 +218,4 @@ const ConversionScreen = ({ rates, rateTypes, backgroundColor }) => {
   );
 };
 
-export default compose(withContainer, withRates(true))(ConversionScreen);
+export default withContainer(ConversionScreen);

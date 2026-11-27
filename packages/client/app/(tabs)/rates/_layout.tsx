@@ -24,25 +24,21 @@ export default function RatesStackLayout() {
         name="index"
         options={{
           // the app name while there are no markets to tell apart
-          title: Helper.getScreenTitle(
-            marketsEnabled ? I18n.t('rates') : Settings.APP_NAME,
-          ),
+          title: marketsEnabled ? I18n.t('rates') : Settings.APP_NAME,
         }}
       />
       <Stack.Screen
         name="[type]"
         options={({ route }) => ({
-          title: Helper.getScreenTitle(
-            (route as any)?.params?.type
-              ? AmbitoDolar.getRateTitle((route as any).params.type)
-              : I18n.t('detail'),
-          ),
+          title: (route as any)?.params?.type
+            ? AmbitoDolar.getRateTitle((route as any).params.type)
+            : I18n.t('detail'),
         })}
       />
       <Stack.Screen
         name="[type]/raw"
         options={{
-          title: Helper.getScreenTitle(I18n.t('detail')),
+          title: I18n.t('detail'),
         }}
       />
     </Stack>
