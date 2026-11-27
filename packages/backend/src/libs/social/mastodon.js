@@ -13,7 +13,6 @@ export const publish = async (caption, file) => {
     file &&
     (await masto.v2.media.create({
       file: new Blob([file]),
-      // file: await fetch(image_url).then((res) => res.blob()),
     }));
   const { id: status_id } = await masto.v1.statuses.create({
     status: caption,

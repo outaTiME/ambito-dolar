@@ -58,10 +58,7 @@ const check = async (items = [], readonly) => {
         const active_devices = await Shared.getActiveDevices();
         return Object.entries(receipts).reduce(
           (obj, [id, { status, message, details }]) => {
-            if (
-              status === 'error' /* &&
-              details?.error === 'DeviceNotRegistered' */
-            ) {
+            if (status === 'error') {
               // https://github.com/expo/expo/issues/6414
               const item = _.find(items, { id });
               // leave valid push_tokens (intended for multiple manual executions)
@@ -102,7 +99,6 @@ const check = async (items = [], readonly) => {
     }
     const duration = AmbitoDolar.formatDuration(Date.now() - start_time);
     return {
-      // devices: _.map(invalid_receipts, 'push_token'),
       ...(trace_errors && { errors: error_receipts.length }),
       amount: non_registered_devices.length,
       duration,
@@ -128,9 +124,7 @@ export const handler = Shared.wrapHandler(async (event) => {
   const expression_attribute_values = {
     ':date_from':
       date_from ||
-      AmbitoDolar.getTimezoneDate(undefined, undefined, true)
-        // .subtract(1, 'days')
-        .format(),
+      AmbitoDolar.getTimezoneDate(undefined, undefined, true).format(),
   };
   const params = {
     TableName: Resource.Notifications.name,

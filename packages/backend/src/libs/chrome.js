@@ -24,7 +24,7 @@ const JPEG_OPTIONS = {
   mozjpeg: true,
 };
 
-export const generateScreenshot = async (url, opts) => {
+const generateScreenshot = async (url, opts) => {
   const start_time = Date.now();
   const isSquare = opts?.square === true;
   const browser = await launch({

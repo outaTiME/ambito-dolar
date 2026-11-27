@@ -98,9 +98,9 @@ SST v4, Lambda handlers.
   days.
 - **Do not reorder `packages/backend/src/subscribers/process.js`.** `storeRatesJsonObject` -> `updateRealtimeData` -> `notify` is
   load bearing, a push landing before the board is written shows stale rates to the clients still
-  on it. Inside `storeRatesJsonObject` the history lands before every other object, a client that
-  sees new rates asks for the history again, and a failed one writes none of them so the next run
-  retries.
+  on it. Inside `storeRatesJsonObject` the history lands before every other object, a client asks
+  again for the history of each type the new rates changed, and a failed one writes none of them so
+  the next run retries.
 - **Rate math lives in `packages/backend/src/libs/shared.js`, AVA tested**: `getNextRateStat`
   (close, pct, notify threshold), `getNotifications` (which pushes), `addStat` /
   `mergeHistoricalStats` (payload and historical file), `getBodyMessage` / `getSocialCaption` (push

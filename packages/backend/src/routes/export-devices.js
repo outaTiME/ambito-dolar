@@ -37,8 +37,6 @@ export const handler = Shared.wrapHandler(async (event) => {
       )
       // exclude duplicates (removing from below)
       .uniqBy('push_token')
-      // take n items from the beginning
-      // .take(5000)
       // convert to DynamoDB JSON format (as string)
       .map(({ last_update, ...item }) =>
         JSON.stringify({

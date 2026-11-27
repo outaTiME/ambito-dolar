@@ -36,7 +36,6 @@ export const handler = Shared.wrapHandler(async (event) => {
     generate_only === true
   ) {
     const screenshot_url = Shared.getSocialScreenshotUrl({
-      // type: 'rates',
       title,
     });
     try {
@@ -68,14 +67,4 @@ export const handler = Shared.wrapHandler(async (event) => {
   }
   console.info('Completed', JSON.stringify(results));
   return results;
-  // screenshot generation on local environment
-  /* if (type !== AmbitoDolar.NOTIFICATION_VARIATION_TYPE) {
-      const { file } = await generateScreenshot(screenshot_url);
-      const { mime } = await FileType.fromBuffer(file);
-      res.statusCode = 200;
-      res.setHeader('Content-Type', mime);
-      res.end(file);
-    } else {
-      throw new Error('No data available');
-    } */
 });

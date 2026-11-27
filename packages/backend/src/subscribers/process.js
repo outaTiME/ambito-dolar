@@ -16,9 +16,7 @@ const numberValidator = (value, helpers) => {
 };
 
 const getHolidays = async () => {
-  const data = await AmbitoDolar.fetch(
-    `${process.env.BUSINESS_DAY_URL}?$format=json`,
-  ).json();
+  const data = await AmbitoDolar.fetch(process.env.BUSINESS_DAY_URL).json();
   // an empty list fails like a down source, applied it would drop every upcoming day
   const { value, error } = Joi.object({
     value: Joi.array()
@@ -84,15 +82,13 @@ const getRate = (type) => {
   })
     .json()
     .then((data) => {
-      // validate
       // https://joi.dev/tester/
       const schema = Joi.object()
         .keys({
           fecha: Joi.string().required(),
-          // variacion: Joi.string().required(),
           compra: Joi.string().required().custom(numberValidator),
           venta: Joi.string().required().custom(numberValidator),
-          // only when TOURIST_TYPE / QATAR_TYPE / SAVING_TYPE / CCL_TYPE / MEP_TYPE
+          // only when TOURIST_TYPE / CCL_TYPE / MEP_TYPE
           valor: Joi.string().custom(numberValidator),
         })
         .unknown(true);
@@ -261,61 +257,6 @@ const getBcraMarket = ([type, id]) =>
       );
     });
 
-/* const getCryptoRates = (rates) => {
-  const start_time = Date.now();
-  // normalize data
-  rates = [].concat(rates).reduce((obj, rate) => {
-    const [type, target_type = type] = [].concat(rate);
-    obj[type] = target_type;
-    return obj;
-  }, {});
-  const url = Shared.getCryptoRatesUrl();
-  return AmbitoDolar.fetch(url)
-    .then(async (response) => {
-      const data = await response.json();
-      // validate
-      // https://joi.dev/tester/
-      const schema = Joi.object()
-        .keys({
-          ..._.mapValues(rates, () =>
-            Joi.number().required().custom(numberValidator),
-          ),
-          time: Joi.number().integer().default(Date.now),
-        })
-        .unknown(true);
-      const { value, error } = schema.validate(data);
-      if (error) {
-        // log error and continue processing
-        console.warn(
-          'Invalid schema validation on crypto rates',
-          JSON.stringify({ rates, data, error: error.message }),
-        );
-      } else {
-        const identity = value.time;
-        const result = Object.entries(rates).map(([type, target_type]) => ({
-          type: target_type,
-          rate: [identity, value[type]],
-        }));
-        const duration = AmbitoDolar.formatDuration(Date.now() - start_time);
-        console.info(
-          'Crypto rates fetch completed',
-          JSON.stringify({
-            rates,
-            duration,
-          }),
-        );
-        return result;
-      }
-    })
-    .catch((error) => {
-      // log error and continue processing
-      console.warn(
-        'Unable to fetch crypto rates',
-        JSON.stringify({ rates, error: error.message }),
-      );
-    });
-}; */
-
 const getHistoricalRate = (type, rate, { max, max_date } = {}) => {
   // in-memory calculation
   const value = AmbitoDolar.getRateValue(rate);
@@ -384,15 +325,9 @@ const getRates = () =>
   Promise.all([
     getRate(AmbitoDolar.OFFICIAL_TYPE),
     getRate(AmbitoDolar.INFORMAL_TYPE),
-    // getRate(AmbitoDolar.TOURIST_TYPE),
-    // getRate(AmbitoDolar.QATAR_TYPE),
-    // getRate(AmbitoDolar.SAVING_TYPE),
-    // getRate(AmbitoDolar.LUXURY_TYPE),
-    // getRate(AmbitoDolar.CULTURAL_TYPE),
     getRate(AmbitoDolar.WHOLESALE_TYPE),
     // process these rates only on business days
     getRate(AmbitoDolar.BNA_TYPE),
-    // getRate(AmbitoDolar.INFORMAL_TYPE),
     getRate(AmbitoDolar.TOURIST_TYPE),
     getRate(AmbitoDolar.CCL_TYPE),
     getRate(AmbitoDolar.MEP_TYPE),
@@ -502,7 +437,7 @@ export const handler = Shared.wrapHandler(async (event) => {
     addStats(base_rates.rates, new_rates);
     Object.keys(new_rates).forEach((type) => {
       // inject data provider
-      base_rates.rates[type].provider = Shared.getDataProviderForRate(type);
+      base_rates.rates[type].provider = Shared.getDataProviderForRate();
     });
     // took historical data in parallel from new rates
     const new_historical_rates = await getHistoricalRates(

@@ -20,8 +20,6 @@ export const handler = Shared.wrapHandler(async (event) => {
     // a body without markets keeps the stored ones
     base_rates.markets ??= stored_rates.markets;
     // TODO: review the update of processed_at field (should be updated only by processor)
-    // add / override processed_at field
-    // base_rates.processed_at = processed_at_fmt;
     // save json files
     await Shared.storeRatesJsonObject(base_rates, true);
     // firebase update should occur after saving json files

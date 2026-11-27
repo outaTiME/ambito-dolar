@@ -7,8 +7,6 @@ import Shared from '../libs/shared.js';
 const ddbClient = Shared.getDynamoDBClient();
 const ddbDocClient = DynamoDBDocumentClient.from(ddbClient);
 
-// const MIN_CLIENT_VERSION = '3.0.0';
-
 export const handler = Shared.wrapHandler(async (event) => {
   try {
     const { push_token, app_version, notification_settings } = JSON.parse(
@@ -57,7 +55,6 @@ export const handler = Shared.wrapHandler(async (event) => {
     };
     console.info(
       'Registration or interaction for the device completed',
-      // JSON.stringify(data)
       push_token,
     );
     return Shared.serviceResponse(null, 200, results);

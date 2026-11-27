@@ -6,7 +6,6 @@ import {
   PutObjectCommand,
 } from '@aws-sdk/client-s3';
 import { SNSClient, PublishCommand } from '@aws-sdk/client-sns';
-// import { StandardRetryStrategy } from '@aws-sdk/util-retry';
 import { init, tx } from '@instantdb/admin';
 import * as Sentry from '@sentry/aws-serverless';
 import { parallelScan } from '@shelf/dynamodb-parallel-scan';
@@ -28,16 +27,12 @@ import { publish as publishToMastodon } from './social/mastodon.js';
 const MAX_SOCKETS = 250;
 
 const ddbClient = new DynamoDBClient({
-  // https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/modules/_aws_sdk_util_retry.html#maxattempts
-  // retryStrategy: new StandardRetryStrategy(5),
   requestHandler: {
     // options and not an Agent, the sdk keeps its keep alive and a new https.Agent turns it off
     httpsAgent: {
       // prevent warnings on parallelScan (half of the concurrency value)
       maxSockets: MAX_SOCKETS,
     },
-    // connectionTimeout: 1000,
-    // socketTimeout: 2000,
   },
 });
 
@@ -188,8 +183,6 @@ const updateInstantData = ({ data } = {}) => {
         // ignore
       });
   }
-  // ignore when there are no updates
-  // console.warn('No data to update board on instant');
 };
 
 const updateRealtimeData = (payload) => {
@@ -220,17 +213,6 @@ const serviceResponse = (res, code, json) => {
 const getDynamoDBClient = () => ddbClient;
 
 const getS3Client = () => s3Client;
-
-/* const getAllDataFromDynamoDB = async (params, allData = []) => {
-  const command = new ScanCommand(params);
-  const data = await ddbClient.send(command);
-  return data.LastEvaluatedKey
-    ? getAllDataFromDynamoDB(
-        { ...params, ExclusiveStartKey: data.LastEvaluatedKey },
-        [...allData, ...data['Items']]
-      )
-    : [...allData, ...data['Items']];
-}; */
 
 const getAllDataFromDynamoDB = (params) => {
   const client = getDynamoDBClient();
@@ -269,15 +251,6 @@ const streamToBuffer = (stream) =>
     stream.on('error', reject);
     stream.on('end', () => resolve(Buffer.concat(chunks)));
   });
-
-// Create a helper function to convert a ReadableStream to a string.
-/* const streamToString = (stream) =>
-new Promise((resolve, reject) => {
-  const chunks = [];
-  stream.on('data', (chunk) => chunks.push(chunk));
-  stream.on('error', reject);
-  stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-}); */
 
 // https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/s3-example-creating-buckets.html#s3-example-creating-buckets-get-object
 const getJsonObject = (key) => {
@@ -335,8 +308,6 @@ const storeJsonObject = (key, json, opts = {}) => {
   return storeObject(`${key}${suffix}`, JSON.stringify(json), true, {
     ContentType: 'application/json; charset=utf-8',
     CacheControl: 'no-cache',
-    // brotli-compressed
-    // ContentEncoding: 'br',
     ContentEncoding: 'gzip',
     ...storeOpts,
   });
@@ -432,6 +403,7 @@ const storeRatesJsonObject = async (quotes, is_updated) => {
   const legacy_rates = pickRates(rates.rates, LEGACY_RATE_TYPES, true);
   if (is_updated) {
     // the history lands before the rates, a failed one leaves them for the next run
+    // the client refetches only a changed type, its history must not end before these rates
     await storeHistoricalRatesJsonObject(quotes);
   }
   return Promise.all([
@@ -450,16 +422,7 @@ const storeRatesJsonObject = async (quotes, is_updated) => {
   ]);
 };
 
-const getDataProviderForRate = (type) => {
-  /* if (
-    // type === AmbitoDolar.CCL_TYPE ||
-    // type === AmbitoDolar.MEP_TYPE ||
-    type === AmbitoDolar.CCB_TYPE
-  ) {
-    return 'CriptoYa';
-  } */
-  return 'Ámbito Financiero';
-};
+const getDataProviderForRate = () => 'Ámbito Financiero';
 
 // bcra monetary series ids
 const BCRA_MARKET_IDS = {
@@ -471,7 +434,7 @@ const BCRA_MARKET_IDS = {
 };
 
 const getDataProviderForMarket = (type) =>
-  type in BCRA_MARKET_IDS ? 'BCRA' : getDataProviderForRate(type);
+  type in BCRA_MARKET_IDS ? 'BCRA' : getDataProviderForRate();
 
 const getPathForRate = (type) => {
   if (type === AmbitoDolar.TOURIST_TYPE) {
@@ -510,8 +473,6 @@ const getRateUrl = (type) => {
     path,
   });
 };
-
-const getCryptoRatesUrl = () => process.env.CRYPTO_RATES_URL;
 
 const getSocialScreenshotUrl = (data) => {
   const url = new URL(process.env.SOCIAL_SCREENSHOT_URL);
@@ -602,17 +563,8 @@ const triggerEvent = (event, payload) =>
       body: JSON.stringify(payload),
     },
   ).then(() => {
-    // const duration = AmbitoDolar.formatDuration(Date.now() - start_time);
-    /* console.info(
-        'Event triggered',
-        JSON.stringify({
-          event,
-          duration,
-        }),
-      ); */
     return {
       event,
-      // duration,
     };
   });
 
@@ -695,7 +647,6 @@ const wrapHandler = (handler) => {
     Sentry.init({
       dsn: process.env.SENTRY_DSN,
       // disable performance monitoring
-      // tracesSampleRate: 1.0,
       integrations: [
         Sentry.captureConsoleIntegration({
           levels: ['warn', 'error'],
@@ -899,12 +850,9 @@ const getNotifications = ({
 
 export default {
   BCRA_MARKET_IDS,
-  // fetchFirebaseData,
-  // updateFirebaseData,
   updateRealtimeData,
   serviceResponse,
   getDynamoDBClient,
-  // getS3Client,
   getAllDataFromDynamoDB,
   isSemverLt,
   getVariationThreshold,
@@ -917,21 +865,18 @@ export default {
   getBodyMessage,
   getSocialCaption,
   getNotifications,
-  getJsonObject,
   getTickets,
   getRatesJsonObject,
   readRatesJsonObject,
   getRates,
   getFetchStats,
   storeObject,
-  storeJsonObject,
   storeTickets,
   storeHistoricalRatesJsonObject,
   storeRatesJsonObject,
   getDataProviderForRate,
   getDataProviderForMarket,
   getRateUrl,
-  getCryptoRatesUrl,
   getSocialScreenshotUrl,
   getExpoClient,
   triggerProcessEvent,
@@ -939,7 +884,6 @@ export default {
   triggerNotifyEvent,
   triggerSocialNotifyEvent,
   triggerFundingNotifyEvent,
-  // triggerSendSocialNotificationsEvent,
   promiseRetry,
   triggerSocials,
   wrapHandler,
