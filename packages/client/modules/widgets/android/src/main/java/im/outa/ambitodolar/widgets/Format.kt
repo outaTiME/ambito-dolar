@@ -10,26 +10,35 @@ import java.util.Locale
 
 // mirrors packages/client/targets/_shared/Rates.swift and packages/core, keep the three in sync
 object Format {
-  // truncates like the core toFixedNoRounding, per call so a locale change is picked up
+  // truncates, per call so a locale change is picked up
   private fun currency(digits: Int = 2): DecimalFormat =
     DecimalFormat(if (digits > 0) "#,##0." + "0".repeat(digits) else "#,##0", DecimalFormatSymbols(Locale.getDefault())).apply {
       roundingMode = RoundingMode.DOWN
     }
 
+  // rounded past the digits first, a float residue like 10004.199999999999 would truncate a cent down
+  private fun DecimalFormat.truncate(value: Double): String {
+    val scale = Math.pow(10.0, maximumFractionDigits + 4.0)
+    return format(Math.floor(value * scale + 0.5) / scale)
+  }
+
+  // the core getNumber at two digits, a value that decides a sign or a color reads what is shown
+  fun getNumber(value: Double): Double = kotlin.math.truncate(Math.floor(value * 1e6 + 0.5) / 1e4) / 100
+
   private val DATE = DateTimeFormatter.ofPattern("dd/MM HH:mm")
   // formats in the offset the payload carries, so a day never moves with the device zone
   private val DAY = DateTimeFormatter.ofPattern("dd/MM")
 
-  fun rateCurrency(value: Double): String = currency().format(value)
+  fun rateCurrency(value: Double): String = currency().truncate(value)
 
   // the ios spread reads the difference through the same formatter with the percent off
   fun rateAmount(value: Double, digits: Int = 2): String {
     val format = currency(digits)
-    val text = format.format(value)
-    val zero = format.format(0.0)
+    val text = format.truncate(value)
+    val zero = format.truncate(0.0)
     // a value that formats to zero loses its sign, decided on the magnitude since the minus sign is per locale
     return when {
-      value < 0 && format.format(-value) == zero -> zero
+      value <= 0 && format.truncate(-value) == zero -> zero
       value > 0 -> "+$text"
       else -> text
     }
@@ -140,10 +149,10 @@ object Format {
   private fun market(type: String) = MARKETS.getValue(type)
 
   fun marketValue(type: String, rate: Rate): String =
-    market(type).let { currency(it.decimals).format(rate.sell) + it.suffix }
+    market(type).let { currency(it.decimals).truncate(rate.sell) + it.suffix }
 
   // the close comes back from the percentage when missing
-  // rounded first because a float residue would truncate a whole step down
+  // rounded at the market digits, the arrow, the sign and the color read the diff
   private fun marketDiff(type: String, rate: Rate): Double {
     val close = rate.close ?: (rate.sell / (1 + rate.change / 100))
     val scale = Math.pow(10.0, market(type).decimals.toDouble())

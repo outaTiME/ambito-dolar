@@ -22,7 +22,7 @@ class SpreadWidget : WidgetProvider() {
     val second = rates[secondType] ?: return null
     val firstValue = first.value(WidgetConfig.DEFAULT_VALUE)
     val secondValue = second.value(WidgetConfig.DEFAULT_VALUE)
-    val change = (firstValue / secondValue - 1) * 100
+    val change = Format.getNumber((firstValue / secondValue - 1) * 100)
     // a zero divisor would print infinity as a number
     if (!change.isFinite()) {
       return null
@@ -30,7 +30,8 @@ class SpreadWidget : WidgetProvider() {
     return Content.Card(
       title = TITLE,
       detail = Format.shortTitle(firstType) + " → " + Format.shortTitle(secondType),
-      small = Format.rateAmount(firstValue - secondValue),
+      // rounded to cents, a sub cent difference would print a sign on 0,00
+      small = Format.rateAmount(Math.round((firstValue - secondValue) * 100) / 100.0),
       smallColor = R.color.widget_foreground,
       // no arrow on this one, ios reads the plain change here
       big = Format.rateChange(change),

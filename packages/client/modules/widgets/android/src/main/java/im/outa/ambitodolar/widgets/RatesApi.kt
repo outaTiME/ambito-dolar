@@ -55,7 +55,8 @@ object RatesApi {
     if (now >= nextCallAt) {
       val fresh = request(context)
       usable = fresh != null
-      nextCallAt = now + CACHE_MS
+      // from the end of the call, a slow one would leave the next provider an expired cache and queue another
+      nextCallAt = SystemClock.elapsedRealtime() + CACHE_MS
       Log.i(TAG, "fetch took ${SystemClock.elapsedRealtime() - now}ms, ${fresh?.size ?: "failed"}")
       fresh?.let { cached = it }
     }

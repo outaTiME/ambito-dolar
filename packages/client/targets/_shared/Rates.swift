@@ -172,11 +172,10 @@ private func marketValue(_ rateType: RateType, _ format: MarketFormat, _ rate: [
   // the close the change is measured against, given back by the percentage when it is missing
   let close = (rate.count > 3 ? rate[3] as? Double : nil) ?? value / (1 + percentage / 100)
   let scale = pow(10, Double(format.decimals))
-  // rounded first, a float residue would truncate a whole step down
-  let diff = ((value - close) * scale).rounded() / scale
+  // rounded at the market digits, the arrow, the sign and the color read the diff
+  let diff = roundHalfUp((value - close) * scale) / scale
   let text = format.points
-    // a tiny negative residue rounds to -0, which would print with its sign
-    ? (diff > 0 ? "+" : "") + formatRateCurrency(num: diff == 0 ? 0 : diff, cents: format.decimals > 0)
+    ? (diff > 0 ? "+" : "") + formatRateCurrency(num: diff, cents: format.decimals > 0)
     : formatRateChange(num: percentage, percent: true, symbol: false)
   return RateValue(
     id: rateType.id,
@@ -238,9 +237,23 @@ func lookupRateValues(rates: [String: Any]?, rateTypes: [RateType], valueType: V
   }
 }
 
+// half up like Math.round on android and lodash round in core, rounded() takes a negative half away from zero
+func roundHalfUp(_ num: Double) -> Double {
+  return (num + 0.5).rounded(.down)
+}
+
+// the core getNumber at two digits, a value that decides a sign or a color reads what is shown
+func getNumber(_ num: Double) -> Double {
+  return (roundHalfUp(num * 1e6) / 1e4).rounded(.towardZero) / 100
+}
+
 // the watch drops the cents of a whole list when its longest amount does not fit
 func formatRateCurrency(num: Double, cents: Bool = true) -> String {
-  return (cents ? centsFormatter : wholeFormatter).string(for: num)!
+  // rounded past the digits first like the core getNumber, a float residue would truncate a cent down
+  // past 1e9 the scaled value outgrows a double, only a watch converted amount gets there
+  let scale = cents ? 1e6 : 1e4
+  let settled = abs(num) < 1e9 ? roundHalfUp(num * scale) / scale : num
+  return (cents ? centsFormatter : wholeFormatter).string(for: settled)!
 }
 
 private func getChangeSymbol(num: Double) -> String {

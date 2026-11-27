@@ -291,8 +291,9 @@ struct SpreadWidgetEntryView : View {
       guard let firstRate, let secondRate else {
         return nil
       }
-      let value = firstRate.priceValue - secondRate.priceValue
-      let rateChange = (firstRate.priceValue / secondRate.priceValue - 1) * 100
+      // rounded to cents, a sub cent difference would print a sign on 0,00
+      let value = roundHalfUp((firstRate.priceValue - secondRate.priceValue) * 100) / 100
+      let rateChange = getNumber((firstRate.priceValue / secondRate.priceValue - 1) * 100)
       // the spread renders no arrow on either layout, so both carry the plain form
       let plainChange = formatRateChange(num: rateChange, percent: true, symbol: false)
       let latest = firstRate.dateValue > secondRate.dateValue ? firstRate : secondRate
