@@ -1,5 +1,5 @@
 const version = '15.0.0';
-const buildNumber = 241;
+const buildNumber = 243;
 // the visible name, name stays ascii for expo/eas-cli#4715
 const displayName = 'Ámbito Dólar';
 
@@ -107,7 +107,6 @@ export default {
     supportsTablet: true,
     infoPlist: {
       CFBundleDisplayName: displayName,
-      // CFBundleLocalizations: ['es-419'],
       CFBundleDevelopmentRegion: 'es-419',
       // https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/AboutInformationPropertyListFiles.html#//apple_ref/doc/uid/TP40009254-SW9
       // no orientation field, the ipad takes all four and the iphone stays portrait here
