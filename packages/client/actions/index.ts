@@ -1,4 +1,5 @@
 // @ts-nocheck
+import AmbitoDolar from '@ambito-dolar/core';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import * as _ from 'lodash';
@@ -95,7 +96,7 @@ const doRegisterDevice = (dispatch, state, value = {}) => {
 
 const doRegisterDeviceForNotifications = (dispatch, getState) =>
   // retry to handle keychain or network issues
-  Helper.promiseRetry((retry) =>
+  AmbitoDolar.promiseRetry((retry) =>
     Notifications.getExpoPushTokenAsync({
       projectId: Constants.expoConfig.extra.eas.projectId,
     })

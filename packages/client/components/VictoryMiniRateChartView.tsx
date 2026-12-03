@@ -1,11 +1,11 @@
 import AmbitoDolar from '@ambito-dolar/core';
-import { useLayout } from '@react-native-community/hooks';
 import React from 'react';
 import { Platform, View } from 'react-native';
 import Svg, { G } from 'react-native-svg';
 import { VictoryGroup, VictoryArea } from 'victory-native';
 
 import Settings from '@/config/settings';
+import useLayout from '@/hooks/useLayout';
 
 const VictoryMiniRateChartView = ({
   width,

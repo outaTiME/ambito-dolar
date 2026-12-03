@@ -1,7 +1,6 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
 import { createSelector } from '@reduxjs/toolkit';
-import * as d3Array from 'd3-array';
 import * as Application from 'expo-application';
 import * as MailComposer from 'expo-mail-composer';
 import * as _ from 'lodash';
@@ -9,10 +8,6 @@ import hash from 'object-hash';
 import React from 'react';
 import { Platform, Linking } from 'react-native';
 import { useSelector, shallowEqual } from 'react-redux';
-import semverCoerce from 'semver/functions/coerce';
-import semverDiff from 'semver/functions/diff';
-import semverValid from 'semver/functions/valid';
-import { ThemeContext } from 'styled-components';
 import useSWR, { useSWRConfig } from 'swr';
 
 import rates from '@/assets/rates.json';
@@ -67,19 +62,14 @@ const getJson = (url, opts = {}) => {
   }).json();
 };
 
-const FRACTION_DIGITS = AmbitoDolar.FRACTION_DIGITS;
-
-const formatNumber = AmbitoDolar.formatNumber;
-
-const formatRateCurrency = AmbitoDolar.formatRateCurrency;
-
-const formatCurrency = AmbitoDolar.formatCurrency;
-
 // https://github.com/realadvisor/rifm/blob/master/pages/number-format/index.js#L39
 
-const formatFloatingPointNumber = (value, maxDigits = FRACTION_DIGITS) => {
+const formatFloatingPointNumber = (
+  value,
+  maxDigits = AmbitoDolar.FRACTION_DIGITS,
+) => {
   if (typeof value === 'number' && !Number.isNaN(value)) {
-    return formatNumber(value, maxDigits, false);
+    return AmbitoDolar.formatNumber(value, maxDigits, false);
   }
   // handles delimiter updates due to system settings or initial boot
   const { decimal: decimalSeparator } = AmbitoDolar.getDelimiters();
@@ -96,7 +86,7 @@ const formatFloatingPointNumber = (value, maxDigits = FRACTION_DIGITS) => {
   if (Number.isNaN(number)) {
     return '';
   }
-  const formatted = formatNumber(number, maxDigits, false);
+  const formatted = AmbitoDolar.formatNumber(number, maxDigits, false);
   if (parsed.includes(decimalSeparator)) {
     const [formattedHead] = formatted.split(decimalSeparator);
     // skip a zero at the digits position for non fixed floats
@@ -110,22 +100,32 @@ const formatFloatingPointNumber = (value, maxDigits = FRACTION_DIGITS) => {
   return formatted;
 };
 
-const promiseRetry = AmbitoDolar.promiseRetry;
+// the root layouts hand the color scheme down, useTheme reads it
+const ThemeContext = React.createContext<string | null | undefined>(null);
+
+const getInvertedTheme = (theme) => (theme === 'light' ? 'dark' : 'light');
+
+// built once per scheme, every component shares the same style objects
+const getTheme = (theme) => ({
+  theme,
+  fonts: _.mapValues(Settings.TEXT_STYLES, ([fontSize, lineHeight]) => ({
+    fontSize,
+    lineHeight,
+    color: theme === 'dark' ? '#FFFFFF' : '#000000',
+    ...(Platform.OS === 'android' && { includeFontPadding: false }),
+    fontFamily: Settings.FONT_FAMILY,
+  })),
+  invertedTheme: getInvertedTheme(theme),
+});
+const THEMES = { light: getTheme('light'), dark: getTheme('dark') };
 
 export default {
-  getCurrency(str, include_symbol = false, usd = false, type) {
-    if (include_symbol === true) {
-      return formatCurrency(str, usd === true, type);
-    }
-    return formatRateCurrency(str);
-  },
   formatIntegerNumber(num) {
-    return formatNumber(num, 0, false);
+    return AmbitoDolar.formatNumber(num, 0, false);
   },
   formatTimestamp(ts) {
     return ts ? AmbitoDolar.getDate(ts).format('DD/MM/YY HH:mm') : null;
   },
-  getNumber: AmbitoDolar.getNumber,
   formatFloatingPointNumber,
   getChangeColor(num, theme) {
     if (num === 0) {
@@ -173,17 +173,8 @@ export default {
     }
     return getJson(url);
   },
-  cleanVersion(version) {
-    return semverValid(semverCoerce(version));
-  },
-  isMajorVersion(versionA, versionB) {
-    versionA = this.cleanVersion(versionA);
-    versionB = this.cleanVersion(versionB);
-    return semverDiff(versionA, versionB) === 'major';
-  },
   getNotificationSettings,
   getNotificationSettingsSelector,
-  getSortedRates,
   getAvailableRates(rates) {
     if (rates) {
       return _.chain(rates)
@@ -222,7 +213,7 @@ export default {
     return React.useMemo(() => {
       const availableRates = this.getAvailableRates(rates);
       if (customized === true) {
-        return this.getSortedRates(
+        return getSortedRates(
           availableRates,
           order,
           orderDirection,
@@ -274,7 +265,7 @@ export default {
       const availableMarkets = this.getAvailableMarkets(markets);
       if (customized === true) {
         // without a saved order the custom one falls back to the core order
-        return this.getSortedRates(
+        return getSortedRates(
           availableMarkets,
           'custom',
           undefined,
@@ -296,14 +287,17 @@ export default {
   // https://stackoverflow.com/a/51497981/460939
   getTickValues(min, max, numValues) {
     const stepValue = (max - min) / (numValues - 1);
-    const ticks = d3Array.range(min, max, stepValue).concat(max);
-    return ticks;
+    // one value per step below max, none when the domain is a single point
+    return Array.from(
+      { length: max > min ? numValues - 1 : 0 },
+      (__, i) => min + i * stepValue,
+    ).concat(max);
   },
   getInlineRateValue(value) {
     if (Array.isArray(value)) {
-      return `${this.getCurrency(value[0])}–${this.getCurrency(value[1])}`;
+      return `${AmbitoDolar.formatRateCurrency(value[0])}–${AmbitoDolar.formatRateCurrency(value[1])}`;
     }
-    return this.getCurrency(value);
+    return AmbitoDolar.formatRateCurrency(value);
   },
   roundToNearestEven(num) {
     return Math.round(num / 2) * 2;
@@ -324,9 +318,7 @@ export default {
   getRateOrderString(order) {
     return I18n.t((order ?? 'default') + '_rate_order');
   },
-  getInvertedTheme(theme) {
-    return theme === 'light' ? 'dark' : 'light';
-  },
+  getInvertedTheme,
   getStackScreenOptions({ theme, fonts, modal = false }) {
     return {
       headerBackButtonDisplayMode: 'minimal' as const,
@@ -380,38 +372,9 @@ export default {
       };
     }, [setNow, isActive, enabled]);
   },
-  useTheme(forcedColorScheme = undefined) {
+  useTheme(forcedColorScheme?: string) {
     const context = React.useContext(ThemeContext);
-    const colorScheme = React.useMemo(
-      () => forcedColorScheme ?? context?.colorScheme ?? 'light',
-      [forcedColorScheme, context],
-    );
-    const theme = React.useMemo(
-      () => ({
-        theme: colorScheme,
-        fonts: {
-          // https://github.com/hectahertz/react-native-typography/blob/master/src/collections/human.js#L79
-          caption1: Settings.getFontObject(colorScheme, 'caption1'), // 12 (16)
-          // https://github.com/hectahertz/react-native-typography/blob/master/src/collections/human.js#L72
-          footnote: Settings.getFontObject(colorScheme, 'footnote'), // 13 (18)
-          // https://github.com/hectahertz/react-native-typography/blob/master/src/collections/human.js#L65
-          subhead: Settings.getFontObject(colorScheme, 'subhead'), // 15 (20)
-          // https://github.com/hectahertz/react-native-typography/blob/master/src/collections/human.js#L58
-          callout: Settings.getFontObject(colorScheme, 'callout'), // 16 (21)
-          // https://github.com/hectahertz/react-native-typography/blob/master/src/collections/human.js#L51
-          body: Settings.getFontObject(colorScheme, 'body'), // 17 (22)
-          // https://github.com/hectahertz/react-native-typography/blob/master/src/collections/human.js#L37
-          title: Settings.getFontObject(colorScheme, 'title3'), // 20 (25)
-          // https://github.com/hectahertz/react-native-typography/blob/master/src/collections/human.js#L23
-          largeTitle: Settings.getFontObject(colorScheme, 'title1'), // 28 (34)
-          // https://github.com/hectahertz/react-native-typography/blob/master/src/collections/human.js#L16
-          extraLargeTitle: Settings.getFontObject(colorScheme, 'largeTitle'), // 34 (41)
-        },
-        invertedTheme: this.getInvertedTheme(colorScheme),
-      }),
-      [colorScheme],
-    );
-    return theme;
+    return THEMES[(forcedColorScheme ?? context) === 'dark' ? 'dark' : 'light'];
   },
   useApplicationConstants() {
     const [constantsLoaded, setConstantsLoaded] = React.useState(false);
@@ -470,8 +433,8 @@ export default {
     }, [select]);
     return ref;
   },
-  getHashId(input, length = 10) {
-    return hash(input, { algorithm: 'md5' }).slice(0, length);
+  getHashId(input) {
+    return hash(input, { algorithm: 'md5' }).slice(0, 10);
   },
-  promiseRetry,
+  ThemeContext,
 };

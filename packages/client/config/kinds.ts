@@ -125,7 +125,7 @@ const RATE_VIEW_PROPS = {
     stat[2] === undefined
       ? undefined
       : AmbitoDolar.getRateChange(stat[2], true),
-  formatAxis: (value) => Helper.getCurrency(value),
+  formatAxis: (value) => AmbitoDolar.formatRateCurrency(value),
   // the value the change color reads
   getColorChange: (stat) => stat[2],
   formatDate: (timestamp, style) => DateUtils.humanize(timestamp, style),
@@ -137,7 +137,7 @@ const KINDS = {
     useItems: (customized) => Helper.useRates(customized),
     getTitle: AmbitoDolar.getRateTitle,
     getViewProps: () => RATE_VIEW_PROPS,
-    formatValue: (type, value) => Helper.getCurrency(value),
+    formatValue: (type, value) => AmbitoDolar.formatRateCurrency(value),
     formatChange: (type, stat) =>
       AmbitoDolar.getRateChange([null, stat[1], null, stat[3]]),
     formatDate: (type, timestamp, style) =>

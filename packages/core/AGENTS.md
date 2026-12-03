@@ -6,7 +6,7 @@ A change here reaches the client and the backend.
 Logic only one package calls lives in that package, see its `AGENTS.md`.
 
 - **`fetch` and `promiseRetry` have consumers on both sides.** `promiseRetry` reads as backend only
-  and is not: the client retries the expo push token with it through `Helper.promiseRetry` in
+  and is not: the client retries the expo push token with it straight from core in
   `packages/client/actions/index.ts`. The `timeout` on the ky instance is what the client waits out
   on a hung socket before its retry button appears.
 - **Read a body with the ky `.json()` shortcut, never a native `response.json()`.** ky drops its

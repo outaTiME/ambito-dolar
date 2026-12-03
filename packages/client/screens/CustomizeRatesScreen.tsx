@@ -20,6 +20,7 @@ import withContainer from '@/components/withContainer';
 import I18n from '@/config/I18n';
 import { getKind, useKindItems } from '@/config/kinds';
 import Settings from '@/config/settings';
+import { getSortedRates } from '@/utilities/Customize';
 import Helper from '@/utilities/Helper';
 import { goToRateOrder } from '@/utilities/Navigation';
 
@@ -102,7 +103,7 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
   // the types alone, an update that keeps them does not render the grid again
   const sortedKey = Object.keys(
     // use the same rendering logic of the main screen
-    Helper.getSortedRates(rates, 'custom', undefined, undefined, rate_types),
+    getSortedRates(rates, 'custom', undefined, undefined, rate_types),
   ).join();
   const rateTypes = React.useMemo(
     () => _.compact(sortedKey.split(',')),

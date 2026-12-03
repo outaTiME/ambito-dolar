@@ -4,7 +4,6 @@ import * as SplashScreen from 'expo-splash-screen';
 import React from 'react';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { ThemeProvider } from 'styled-components';
 
 import Helper from '@/utilities/Helper';
 import Sentry from '@/utilities/Sentry';
@@ -14,11 +13,10 @@ SplashScreen.preventAutoHideAsync().catch(console.warn);
 
 const ThemedLayoutWeb = () => {
   const colorScheme = useColorScheme();
-  const theme = { colorScheme };
   return (
-    <ThemeProvider theme={theme}>
+    <Helper.ThemeContext value={colorScheme}>
       <Slot />
-    </ThemeProvider>
+    </Helper.ThemeContext>
   );
 };
 

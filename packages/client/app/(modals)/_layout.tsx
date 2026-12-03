@@ -25,7 +25,7 @@ export default function ModalsLayout() {
       <Stack.Toolbar.Button
         onPress={goBack}
         style={{
-          fontFamily: fonts.body.fontFamily,
+          fontFamily: Settings.FONT_FAMILY,
           color: Settings.getForegroundColor(theme),
         }}
       >

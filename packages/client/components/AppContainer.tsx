@@ -201,7 +201,7 @@ const withUserActivity = (Component) => (props) => {
       if (
         days_from_update >= Settings.MAX_DAYS_FOR_REVIEW &&
         (!lastVersionReviewed ||
-          Helper.isMajorVersion(lastVersionReviewed, version))
+          parseInt(lastVersionReviewed, 10) !== parseInt(version, 10))
       ) {
         if (Device.isDevice) {
           StoreReview.isAvailableAsync().then((result) => {

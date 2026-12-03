@@ -1,6 +1,5 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
-import { useLayout } from '@react-native-community/hooks';
 import React from 'react';
 import { View, Text } from 'react-native';
 import Animated, {
@@ -18,6 +17,7 @@ import {
 
 import AnimatedChartView from '@/components/AnimatedChartView';
 import Settings from '@/config/settings';
+import useLayout from '@/hooks/useLayout';
 import Helper from '@/utilities/Helper';
 import { closeOnPrevious } from '@/utilities/History';
 
@@ -113,7 +113,7 @@ const withAxisDimension = (Component) => (props) => {
           fontSize: AXIS_FONT_SIZE,
           opacity: 0,
           // https://github.com/expo/expo/issues/1959#issuecomment-780198250
-          fontFamily: Settings.getFontObject().fontFamily,
+          fontFamily: Settings.FONT_FAMILY,
           color: Settings.getGrayColor(theme),
         }}
         key={reloadKey}
@@ -191,7 +191,7 @@ const InteractiveRateChart = ({
       padding: 0,
       fill: Settings.getGrayColor(theme),
       // https://github.com/expo/expo/issues/1959#issuecomment-780198250
-      fontFamily: Settings.getFontObject().fontFamily,
+      fontFamily: Settings.FONT_FAMILY,
     },
   };
   const axis_y_style = {
@@ -214,7 +214,7 @@ const InteractiveRateChart = ({
       padding: 0,
       fill: Settings.getGrayColor(theme),
       // https://github.com/expo/expo/issues/1959#issuecomment-780198250
-      fontFamily: Settings.getFontObject().fontFamily,
+      fontFamily: Settings.FONT_FAMILY,
     },
   };
   const color = stats[stats.length - 1].change_color;
@@ -284,7 +284,7 @@ const InteractiveRateChart = ({
               fontSize: AXIS_FONT_SIZE,
               fill: Settings.getStrokeColor(theme),
               // https://github.com/expo/expo/issues/1959#issuecomment-780198250
-              fontFamily: Settings.getFontObject().fontFamily,
+              fontFamily: Settings.FONT_FAMILY,
             }}
           />
           <VictoryArea

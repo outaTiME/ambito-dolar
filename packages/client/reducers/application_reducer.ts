@@ -1,6 +1,5 @@
 // same generator as nanoid/non-secure, 21 chars of the url alphabet
 import { nanoid } from '@reduxjs/toolkit';
-import update from 'immutability-helper';
 import * as _ from 'lodash';
 
 import {
@@ -67,59 +66,53 @@ const INITIAL_STATE: Record<string, any> = {
   installation_id: nanoid(),
 };
 
-const increment = (state, key, extra = {}) =>
-  update(state, {
-    [key]: {
-      $set: (state[key] ?? 0) + 1,
-    },
-    ...extra,
-  });
+const increment = (state, key, extra = {}) => ({
+  ...state,
+  [key]: (state[key] ?? 0) + 1,
+  ...extra,
+});
 
 // value true keeps the type visible, false excludes it
-const exclude = (state, key, { type, value }) =>
-  update(state, {
-    [key]: {
-      $set:
-        value === true
-          ? _.without(state[key], type)
-          : [type].concat(state[key] ?? []),
-    },
-  });
+const exclude = (state, key, { type, value }) => ({
+  ...state,
+  [key]:
+    value === true
+      ? _.without(state[key], type)
+      : [type].concat(state[key] ?? []),
+});
 
 const applicationReducer = (state = INITIAL_STATE, action) => {
   switch (action.type) {
     case NOTIFICATIONS_REGISTER_PENDING:
-      return update(state, {
-        push_token: { $set: null },
-        sending_push_token: { $set: true },
-      });
+      return {
+        ...state,
+        push_token: null,
+        sending_push_token: true,
+      };
     case NOTIFICATIONS_REGISTER_SUCCESS:
-      return update(state, {
-        push_token: { $set: action.payload },
-        sending_push_token: { $set: false },
-      });
+      return {
+        ...state,
+        push_token: action.payload,
+        sending_push_token: false,
+      };
     case NOTIFICATIONS_REGISTER_ERROR:
-      return update(state, {
-        sending_push_token: { $set: false },
-      });
+      return { ...state, sending_push_token: false };
     case REGISTER_DEVICE_SYNCED:
-      return update(state, {
-        last_register_hash: { $set: action.payload },
-      });
+      return { ...state, last_register_hash: action.payload };
     case APP_REVIEW:
-      return update(state, {
-        last_review: { $set: Date.now() },
-        last_version_reviewed: { $set: action.payload },
-      });
+      return {
+        ...state,
+        last_review: Date.now(),
+        last_version_reviewed: action.payload,
+      };
     case UPDATE_NOTIFICATION_SETTINGS:
-      return update(state, {
-        notification_settings: { $set: action.payload },
-      });
+      return { ...state, notification_settings: action.payload };
     case APP_UPDATE:
-      return update(state, {
-        version: { $set: action.payload },
-        app_updated: { $set: Date.now() },
-      });
+      return {
+        ...state,
+        version: action.payload,
+        app_updated: Date.now(),
+      };
     case APP_USAGE_DAY: {
       const current_date = DateUtils.get();
       if (
@@ -129,7 +122,7 @@ const applicationReducer = (state = INITIAL_STATE, action) => {
         return state;
       }
       return increment(state, 'days_used', {
-        last_day_used: { $set: current_date.format() },
+        last_day_used: current_date.format(),
       });
     }
     case APP_USAGE:
@@ -143,64 +136,55 @@ const applicationReducer = (state = INITIAL_STATE, action) => {
     case APP_DETAILED_RATES:
       return increment(state, 'detailed_rates');
     case CHANGE_APPEARANCE:
-      return update(state, {
-        appearance: { $set: action.payload },
-      });
+      return { ...state, appearance: action.payload };
     case CHANGE_RATE_ORDER:
-      return update(state, {
-        rate_order: { $set: action.payload },
-      });
+      return { ...state, rate_order: action.payload };
     case CHANGE_RATE_ORDER_DIRECTION:
-      return update(state, {
-        rate_order_direction: { $set: action.payload },
-      });
+      return { ...state, rate_order_direction: action.payload };
     case EXCLUDE_RATE:
       return exclude(state, 'excluded_rates', action.payload);
     case UPDATE_RATE_TYPES:
-      return update(state, {
-        rate_types: { $set: action.payload },
-      });
+      return { ...state, rate_types: action.payload };
     case RESTORE_CUSTOMIZATION:
-      return update(state, {
-        rate_order: { $set: null },
-        rate_order_direction: { $set: null },
-        excluded_rates: { $set: null },
-        rate_types: { $set: null },
-      });
+      return {
+        ...state,
+        rate_order: null,
+        rate_order_direction: null,
+        excluded_rates: null,
+        rate_types: null,
+      };
     case EXCLUDE_MARKET:
       return exclude(state, 'excluded_markets', action.payload);
     case UPDATE_MARKET_TYPES:
-      return update(state, {
-        market_types: { $set: action.payload },
-      });
+      return { ...state, market_types: action.payload };
     case RESTORE_MARKETS_CUSTOMIZATION:
-      return update(state, {
-        excluded_markets: { $set: null },
-        market_types: { $set: null },
-      });
+      return {
+        ...state,
+        excluded_markets: null,
+        market_types: null,
+      };
     case SHOW_UPDATE_TOAST:
-      return update(state, {
-        show_update_toast: { $set: action.payload },
-      });
+      return { ...state, show_update_toast: action.payload };
     case USE_RELATIVE_DATES:
-      return update(state, {
-        use_relative_dates: { $set: action.payload },
-      });
+      return { ...state, use_relative_dates: action.payload };
     case APP_IGNORE_DONATION:
-      return update(state, {
-        ignore_donation_days_used: { $set: state.days_used ?? 0 },
-        ignore_donation_count: { $set: (state.ignore_donation_count ?? 0) + 1 },
-      });
+      return {
+        ...state,
+        ignore_donation_days_used: state.days_used ?? 0,
+        ignore_donation_count: (state.ignore_donation_count ?? 0) + 1,
+      };
     case APP_REGISTER_DONATION:
-      return update(state, {
-        ignore_donation_days_used: { $set: 0 },
-        ignore_donation_count: { $set: 0 },
-      });
+      return {
+        ...state,
+        ignore_donation_days_used: 0,
+        ignore_donation_count: 0,
+      };
     case PRUNE:
-      return update(INITIAL_STATE, {
+      return {
+        ...INITIAL_STATE,
         // preserve
-        installation_id: { $set: state.installation_id },
-      });
+        installation_id: state.installation_id,
+      };
 
     default:
       return state;

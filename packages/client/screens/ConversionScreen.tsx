@@ -62,7 +62,7 @@ const ConversionScreen = ({ backgroundColor }) => {
   };
   const dispatch = useDispatch();
   const onTextInputBlur = () => {
-    let number = Helper.getNumber(inputText);
+    let number = AmbitoDolar.getNumber(inputText);
     if (!number) {
       number = numberValue;
     } else {
@@ -97,11 +97,10 @@ const ConversionScreen = ({ backgroundColor }) => {
         containerStyle={CONTAINER_STYLE}
         title={AmbitoDolar.getRateTitle(type)}
         titleStyle={titleStyle}
-        value={Helper.getCurrency(
+        value={AmbitoDolar.formatCurrency(
           currencyIndex === 0
             ? numberValue * rate_value
             : numberValue / rate_value,
-          true,
           currencyIndex === 1,
           type,
         )}
@@ -155,7 +154,7 @@ const ConversionScreen = ({ backgroundColor }) => {
                 onChangeText={onTextInputChangeText}
                 style={[
                   fonts.largeTitle,
-                  { includeFontPadding: false, padding: 0 },
+                  { padding: 0, backgroundColor: 'transparent' },
                 ]}
                 underlineColorAndroid="transparent"
                 returnKeyType="done"

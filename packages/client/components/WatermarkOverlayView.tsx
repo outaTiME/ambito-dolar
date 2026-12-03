@@ -28,7 +28,7 @@ const WatermarkOverlayView = () => {
             // use height without font size
             y="80"
             // https://github.com/expo/expo/issues/1959#issuecomment-780198250
-            fontFamily={Settings.getFontObject().fontFamily}
+            fontFamily={Settings.FONT_FAMILY}
             // same as fonts.title
             fontSize="20"
             opacity="0.1"

@@ -1,5 +1,4 @@
-import { Image } from 'expo-image';
-import { Platform, View } from 'react-native';
+import { Image, Platform, View } from 'react-native';
 
 import Settings from '@/config/settings';
 
@@ -21,6 +20,7 @@ const AppIconView = () => {
           height: size,
         }}
         source={require('../assets/about-icon-borderless.png')}
+        fadeDuration={0}
       />
     </View>
   );

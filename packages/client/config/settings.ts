@@ -2,7 +2,6 @@
 import Constants from 'expo-constants';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Platform } from 'react-native';
-import { human, iOSColors } from 'react-native-typography';
 
 const PADDING = 16;
 const SMALL_PADDING = PADDING / 4;
@@ -12,6 +11,17 @@ const CARD_PADDING = 10;
 const CONTENT_MARGIN = Platform.OS === 'web' ? CARD_PADDING : PADDING / 2;
 
 const HAPTICS_ENABLED = Platform.OS === 'ios';
+
+// apple text styles as [fontSize, lineHeight]
+const TEXT_STYLES = {
+  extraLargeTitle: [34, 41],
+  largeTitle: [28, 34],
+  title: [20, 25],
+  body: [17, 22],
+  callout: [16, 21],
+  subhead: [15, 20],
+  footnote: [13, 18],
+};
 
 // cache the Liquid Glass availability once, it is an ios 26 capability check
 const IS_LIQUID_GLASS = isLiquidGlassAvailable();
@@ -66,6 +76,7 @@ const APP_REVIEW_URI = `${APP_STORE_URI}${
 }`;
 const CAFECITO_URL = 'https://cafecito.app/ambitodolar';
 const CHART_STROKE_WIDTH = 3 - 0.5;
+const FONT_FAMILY = 'FiraGO-Regular';
 
 const Settings: any = {
   PADDING,
@@ -101,6 +112,8 @@ const Settings: any = {
   INTERACTION_DELAY,
   ICON_SIZE,
   SOCIAL_ICON_SIZE,
+  FONT_FAMILY,
+  TEXT_STYLES,
   APP_NAME,
   APP_VERSION,
   APP_COPYRIGHT,
@@ -115,12 +128,12 @@ const Settings: any = {
   // https://noahgilmore.com/blog/dark-mode-uicolor-compatibility/
   getLightColor(alternative = false) {
     if (alternative !== false) {
-      return iOSColors.white;
+      return '#FFFFFF';
     }
-    return iOSColors.customGray;
+    return '#EFEFF4';
   },
   getDarkColor() {
-    return iOSColors.black;
+    return '#000000';
   },
   getForegroundColor(theme) {
     if (theme === 'dark') {
@@ -208,19 +221,6 @@ const Settings: any = {
   },
   getGrayColor() {
     return 'rgb(142,142,147)';
-  },
-  getFontObject(theme, name) {
-    if (theme && name) {
-      if (theme === 'dark') {
-        name += 'White';
-      }
-      name += 'Object';
-    }
-    return {
-      ...(name && human[name]),
-      fontFamily: 'FiraGO-Regular',
-      letterSpacing: undefined,
-    };
   },
 };
 

@@ -36,6 +36,7 @@ const Toast = ({ isVisible, text, hiddenOffset }) => {
     };
   });
   const { invertedTheme } = Helper.useTheme();
+  const { fonts } = Helper.useTheme(invertedTheme);
   return (
     <Animated.View style={[animatedStyle, { marginHorizontal: 19 }]}>
       <View
@@ -59,10 +60,7 @@ const Toast = ({ isVisible, text, hiddenOffset }) => {
           shadowRadius: 10,
         }}
       >
-        <Text
-          style={[Settings.getFontObject(invertedTheme, 'subhead')]}
-          numberOfLines={1}
-        >
+        <Text style={fonts.subhead} numberOfLines={1}>
           {text}
         </Text>
       </View>

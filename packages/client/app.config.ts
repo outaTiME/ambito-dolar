@@ -44,7 +44,6 @@ export default {
     'expo-router',
     '@bacons/apple-targets',
     'expo-localization',
-    'expo-image',
     './plugins/withAndroidBottomNavDimens',
     ['./plugins/withAndroidAppName', displayName],
     // native os translucent scrim behind the 3-button nav bar

@@ -14,7 +14,6 @@ import { Appearance, Dimensions, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Provider, useSelector } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
-import { ThemeProvider } from 'styled-components';
 
 import AppContainer from '@/components/AppContainer';
 import Settings from '@/config/settings';
@@ -57,7 +56,6 @@ if (Platform.OS === 'android') {
 
 const ThemedLayout = () => {
   const colorScheme = useColorScheme();
-  const theme = React.useMemo(() => ({ colorScheme }), [colorScheme]);
   const navigationTheme = React.useMemo(() => {
     const isDark = colorScheme === 'dark';
     const baseTheme = isDark ? NavigationDarkTheme : NavigationDefaultTheme;
@@ -115,7 +113,7 @@ const ThemedLayout = () => {
   );
   return (
     <View style={{ flex: 1, backgroundColor }} onLayout={onContentLayout}>
-      <ThemeProvider theme={theme}>
+      <Helper.ThemeContext value={colorScheme}>
         <NavigationThemeProvider value={navigationTheme}>
           <AppContainer>
             <Stack screenOptions={stackScreenOptions}>
@@ -153,7 +151,7 @@ const ThemedLayout = () => {
             <NavigationTracker />
           </AppContainer>
         </NavigationThemeProvider>
-      </ThemeProvider>
+      </Helper.ThemeContext>
     </View>
   );
 };
