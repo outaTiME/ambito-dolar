@@ -1,3 +1,4 @@
+import AmbitoDolar from '@ambito-dolar/core';
 import test from 'ava';
 
 import Shared from './src/libs/shared.js';
@@ -143,4 +144,25 @@ test('Body message should lead with the biggest movers', (t) => {
     'Cierre de jornada. OFICIAL 1.000',
   );
   t.is(Shared.getBodyMessage({}), undefined);
+});
+
+test('Variation threshold should scale with the rate type', (t) => {
+  const threshold = (type) => Shared.getVariationThreshold(type, 990, 1010);
+  // 1.25% of the mid rate for the ones that move every few minutes
+  t.is(threshold(AmbitoDolar.CCL_TYPE), 12.5);
+  t.is(threshold(AmbitoDolar.MEP_TYPE), 12.5);
+  t.is(threshold(AmbitoDolar.CCB_TYPE), 12.5);
+  t.is(threshold(AmbitoDolar.FUTURE_TYPE), 12.5);
+  t.is(threshold(AmbitoDolar.WHOLESALE_TYPE), 5);
+  t.is(threshold(AmbitoDolar.OFFICIAL_TYPE), 0.05);
+});
+
+test('Rates should be from today when any of them is', (t) => {
+  const today = AmbitoDolar.getTimezoneDate();
+  const yesterday = AmbitoDolar.getTimezoneDate().subtract(1, 'day');
+  t.true(Shared.hasRatesFromToday({ oficial: [today] }));
+  t.false(Shared.hasRatesFromToday({ oficial: [yesterday] }));
+  t.false(Shared.hasRatesFromToday());
+  // any and not every, one late rate must not silence the others
+  t.true(Shared.hasRatesFromToday({ oficial: [yesterday], informal: [today] }));
 });
