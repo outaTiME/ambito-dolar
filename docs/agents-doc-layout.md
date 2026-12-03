@@ -8,7 +8,7 @@ Three levels. Who could break a rule decides where it goes, not how important it
   someone could break without ever opening the subtree that owns it.
 - **`packages/<name>/AGENTS.md`** loads on top of the root one once a file in that subtree is read,
   with no one having to remember it. What can only be broken from inside goes there, not in the root.
-  No `CLAUDE.md` anywhere in the repo: Claude Code then reads only those and skips every `AGENTS.md`.
+  Never add a `CLAUDE.md`: Claude Code then reads only it and drops every `AGENTS.md`.
 - **`docs/`** is the depth: measurements and what was tried and failed. Nothing there loads on its
   own, it is read when a pointer says so, so it sits next to what it describes:
   `packages/client/docs/` for what only that package can break, root `docs/` for what crosses

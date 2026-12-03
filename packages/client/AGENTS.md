@@ -1,6 +1,6 @@
 # Client
 
-Rules for `packages/client`, loaded on top of the root `AGENTS.md` when working here.
+Rules for `packages/client`, loaded on top of the root `AGENTS.md` once a file here is read.
 
 ## Native code
 

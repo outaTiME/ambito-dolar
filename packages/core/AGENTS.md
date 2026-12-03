@@ -1,6 +1,6 @@
 # Core
 
-Rules for `packages/core`, loaded on top of the root `AGENTS.md` when working here.
+Rules for `packages/core`, loaded on top of the root `AGENTS.md` once a file here is read.
 
 A change here reaches the client and the backend.
 Logic only one package calls lives in that package, see its `AGENTS.md`.

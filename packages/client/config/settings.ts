@@ -12,7 +12,7 @@ const CONTENT_MARGIN = Platform.OS === 'web' ? CARD_PADDING : PADDING / 2;
 
 const HAPTICS_ENABLED = Platform.OS === 'ios';
 
-// apple text styles as [fontSize, lineHeight]
+// apple text styles as [fontSize, lineHeight], title is its title3, largeTitle title1, extraLargeTitle largeTitle
 const TEXT_STYLES = {
   extraLargeTitle: [34, 41],
   largeTitle: [28, 34],

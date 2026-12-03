@@ -1,6 +1,6 @@
 # Backend
 
-Rules for `packages/backend`, loaded on top of the root `AGENTS.md` when working here.
+Rules for `packages/backend`, loaded on top of the root `AGENTS.md` once a file here is read.
 
 SST v4, Lambda handlers.
 
