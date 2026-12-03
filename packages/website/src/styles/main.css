@@ -1,0 +1,311 @@
+html,
+body,
+div,
+span,
+applet,
+object,
+iframe,
+p,
+blockquote,
+pre,
+a,
+abbr,
+acronym,
+address,
+big,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+s,
+samp,
+small,
+strike,
+strong,
+sub,
+sup,
+tt,
+var,
+b,
+u,
+i,
+center,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+embed,
+figure,
+figcaption,
+footer,
+header,
+hgroup,
+menu,
+nav,
+output,
+ruby,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline;
+}
+
+a {
+  text-decoration: none;
+}
+
+/* HTML5 display-role reset for older browsers */
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+menu,
+nav,
+section {
+  display: block;
+}
+
+body {
+  line-height: 1;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+blockquote,
+q {
+  quotes: none;
+}
+
+blockquote:before,
+blockquote:after {
+  content: '';
+  content: none;
+}
+
+q:before,
+q:after {
+  content: '';
+  content: none;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* grid */
+.container {
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.row {
+  position: relative;
+  width: 100%;
+}
+
+.row [class^='col'] {
+  float: left;
+  margin: 0.5rem 2%;
+  min-height: 0.125rem;
+}
+
+.col-6 {
+  width: 96%;
+}
+
+.row::after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+@media only screen and (min-width: 33.75em) {
+  /* 540px */
+  .container {
+    width: 80%;
+  }
+}
+@media only screen and (min-width: 45em) {
+  /* 720px */
+  .col-6 {
+    width: 46%;
+  }
+}
+@media only screen and (min-width: 60em) {
+  /* 960px */
+  .container {
+    width: 75%;
+    max-width: 60rem;
+  }
+}
+html,
+body,
+main {
+  height: 100%;
+}
+
+body {
+  font-family: 'Fira Sans', sans-serif;
+  font-weight: 400 !important;
+  color: #797283;
+}
+body h1,
+body h2,
+body h3,
+body h4,
+body h5,
+body h6 {
+  line-height: 43px;
+  color: #1e1c21;
+}
+body main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  background-image: url(/seamless-background.jpg);
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: auto;
+  min-height: 100%;
+}
+body .container {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+body .features .feature__item .row {
+  display: flex;
+  flex-wrap: wrap;
+}
+body .features .feature__item .row .col-6 {
+  align-self: center;
+}
+body .features .feature__item .row .col-6.first {
+  justify-content: center;
+  display: flex;
+}
+body .features .feature__item .feature__content {
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+}
+body .features .feature__item .feature__content h2 {
+  font-size: 36px;
+  line-height: 54px;
+  margin-top: 30px;
+  margin-bottom: 15px;
+  color: #1e1c21;
+  font-weight: normal;
+}
+body .features .feature__item .feature__content p {
+  font-size: 18px;
+  line-height: 27px;
+}
+body .features .feature__item .feature__content .social {
+  margin: 30px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 1.25em;
+}
+body .features .feature__item .feature__content .social .icon {
+  transition: 0.1s ease-in;
+  color: #797283;
+}
+body .features .feature__item .feature__content .social .icon svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+body .features .feature__item .feature__content .social .icon:hover {
+  color: #1e1c21;
+}
+body .features .feature__item .feature__content p.donation {
+  font-size: 12px;
+  line-height: 18px;
+}
+body .features .feature__item .feature__content p.donation a {
+  color: #797283;
+  text-decoration: underline;
+  transition: 0.1s ease-in;
+}
+body .features .feature__item .feature__content p.donation a:hover {
+  color: #1e1c21;
+}
+body .features .feature__item .feature__action {
+  display: flex;
+  margin-top: 60px;
+}
+body .features .feature__item .feature__action a {
+  cursor: pointer;
+}
+body .features .feature__item .feature__action a:first-child {
+  margin-right: 1.25em;
+}
+body .app-icon,
+body .app-store,
+body .play-store {
+  border-radius: 8px;
+}
+@media screen and (max-width: 719px) {
+  body .container {
+    text-align: center;
+  }
+  body .col-6.first {
+    order: 1;
+    display: none !important;
+  }
+  body .col-6 {
+    order: 2;
+  }
+  body .feature__icon img {
+    margin: 0 auto;
+  }
+  body .feature__content .social {
+    justify-content: center !important;
+  }
+  body .feature__action {
+    justify-content: center;
+  }
+}
