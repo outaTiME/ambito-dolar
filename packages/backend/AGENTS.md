@@ -5,7 +5,6 @@ Rules for `packages/backend`, loaded on top of the root `AGENTS.md` when working
 SST v4, Lambda handlers.
 
 - API handlers go through `Shared.wrapHandler(...)` and answer with `Shared.serviceResponse(...)`.
-- `packages/backend/src/routes/test.js` is an API endpoint, not a test.
 - ESM (`"type": "module"`): imports follow Node semantics in esbuild and in the AVA test. Relative
   imports and package subpaths (`semver/functions/lt.js`) carry their `.js` extension. A CommonJS
   default import gets `module.exports`: lodash is `import _ from 'lodash'`, a package compiled with

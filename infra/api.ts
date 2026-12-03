@@ -149,16 +149,6 @@ export function createApi(
 
   // private
   api.route(
-    'GET /test',
-    {
-      handler: 'packages/backend/src/routes/test.handler',
-      environment: {
-        ...baseRuntimeEnv,
-      },
-    },
-    { name: 'Test', ...privateRouteAuth },
-  );
-  api.route(
     'GET /process',
     {
       handler: 'packages/backend/src/routes/process.handler',
