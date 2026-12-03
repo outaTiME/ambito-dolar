@@ -1,8 +1,5 @@
 # Product policies
 
-Rules that bite only when touching the area they name. `AGENTS.md` carries the pointer and the
-one line that must not be broken by accident.
-
 ## Rate rollout gating
 
 New rate in development before stores approve client release:

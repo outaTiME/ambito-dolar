@@ -58,7 +58,7 @@ SST v4, Lambda handlers.
   `@sparticuz/chromium` npm package ships x64 binaries only, arm64 builds come from its GitHub
   releases through `@sparticuz/chromium-min`, a migration and not a bump.
 - **One `timeout` in `packages/core` and no per call override, the bcra aside.** Every source was
-  measured before it was set and only one is above a second, so a second number would be a guess.
+  measured, only one is above a second.
   The bcra stalls about 20s at times: `getBcraMarket` turns the per attempt timer off and sets
   `totalTimeout`, one budget over ky retries and the body read. `totalTimeout` alone still inherits
   the 15s. A body read with `.then(r => r.json())` sits outside that timer, the `.json()` shortcut
@@ -72,8 +72,8 @@ SST v4, Lambda handlers.
   a publish can repeat it, and with lambda retries off in `infra/defaults.ts` that is the only way
   a post goes out twice.
 - **The expo push retries on 429 and 503, never on 504.** The sdk only retries 429 itself, so an
-  upstream 503 otherwise loses the whole chunk. Expo's docs say to retry every 5xx and
-  `expo/expo#18650` is what happens when you do: a 504 means the gateway gave up on a request expo
+  upstream 503 otherwise loses the whole chunk. Not every 5xx as Expo's docs say
+  (`expo/expo#18650`): a 504 means the gateway gave up on a request expo
   may already have sent, and there is no idempotency key to catch the duplicate. The ticket count
   error is out for the same reason, thrown after expo accepted the push and carrying no
   `statusCode`.
@@ -98,10 +98,11 @@ SST v4, Lambda handlers.
 - **Do not reorder `packages/backend/src/subscribers/process.js`.** `storeRatesJsonObject` -> `updateRealtimeData` -> `notify` is
   load bearing, a push landing before the board is written shows stale rates to the clients still
   on it. Inside `storeRatesJsonObject` the history lands before every other object, a client asks
-  again for the history of each type the new rates changed, and a failed one writes none of them so
-  the next run retries.
+  again for the history of each type the new rates changed, and a failed one leaves the rates for the
+  next run.
 - **Rate math lives in `packages/backend/src/libs/shared.js`, AVA tested**: `getNextRateStat`
-  (close, pct, notify threshold), `getNotifications` (which pushes), `addStat` /
+  (close, pct, notify threshold), `getVariationThreshold` (threshold per type), `hasRatesFromToday`,
+  `getNotifications` (which pushes), `addStat` /
   `mergeHistoricalStats` (payload and historical file), `getBodyMessage` / `getSocialCaption` (push
   and social text). `process.js` only hashes, passes `getVariationThreshold` and logs. The
   historical file keeps one year, the client draws it as `1A`.

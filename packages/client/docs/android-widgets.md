@@ -1,7 +1,7 @@
 # Android widgets
 
 Read before touching `packages/client/modules/widgets/`, the ios `RateWidgets` target, or the
-widget previews. The root `AGENTS.md` carries the pointer and the trap lines, this file the rest.
+widget previews.
 
 ## The module
 
@@ -46,8 +46,7 @@ Native, in the local expo module `packages/client/modules/widgets/`. RemoteViews
 
 ### Both platforms or neither
 
-Written twice, Swift and Kotlin, so these move together. Touching one side alone is the bug that
-gets shipped.
+Written twice, Swift and Kotlin, so these move together.
 
 - **A rate added or retired**: `packages/client/targets/_shared/Helper.swift`
   `getRateTypes()` and `Format.kt` `RATE_TYPES`, both mirroring `getAvailableRateTypes()` in
@@ -96,7 +95,7 @@ gets shipped.
   `packages/client/targets/_shared/Intents.swift`, which compiles into every target, the app, the
   widget, the watch app and its complication.
 - **Android**: a `WidgetProvider` subclass, one line in `Widgets.ALL`, a `<receiver>`, an
-  `packages/client/modules/widgets/android/src/main/res/xml/widget_x_info.xml`, label and description in `strings.xml`, the preview png in
+  `packages/client/modules/widgets/android/src/main/res/xml/widget_<name>_info.xml`, label and description in `strings.xml`, the preview png in
   `packages/client/assets/widgets/` named `android-<name>-2x2.png`, which the module `build.gradle` copies as `widget_<name>_preview` with `-` turned into `_`. Four are static
   registrations android demands and cannot be factored away. Reusing `widget_card.xml` or
   `widget_list.xml` costs nothing more, a new shape needs a `Content` subtype and a branch in

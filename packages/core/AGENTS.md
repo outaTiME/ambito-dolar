@@ -20,7 +20,8 @@ Logic only one package calls lives in that package, see its `AGENTS.md`.
   Argentina fails the test, copy the new entry to `index.js`.
 - **A stat timestamp is ISO 8601 with its offset** (`2026-11-24T18:00:00-03:00`), every writer
   stores it so. `getStatsInRange` and `packages/client/utilities/History.ts` read it with
-  `Date.parse`, an epoch number or a bare date falls out of the range. A series is strictly
+  `Date.parse`: an epoch number parses as NaN and falls out, a bare date reads as UTC midnight, a
+  day early in Buenos Aires. A series is strictly
   ascending, the raw detail reverses it for newest first.
 - **`getNumber` truncates, after rounding at `maxDigits + 4`.** Every numeral formatter goes
   through it, so a product or a difference (`10 * 1000.42`, `1005 / 1000 - 1`) needs no `_.round`
