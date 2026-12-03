@@ -21,7 +21,7 @@
     "@react-native-vector-icons/material-design-icons": "^14.0.0",
     "@react-native-vector-icons/material-icons": "^14.0.0",
     "@reduxjs/toolkit": "^2.16.0",
-    "@sentry/react-native": "^8.37.0",
+    "@sentry/react-native": "^8.38.0",
     "@shopify/flash-list": "^2.3.3",
     "d3-shape": "^3.2.1",
     "expo": "^58.1.1",
