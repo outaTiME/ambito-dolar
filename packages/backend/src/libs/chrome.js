@@ -1,6 +1,5 @@
 import AmbitoDolar from '@ambito-dolar/core';
 import chromium from '@sparticuz/chromium';
-import imageType from 'image-type';
 import prettyBytes from 'pretty-bytes';
 import { launch } from 'puppeteer-core';
 import sharp from 'sharp';
@@ -8,11 +7,11 @@ import sharp from 'sharp';
 import Shared from './shared.js';
 
 const storeS3File = async (buffer, isStory = false) => {
-  const { ext = 'jpg', mime = 'image/jpeg' } = (await imageType(buffer)) || {};
   const folder = isStory ? 'social-images/stories' : 'social-images';
-  const key = `${folder}/${crypto.randomUUID()}.${ext}`;
+  // sharp always hands over a jpeg, instagram takes only that
+  const key = `${folder}/${crypto.randomUUID()}.jpg`;
   return Shared.storeObject(key, buffer, false, {
-    ContentType: mime,
+    ContentType: 'image/jpeg',
     CacheControl: 'public, max-age=31536000',
   }).then(({ url }) => url);
 };
@@ -23,6 +22,10 @@ const JPEG_OPTIONS = {
   chromaSubsampling: '4:4:4',
   mozjpeg: true,
 };
+
+// the viewport already holds the ratio, 1:1, 4:5 or 9:16, so the width alone sizes the image
+const toJpeg = (buffer) =>
+  sharp(buffer).resize({ width: 1080 }).jpeg(JPEG_OPTIONS).toBuffer();
 
 const generateScreenshot = async (url, opts) => {
   const start_time = Date.now();
@@ -46,45 +49,24 @@ const generateScreenshot = async (url, opts) => {
     { name: 'prefers-color-scheme', value: 'dark' },
   ]);
   await page.goto(url, { waitUntil: 'networkidle0' });
-  // https://pptr.dev/#?product=Puppeteer&version=v5.2.1&show=api-pageselector
-  // FIXME: throw exception when invalid page contents using page.$$('svg')
-  const file = await page.screenshot({
-    // pass
-  });
+  // a faster png encoding, same pixels
+  const file = await page.screenshot({ optimizeForSpeed: true });
   await page.setViewport({
     width: AmbitoDolar.VIEWPORT_PORTRAIT_WIDTH,
-    height: AmbitoDolar.VIEWPORT_PORTRAIT_STORY_HEIGHT,
+    // 9:16 story
+    height: (AmbitoDolar.VIEWPORT_PORTRAIT_WIDTH / 9) * 16,
     deviceScaleFactor: 2,
   });
-  const story_file = await page.screenshot({
-    // pass
-  });
+  const story_file = await page.screenshot({ optimizeForSpeed: true });
   await browser.close();
-  // resize images in memory
-  const sharp_file = await sharp(file)
-    .resize({
-      width: AmbitoDolar.SOCIAL_IMAGE_WIDTH,
-      height: isSquare
-        ? AmbitoDolar.SOCIAL_IMAGE_WIDTH
-        : AmbitoDolar.SOCIAL_IMAGE_HEIGHT,
-    })
-    .jpeg(JPEG_OPTIONS)
-    .toBuffer();
-  const sharp_story_file = await sharp(story_file)
-    .resize({
-      width: AmbitoDolar.SOCIAL_IMAGE_WIDTH,
-      height: AmbitoDolar.SOCIAL_STORY_IMAGE_HEIGHT,
-    })
-    .jpeg(JPEG_OPTIONS)
-    .toBuffer();
+  const [sharp_file, sharp_story_file] = await Promise.all(
+    [file, story_file].map(toJpeg),
+  );
   // parallelize image upload
-  const [target_url, target_story_url, ig_sharp_file, ig_sharp_story_file] =
-    await Promise.all([
-      storeS3File(sharp_file),
-      storeS3File(sharp_story_file, true),
-      sharp_file,
-      sharp_story_file,
-    ]);
+  const [target_url, target_story_url] = await Promise.all([
+    storeS3File(sharp_file),
+    storeS3File(sharp_story_file, true),
+  ]);
   const duration = AmbitoDolar.formatDuration(Date.now() - start_time);
   const file_size = prettyBytes(sharp_file.length, { space: false });
   const story_file_size = prettyBytes(sharp_story_file.length, {
@@ -105,8 +87,6 @@ const generateScreenshot = async (url, opts) => {
     file: sharp_file,
     target_url,
     target_story_url,
-    ig_file: ig_sharp_file,
-    ig_story_file: ig_sharp_story_file,
   };
 };
 
@@ -118,8 +98,7 @@ export const publishScreenshot = async (
   const {
     target_url: image_url,
     target_story_url: image_story_url,
-    ig_file: file,
-    ig_story_file: story_file,
+    file,
   } = await generateScreenshot(url, { square });
   if (generate_only === true) {
     return { image_url, image_story_url };
@@ -130,6 +109,5 @@ export const publishScreenshot = async (
     image_url,
     image_story_url,
     file,
-    story_file,
   );
 };
