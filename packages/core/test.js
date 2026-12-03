@@ -153,13 +153,6 @@ test('Should return a number from a string', (t) => {
   t.is(AmbitoDolar.getNumber('a'), null);
 });
 
-test('Rate should be of the current day', (t) => {
-  const today = AmbitoDolar.getTimezoneDate();
-  t.true(AmbitoDolar.isRateFromToday([today]));
-  const yesterday = AmbitoDolar.getTimezoneDate().subtract(1, 'day');
-  t.false(AmbitoDolar.isRateFromToday([yesterday]));
-});
-
 test('Stats in range should use market days', (t) => {
   const year = (to) => to.clone().startOf('year');
   const stats = [
@@ -196,16 +189,6 @@ test('Notification rates should honor the legacy ccl key', (t) => {
   t.false(enabled({ ccl: false }, 'ccl'));
   t.true(enabled({ oficial: true }, 'oficial'));
   t.false(enabled({}, 'oficial'));
-});
-
-test('Rates should be from today when any of them is', (t) => {
-  const today = AmbitoDolar.getTimezoneDate();
-  const yesterday = AmbitoDolar.getTimezoneDate().subtract(1, 'day');
-  t.false(AmbitoDolar.hasRatesFromToday({ oficial: [yesterday] }));
-  // any and not every, one late rate must not silence the others
-  t.true(
-    AmbitoDolar.hasRatesFromToday({ oficial: [yesterday], informal: [today] }),
-  );
 });
 
 test('Rate and market ids should never collide', (t) => {

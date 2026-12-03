@@ -54,18 +54,9 @@ const NOTIFICATION_OPEN_TYPE = 'open';
 const NOTIFICATION_CLOSE_TYPE = 'close';
 const NOTIFICATION_VARIATION_TYPE = 'variation';
 
-// Square: 1080 x 1080 pixels, 1:1 aspect ratio
-// Portrait: 1080 x 1350 pixels, 4:5 aspect ratio
-// Portrait IGTV: 1080 x 1920 pixels, 9:16 aspect ratio
-
 const VIEWPORT_PORTRAIT_WIDTH = 648;
-const SOCIAL_IMAGE_WIDTH = 1080;
 // 810 (648)
 const VIEWPORT_PORTRAIT_HEIGHT = (VIEWPORT_PORTRAIT_WIDTH / 4) * 5;
-const SOCIAL_IMAGE_HEIGHT = (SOCIAL_IMAGE_WIDTH / 4) * 5;
-// 1152 (648)
-const VIEWPORT_PORTRAIT_STORY_HEIGHT = (VIEWPORT_PORTRAIT_WIDTH / 9) * 16;
-const SOCIAL_STORY_IMAGE_HEIGHT = (SOCIAL_IMAGE_WIDTH / 9) * 16;
 
 const getCapitalized = (str) => str.charAt(0).toUpperCase() + str.slice(1);
 
@@ -192,13 +183,6 @@ const formatCurrency = (num, usd, type = null) => {
 
 const formatDuration = (ms) => (ms == null ? null : prettyMilliseconds(ms));
 
-const isRateFromToday = (rate) => {
-  const date = getTimezoneDate(undefined, undefined, true);
-  const rate_date = getTimezoneDate(rate[0], undefined, true);
-  // use processing time instead of original timestamp
-  return date.isSame(rate_date);
-};
-
 // compares in market days, a midnight stamp shifts a day on a phone west of buenos aires
 const getStatsInRange = (stats, from) => {
   if (!stats?.length) {
@@ -216,8 +200,6 @@ const getStatsInRange = (stats, from) => {
     return time >= lower && time <= upper;
   });
 };
-
-const hasRatesFromToday = (rates = {}) => _.some(rates, isRateFromToday);
 
 const getAvailableRateTypes = () => [
   OFFICIAL_TYPE,
@@ -430,11 +412,7 @@ export default {
   NOTIFICATION_CLOSE_TYPE,
   NOTIFICATION_VARIATION_TYPE,
   VIEWPORT_PORTRAIT_WIDTH,
-  SOCIAL_IMAGE_WIDTH,
   VIEWPORT_PORTRAIT_HEIGHT,
-  SOCIAL_IMAGE_HEIGHT,
-  VIEWPORT_PORTRAIT_STORY_HEIGHT,
-  SOCIAL_STORY_IMAGE_HEIGHT,
   getCapitalized,
   getDate,
   getTimezoneDate,
@@ -448,10 +426,8 @@ export default {
   formatRateChange,
   formatCurrency,
   formatDuration,
-  isRateFromToday,
   getStatsInRange,
   isNotificationRateEnabled,
-  hasRatesFromToday,
   getAvailableRateTypes,
   getAvailableRates,
   getAvailableMarketTypes,
