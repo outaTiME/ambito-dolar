@@ -9,19 +9,13 @@ ignores:
   - '@bacons/apple-targets'
   # applied by prebuild-config as a default plugin, reads backgroundColor and userInterfaceStyle
   - expo-system-ui
-  # astro compiles packages/website/src/styles/*.scss, nothing imports sass
-  - sass
   # astro-icon resolves fa6-brands: and fa6-solid: at build time
   - '@iconify-json/fa6-brands'
   - '@iconify-json/fa6-solid'
   # commitlint.config.js and the husky commit-msg hook, neither is an import
   - '@commitlint/cli'
   - '@commitlint/config-conventional'
-  # required by eslint-plugin-astro through its flat/recommended config
-  - astro-eslint-parser
   # declared in .prettierrc.json under plugins
   - prettier-plugin-astro
-  # the screenshots run.sh and capture.sh call its binary, nothing imports it
+  # the screenshots run.sh, capture.sh and the client scripts/e2e.sh call its binary, nothing imports it
   - '@swmansion/argent'
-  # an Expo DevTools plugin expo start finds by its expo-module.config.json, nothing imports it
-  - expo-device-hub

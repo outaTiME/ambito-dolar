@@ -41,6 +41,8 @@ done
 # macOS ships a java stub, java_home answers only with a JDK installed
 /usr/libexec/java_home >/dev/null 2>&1 || { echo "missing a JDK" >&2; exit 1; }
 : "${ANDROID_HOME:?missing ANDROID_HOME}"
+# a malformed flow fails here, before the builds
+for flow in .argent/e2e/*.yaml; do argent e2e check "$flow" >/dev/null; done
 # the devices before the builds, a missing one fails in seconds
 sim=$(xcrun simctl list devices available | grep -F "    $iphone (" | grep -oE '[0-9A-F-]{36}' | tail -1)
 : "${sim:?no $iphone simulator}"

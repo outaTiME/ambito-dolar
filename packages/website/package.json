@@ -12,10 +12,9 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.6",
-    "astro": "^7.4.13",
-    "astro-icon": "^1.2.0",
-    "sass": "^1.108.2"
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14",
+    "astro-icon": "^1.2.0"
   },
   "devDependencies": {
     "@iconify-json/fa6-brands": "^1.2.6",

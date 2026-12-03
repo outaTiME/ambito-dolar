@@ -8,6 +8,7 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` when working 
 - **iOS widgets live in `packages/client/targets/`**, generated into the Xcode project by the `@bacons/apple-targets` plugin. Source, committed. `packages/client/targets/RateWidgets/` is the widget extension. `packages/client/targets/RateWatch/` is the Apple Watch app, `packages/client/targets/RateWatchComplications/` its launcher complication. `packages/client/targets/_shared/` is the code they share. Read `packages/client/docs/ios-widgets.md` before touching it.
 - **`name` in `app.config.ts` stays ascii** until expo/eas-cli#4802 ships, eas-cli names the iOS target of an accented `name` unlike the prebuild (expo/eas-cli#4715). Text a user sees reads `displayName` (`CFBundleDisplayName`, `web.name`, `extra.appName` for `Settings.APP_NAME`, `packages/client/plugins/withAndroidAppName.js`), never `expoConfig.name`, and `packages/client/targets/RateWatch/expo-target.config.js` and `packages/client/targets/RateWatchComplications/expo-target.config.js` repeat it by hand. Once it ships, `name: displayName` and drop `CFBundleDisplayName`, `web.name` and the plugin, `extra.appName` stays.
 - **After a version, dep or SDK bump**: `yarn run client:prebuild -p ios`, nothing else. It regenerates `packages/client/ios/` and runs `pod install`, there is nothing left in there to preserve. Xcode project settings live in `packages/client/app.config.ts` and each `packages/client/targets/*/expo-target.config.js`. Never `--no-clean`, see `packages/client/docs/ios-widgets.md`. Build output that looks like a code bug after a prebuild or a target rename: delete `DerivedData` before touching the source, same doc.
+- **`react-native-reanimated` and `react-native-worklets` move together**: the worklets range comes from the reanimated `peerDependencies`. Both sit in `expo.install.exclude`, so `expo install` skips them.
 - **`react-native-screens` is pinned by the root `resolutions` to a `yarn patch`** that keeps the
   iPad tab bar at the bottom: a bump of its range still installs the pinned version, so redo the
   patch on the new one and check it with `yarn screenshots ipad`. Drop the `RNSTabBarController.mm`
@@ -175,7 +176,7 @@ error, and that is the whole of this section.
 ## E2E
 
 - Argent YAML in `packages/client/.argent/e2e/`, one flow per file. `yarn client:e2e`
-  (`packages/client/scripts/e2e.sh`) builds when needed, installs and runs them all on the iPhone 18 Pro Max
+  (`packages/client/scripts/e2e.sh`) checks every flow with `argent e2e check` before the builds, builds when needed, installs and runs them all on the iPhone 18 Pro Max
   simulator, then on the emulator of the AVD with the `pixel_9_pro` profile, booted when it does not run. A device off before the run goes down at the end, a failed or cut run included. A flow that fails gets one more try, a launch can race argent's devtools handshake on a loaded host. One alone, on a booted
   device with the build installed:
   `yarn workspace @ambito-dolar/client exec argent e2e run <name> --device <udid>`.
