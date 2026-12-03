@@ -28,8 +28,9 @@ ready() {
 flows() {
   failed=0
   for flow in .argent/e2e/*.yaml; do
-    # a flow its requires block pins to the other platform does not run here
-    if grep -q "^  platform:" "$flow" && ! grep -qx "  platform: $2" "$flow"; then continue; fi
+    # a flow its requires block pins to other platforms does not run here
+    req=$(sed -n "/^requires:/,/^[^ ]/p" "$flow")
+    if echo "$req" | grep -q platform && ! echo "$req" | grep -qw "$2"; then continue; fi
     argent e2e run "$flow" --device "$1" || { sleep 5 && argent e2e run "$flow" --device "$1"; } ||
       failed=1
   done

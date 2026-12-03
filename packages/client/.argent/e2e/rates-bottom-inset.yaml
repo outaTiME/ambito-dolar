@@ -10,6 +10,7 @@ steps:
   - swipe: up
   - swipe: up
   - swipe: up
-  - await: { visible: { text: Futuro }, timeout: 5000 }
   - await: { idle: true }
+  - echo: the first row is gone, a list that fits the screen proves nothing
+  - assert: { hidden: { text: Oficial } }
   - script: { path: scripts/last-row-above-tabs.mjs }
