@@ -1,7 +1,5 @@
 import AmbitoDolar from '@ambito-dolar/core';
 
-import Shared from '../shared.js';
-
 const IG_PAGE_TOKEN = process.env.IG_PAGE_TOKEN;
 const IG_USER_ID = process.env.IG_USER_ID;
 
@@ -17,7 +15,7 @@ const createAndPublish = async (searchParams) => {
     searchParams,
   });
   // retry in case the image takes longer to be available
-  const media_id = await Shared.promiseRetry(async (retry) => {
+  const media_id = await AmbitoDolar.promiseRetry(async (retry) => {
     try {
       const { id } = await req(`/${IG_USER_ID}/media_publish`, {
         method: 'POST',

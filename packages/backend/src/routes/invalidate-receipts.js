@@ -7,11 +7,11 @@ export const handler = Shared.wrapHandler(async (event) => {
       date_from,
       readonly: Shared.isQueryParamTruthy(readonly),
     });
-    return Shared.serviceResponse(null, 200, {
+    return Shared.serviceResponse(200, {
       message_id,
     });
   } catch (error) {
-    return Shared.serviceResponse(null, error.code || 400, {
+    return Shared.serviceResponse(error.code || 400, {
       error: error.message,
     });
   }

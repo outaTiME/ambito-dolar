@@ -2,6 +2,7 @@ import AmbitoDolar from '@ambito-dolar/core';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 import _ from 'lodash';
 import pThrottle from 'p-throttle';
+import semverLt from 'semver/functions/lt.js';
 import { Resource } from 'sst';
 
 import Shared, {
@@ -30,8 +31,7 @@ const MIN_CLIENT_VERSIONS = {
   [AmbitoDolar.FUTURE_TYPE]: MIN_CLIENT_VERSION_FOR_FUTURE,
 };
 
-const ddbClient = Shared.getDynamoDBClient();
-const ddbDocClient = DynamoDBDocumentClient.from(ddbClient);
+const ddbDocClient = DynamoDBDocumentClient.from(Shared.ddbClient);
 
 const getMessage = (extras = {}) => ({
   priority: 'high',
@@ -55,7 +55,7 @@ const getMessagesFromCurrentRate = (items, type, rates) => {
               AmbitoDolar.isNotificationRateEnabled(settings, type) &&
               !(
                 MIN_CLIENT_VERSIONS[type] &&
-                Shared.isSemverLt(app_version, MIN_CLIENT_VERSIONS[type])
+                semverLt(app_version, MIN_CLIENT_VERSIONS[type])
               ),
           );
           const body = Shared.getBodyMessage(rates_for_settings);
@@ -157,7 +157,7 @@ const sendPushNotifications = async (
       const throttle = pThrottle({ limit: 6, interval: 1100, strict: true });
       const throttled = throttle((chunk, index) =>
         // extra retries required to reduce failures
-        Shared.promiseRetry((retry, attempt) =>
+        AmbitoDolar.promiseRetry((retry, attempt) =>
           expo
             .sendPushNotificationsAsync(
               // remove source from message
@@ -319,7 +319,7 @@ export const handler = Shared.wrapHandler(async (event) => {
       AmbitoDolar.SAVING_TYPE,
     ]);
     // useful for holidays when NOTIFICATION_CLOSE_TYPE
-    const has_rates_from_today = AmbitoDolar.hasRatesFromToday(current_rates);
+    const has_rates_from_today = Shared.hasRatesFromToday(current_rates);
     if (has_rates_from_today) {
       if (items) {
         const notification_rates = _.omit(current_rates, [

@@ -57,13 +57,13 @@ export const handler = Shared.wrapHandler(async (event) => {
       ),
     );
     const duration = AmbitoDolar.formatDuration(Date.now() - start_time);
-    return Shared.serviceResponse(null, 200, {
+    return Shared.serviceResponse(200, {
       amount: `${ddb_items.length} / ${items.length}`,
       chunks: chunks.length,
       duration,
     });
   } catch (error) {
-    return Shared.serviceResponse(null, error.code || 400, {
+    return Shared.serviceResponse(error.code || 400, {
       error: error.message,
     });
   }

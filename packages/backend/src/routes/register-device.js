@@ -4,8 +4,7 @@ import { Resource } from 'sst';
 
 import Shared from '../libs/shared.js';
 
-const ddbClient = Shared.getDynamoDBClient();
-const ddbDocClient = DynamoDBDocumentClient.from(ddbClient);
+const ddbDocClient = DynamoDBDocumentClient.from(Shared.ddbClient);
 
 export const handler = Shared.wrapHandler(async (event) => {
   try {
@@ -57,9 +56,9 @@ export const handler = Shared.wrapHandler(async (event) => {
       'Registration or interaction for the device completed',
       push_token,
     );
-    return Shared.serviceResponse(null, 200, results);
+    return Shared.serviceResponse(200, results);
   } catch (error) {
-    return Shared.serviceResponse(null, error.code || 400, {
+    return Shared.serviceResponse(error.code || 400, {
       error: error.message,
     });
   }

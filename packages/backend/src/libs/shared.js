@@ -13,8 +13,6 @@ import { parallelScan } from '@shelf/dynamodb-parallel-scan';
 import { Expo } from 'expo-server-sdk';
 import { JWT } from 'google-auth-library';
 import _ from 'lodash';
-import pLimit from 'promise-limit';
-import semverLt from 'semver/functions/lt.js';
 import { Resource } from 'sst';
 import yn from 'yn';
 import zlib from 'zlib';
@@ -24,7 +22,7 @@ import { publish as publishToMastodon } from './social/mastodon.js';
 
 // defaults
 
-const MAX_SOCKETS = 250;
+export const MAX_SOCKETS = 250;
 
 const ddbClient = new DynamoDBClient({
   requestHandler: {
@@ -56,7 +54,7 @@ export const MIN_CLIENT_VERSION_FOR_EURO_AND_REAL = '10.1.0';
 export const MIN_CLIENT_VERSION_FOR_FUTURE = '13.2.0';
 export const MAX_NUMBER_OF_STATS = 6; // 1 week, same as the client
 export const IS_LOCAL = process.env.IS_LOCAL === 'true';
-export const IS_PRODUCTION = process.env.IS_PRODUCTION === 'true';
+const IS_PRODUCTION = process.env.IS_PRODUCTION === 'true';
 // rates the clients older than quotes.json render, a new one never reaches them
 const LEGACY_RATE_TYPES = [
   AmbitoDolar.OFFICIAL_TYPE,
@@ -199,31 +197,18 @@ const updateRealtimeData = (payload) => {
   ]);
 };
 
-const serviceResponse = (res, code, json) => {
-  if (res) {
-    return res.status(code).json(json);
-  }
-  return {
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    body: JSON.stringify(json),
-    statusCode: code,
-  };
-};
+const serviceResponse = (code, json) => ({
+  headers: { 'Content-Type': 'application/json; charset=utf-8' },
+  body: JSON.stringify(json),
+  statusCode: code,
+});
 
-const getDynamoDBClient = () => ddbClient;
-
-const getS3Client = () => s3Client;
-
-const getAllDataFromDynamoDB = (params) => {
-  const client = getDynamoDBClient();
-  return parallelScan(params, {
+const getAllDataFromDynamoDB = (params) =>
+  parallelScan(params, {
     // up to 1 MB of data per thread
     concurrency: 500,
-    client,
+    client: ddbClient,
   });
-};
-
-const isSemverLt = (v1, v2) => semverLt(v1, v2);
 
 const getVariationThreshold = (type, prev_rate, rate) => {
   const realtime_types = [
@@ -233,8 +218,8 @@ const getVariationThreshold = (type, prev_rate, rate) => {
     AmbitoDolar.FUTURE_TYPE,
   ];
   if (realtime_types.includes(type)) {
-    // flexible variation of 1% between notifications
-    return ((prev_rate + rate) / 2) * 0.01;
+    // flexible variation of 1.25% between notifications
+    return ((prev_rate + rate) / 2) * 0.0125;
   }
   // many small intraday ticks, 0.5% filters noise without losing trends
   if (type === AmbitoDolar.WHOLESALE_TYPE) {
@@ -254,13 +239,11 @@ const streamToBuffer = (stream) =>
 
 // https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/s3-example-creating-buckets.html#s3-example-creating-buckets-get-object
 const getJsonObject = (key) => {
-  const bucket = Resource.Bucket.name;
-  const client = getS3Client();
   const command = new GetObjectCommand({
-    Bucket: bucket,
+    Bucket: Resource.Bucket.name,
     Key: `${key}.json`,
   });
-  return client.send(command).then(async (data) => {
+  return s3Client.send(command).then(async (data) => {
     const bodyContents = await streamToBuffer(data.Body);
     const uncompressed = zlib.gunzipSync(bodyContents);
     return JSON.parse(uncompressed);
@@ -288,15 +271,13 @@ const getRates = async (base_rates) =>
 
 const storeObject = (key, content, compressed = true, opts = {}) => {
   const bucket = Resource.Bucket.name;
-  const client = getS3Client();
-  const buffer = new Buffer.from(content);
   const command = new PutObjectCommand({
     Bucket: bucket,
     Key: key,
-    Body: compressed ? zlib.gzipSync(buffer) : buffer,
+    Body: compressed ? zlib.gzipSync(content) : content,
     ...opts,
   });
-  return client.send(command).then((result) => ({
+  return s3Client.send(command).then((result) => ({
     key,
     url: `https://${bucket}.s3.amazonaws.com/${key}`,
     result,
@@ -315,8 +296,6 @@ const storeJsonObject = (key, json, opts = {}) => {
 
 const storeTickets = (date, type, json) =>
   storeJsonObject(`notifications/${date}-${type}`, json);
-
-const storePublicJsonObject = (key, json) => storeJsonObject(key, json);
 
 // rates and markets share the flat keys of /fetch, core keeps their ids apart
 // the widgets and the watch app read the date, value, change and close, never the notified value or the hash
@@ -356,7 +335,7 @@ const storeRateStats = (rates) => {
     obj[type + '_stats'] = new_stats;
     return obj;
   }, {});
-  return storePublicJsonObject(RATE_STATS_OBJECT_KEY, base_rates);
+  return storeJsonObject(RATE_STATS_OBJECT_KEY, base_rates);
 };
 
 const storeHistoricalRatesJsonObject = async (rates) => {
@@ -387,13 +366,13 @@ const storeHistoricalRatesJsonObject = async (rates) => {
   );
   const legacy_rates = pickRates(base_year_rates, LEGACY_RATE_TYPES, true);
   return Promise.all([
-    storePublicJsonObject(FULL_HISTORICAL_QUOTES_OBJECT_KEY, base_rates),
-    storePublicJsonObject(HISTORICAL_RATES_LEGACY_OBJECT_KEY, legacy_rates),
-    storePublicJsonObject(
+    storeJsonObject(FULL_HISTORICAL_QUOTES_OBJECT_KEY, base_rates),
+    storeJsonObject(HISTORICAL_RATES_LEGACY_OBJECT_KEY, legacy_rates),
+    storeJsonObject(
       HISTORICAL_RATES_OBJECT_KEY,
       pickRates(base_year_rates, V5_RATE_TYPES),
     ),
-    storePublicJsonObject(HISTORICAL_QUOTES_OBJECT_KEY, base_year_rates),
+    storeJsonObject(HISTORICAL_QUOTES_OBJECT_KEY, base_year_rates),
   ]);
 };
 
@@ -408,15 +387,15 @@ const storeRatesJsonObject = async (quotes, is_updated) => {
   }
   return Promise.all([
     is_updated && storeRateStats(rates.rates),
-    storePublicJsonObject(RATES_LEGACY_OBJECT_KEY, {
+    storeJsonObject(RATES_LEGACY_OBJECT_KEY, {
       ...rates,
       rates: legacy_rates,
     }),
-    storePublicJsonObject(RATES_OBJECT_KEY, {
+    storeJsonObject(RATES_OBJECT_KEY, {
       ...rates,
       rates: pickRates(rates.rates, V5_RATE_TYPES),
     }),
-    storePublicJsonObject(QUOTES_OBJECT_KEY, quotes),
+    storeJsonObject(QUOTES_OBJECT_KEY, quotes),
     // keep a non-suffixed key to serve GET /fetch from cloudfront+s3
     is_updated && storeFetchJsonObject(quotes),
   ]);
@@ -574,9 +553,7 @@ const triggerSendSocialNotificationsEvent = (caption, image_url) =>
     ...(image_url && { value2: image_url }),
   });
 
-const promiseRetry = AmbitoDolar.promiseRetry;
-
-const triggerSocials = (targets, caption, url, story_url, file, story_file) => {
+const triggerSocials = (targets, caption, url, story_url, file) => {
   if (IS_LOCAL) {
     console.info('Social publishing is disabled on local mode');
     return Promise.resolve([
@@ -611,7 +588,7 @@ const triggerSocials = (targets, caption, url, story_url, file, story_file) => {
     .compact()
     .map(([target, factory]) => {
       const start_time = Date.now();
-      return promiseRetry((retry, attempt) =>
+      return AmbitoDolar.promiseRetry((retry, attempt) =>
         factory()
           .then((response) => {
             const duration = AmbitoDolar.formatDuration(
@@ -675,6 +652,15 @@ const isQueryParamTruthy = (value) =>
     // truthy when value exists and is blank
     default: value === '',
   });
+
+// any and not every, one late rate must not silence the others
+const hasRatesFromToday = (rates = {}) => {
+  const today = AmbitoDolar.getTimezoneDate(undefined, undefined, true);
+  // use processing time instead of original timestamp
+  return _.some(rates, ([date]) =>
+    today.isSame(AmbitoDolar.getTimezoneDate(date, undefined, true)),
+  );
+};
 
 // the stat a fetched value turns into, the hash only rides along
 // getThreshold gets the notified value and the new one
@@ -852,11 +838,11 @@ export default {
   BCRA_MARKET_IDS,
   updateRealtimeData,
   serviceResponse,
-  getDynamoDBClient,
+  ddbClient,
   getAllDataFromDynamoDB,
-  isSemverLt,
   getVariationThreshold,
   getNextRateStat,
+  hasRatesFromToday,
   addStat,
   mergeHistoricalStats,
   mergeHolidays,
@@ -884,11 +870,8 @@ export default {
   triggerNotifyEvent,
   triggerSocialNotifyEvent,
   triggerFundingNotifyEvent,
-  promiseRetry,
   triggerSocials,
   wrapHandler,
-  // TODO: update default limit close to 500 ???
-  promiseLimit: (concurrency = MAX_SOCKETS) => pLimit(concurrency),
   getActiveDevices,
   isQueryParamTruthy,
 };

@@ -47,9 +47,9 @@ export const handler = Shared.wrapHandler(async (event) => {
         }
         throw new Error('No data available');
       });
-    return Shared.serviceResponse(null, 200, results);
+    return Shared.serviceResponse(200, results);
   } catch (error) {
-    return Shared.serviceResponse(null, error.code || 400, {
+    return Shared.serviceResponse(error.code || 400, {
       error: error.message,
     });
   }

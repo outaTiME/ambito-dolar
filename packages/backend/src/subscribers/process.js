@@ -283,8 +283,7 @@ const getObjectRates = (arr) =>
     return obj;
   }, {});
 
-const getRateHash = (rate, length = 10) =>
-  hash(rate, { algorithm: 'md5' }).slice(0, length);
+const getRateHash = (rate) => hash(rate, { algorithm: 'md5' }).slice(0, 10);
 
 const getNewRates = (rates, new_rates) =>
   Object.entries(new_rates).reduce(
@@ -413,7 +412,7 @@ export const handler = Shared.wrapHandler(async (event) => {
   // reduce rate_stats to the last ones
   const rates = await Shared.getRates(base_rates);
   // has rates when processing
-  const has_rates_from_today = AmbitoDolar.hasRatesFromToday(rates);
+  const has_rates_from_today = Shared.hasRatesFromToday(rates);
   const [fetched_rates, fetched_markets] = await Promise.all([
     getRates(),
     getMarkets(),

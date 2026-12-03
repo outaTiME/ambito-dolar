@@ -21,10 +21,10 @@ export const handler = Shared.wrapHandler(async (event) => {
           duration,
         }),
       );
-      return Shared.serviceResponse(null, 200, data);
+      return Shared.serviceResponse(200, data);
     })
     .catch((error) => {
-      return Shared.serviceResponse(null, error.code || 400, {
+      return Shared.serviceResponse(error.code || 400, {
         error: error.message,
       });
     });

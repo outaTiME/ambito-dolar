@@ -10,11 +10,11 @@ export const handler = Shared.wrapHandler(async (event) => {
     }
     // save json files
     await Shared.storeHistoricalRatesJsonObject(base_rates);
-    return Shared.serviceResponse(null, 200, {
+    return Shared.serviceResponse(200, {
       status: 'Historical rates updated',
     });
   } catch (error) {
-    return Shared.serviceResponse(null, error.code || 400, {
+    return Shared.serviceResponse(error.code || 400, {
       error: error.message,
     });
   }

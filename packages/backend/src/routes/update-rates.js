@@ -28,9 +28,9 @@ export const handler = Shared.wrapHandler(async (event) => {
       updated_at: processed_at_fmt,
       u: processed_at_unix,
     });
-    return Shared.serviceResponse(null, 200, { status: 'Rates updated' });
+    return Shared.serviceResponse(200, { status: 'Rates updated' });
   } catch (error) {
-    return Shared.serviceResponse(null, error.code || 400, {
+    return Shared.serviceResponse(error.code || 400, {
       error: error.message,
     });
   }

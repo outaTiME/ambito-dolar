@@ -1,14 +1,11 @@
 import AmbitoDolar from '@ambito-dolar/core';
 import { BatchWriteItemCommand } from '@aws-sdk/client-dynamodb'; // ES Modules import
-import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { marshall } from '@aws-sdk/util-dynamodb';
 import _ from 'lodash';
+import pLimit from 'promise-limit';
 import { Resource } from 'sst';
 
-import Shared, { IS_LOCAL } from '../libs/shared.js';
-
-const ddbClient = Shared.getDynamoDBClient();
-const ddbDocClient = DynamoDBDocumentClient.from(ddbClient);
+import Shared, { IS_LOCAL, MAX_SOCKETS } from '../libs/shared.js';
 
 // https://gist.githubusercontent.com/rproenca/5b5fbadd38647a40d8be4497fb8aeb8a/raw/4a816abb2283061896f20026a36ae23b2fa5bd1f/dynamodb_batch_delete.js
 const invalidateDevices = async (receipts) => {
@@ -28,7 +25,7 @@ const invalidateDevices = async (receipts) => {
       const command = new BatchWriteItemCommand({
         RequestItems: { [Resource.Devices.name]: chunk },
       });
-      return ddbDocClient.send(command);
+      return Shared.ddbClient.send(command);
     }),
   );
 };
@@ -45,7 +42,8 @@ const check = async (items = [], readonly) => {
     );
     const expo = Shared.getExpoClient();
     const receipt_chunks = expo.chunkPushNotificationReceiptIds(receipts);
-    const limit = Shared.promiseLimit();
+    // TODO: update default limit close to 500 ???
+    const limit = pLimit(MAX_SOCKETS);
     // leave only the records with errors
     const error_receipts = await Promise.all(
       receipt_chunks.map((chunk) =>

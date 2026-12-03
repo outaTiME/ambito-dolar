@@ -16,8 +16,7 @@ const attributes = [
   'platform_version',
 ];
 
-const ddbClient = Shared.getDynamoDBClient();
-const ddbDocClient = DynamoDBDocumentClient.from(ddbClient);
+const ddbDocClient = DynamoDBDocumentClient.from(Shared.ddbClient);
 
 const pruneDevice = (push_token) => {
   const command = new UpdateCommand({
@@ -53,12 +52,12 @@ export const handler = Shared.wrapHandler(async (event) => {
     };
     const items = await Shared.getAllDataFromDynamoDB(params);
     await Promise.all(items.map(({ push_token }) => pruneDevice(push_token)));
-    return Shared.serviceResponse(null, 200, {
+    return Shared.serviceResponse(200, {
       items: _.map(items, 'push_token'),
       amount: items.length,
     });
   } catch (error) {
-    return Shared.serviceResponse(null, error.code || 400, {
+    return Shared.serviceResponse(error.code || 400, {
       error: error.message,
     });
   }
