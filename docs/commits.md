@@ -9,6 +9,7 @@ General rules in `AGENTS.md`, section Git, commits, and releases.
 
 - Single-dep functional change may own its whole `package.json` if the file has no other pending bumps. Manifest mixing many bumps (SDK upgrade) → whole file to the dominant commit, no hunk split.
 - Yarn bump colliding with dep bumps in the same `package.json` (no `.yarnrc.yml` change) → `packageManager` field rides in `chore: bump dependencies`, no separate `chore: bump yarn`.
+- Before `chore: bump dependencies` run `yarn dedupe`: a bump adds the new range and leaves older resolutions in place, so duplicate versions pile up across bumps.
 
 ## No hunk splitting
 
