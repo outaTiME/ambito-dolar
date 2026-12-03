@@ -1,0 +1,15 @@
+version: 2
+requires:
+  platform: android
+steps:
+  - echo: the rates list scrolled to its end leaves its last row whole above the native tab bar
+  - launch: im.outa.AmbitoDolar
+  - await: { visible: { text: Oficial }, timeout: 30000 }
+  - await: { idle: true }
+  - echo: the end of the list and not a row, scroll-to stops as soon as a row shows
+  - swipe: up
+  - swipe: up
+  - swipe: up
+  - await: { visible: { text: Futuro }, timeout: 5000 }
+  - await: { idle: true }
+  - script: { path: scripts/last-row-above-tabs.mjs }

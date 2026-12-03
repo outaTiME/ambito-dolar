@@ -28,6 +28,8 @@ ready() {
 flows() {
   failed=0
   for flow in .argent/e2e/*.yaml; do
+    # a flow its requires block pins to the other platform does not run here
+    if grep -q "^  platform:" "$flow" && ! grep -qx "  platform: $2" "$flow"; then continue; fi
     argent e2e run "$flow" --device "$1" || { sleep 5 && argent e2e run "$flow" --device "$1"; } ||
       failed=1
   done
@@ -89,7 +91,7 @@ ready "$sim" "$booted"
 # one device after the other, a tool server restart for the emulator would drop the simulator's session
 # both devices run even when the first fails, the exit status says whether either did
 status=0
-flows "$sim" || status=1
+flows "$sim" ios || status=1
 
 # a running emulator counts only when it is that AVD, another one would run the flows on its screen
 emu=
@@ -121,5 +123,5 @@ adb -s "$emu" install -r "$out/app-release.apk" >/dev/null
 adb -s "$emu" shell cmd locale set-app-locales im.outa.AmbitoDolar --locales es-AR
 ready "$emu" "$booted"
 
-flows "$emu" || status=1
+flows "$emu" android || status=1
 exit "$status"

@@ -13,8 +13,8 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` when working 
   iPad tab bar at the bottom: a bump of its range still installs the pinned version, so redo the
   patch on the new one and check it with `yarn screenshots ipad`. Drop the `RNSTabBarController.mm`
   hunk once software-mansion/react-native-screens#5274 ships in 4.x and expo-router `NativeTabs`
-  passes it. The same patch keeps every android tab screen inset by the whole tab bar, a tablet cut
-  the last row under it: drop the `TabsContainer.kt` hunk once
+  passes it. The same patch keeps every android tab screen inset by the whole tab bar, without it the
+  last row ends under it on phone and tablet, `rates-bottom-inset` checks it: drop the `TabsContainer.kt` hunk once
   software-mansion/react-native-screens#5145 ships in 4.x. It also carries
   software-mansion/react-native-screens#5113 on android, a quick second back out of the customize
   modal crashed: drop the `ScreenStackFragment.kt` and `ScreenAnimationDelegate.kt` hunks once
@@ -98,8 +98,8 @@ Everything that keeps the rates in sync is in
 - **Do not remove the seeding `setNow` in `useTickProvider`** to stop the tick effect firing twice
   on mount. Without it the swr cache stays empty and the effect fires on every render for a minute.
 - **The `enabled` argument of `useTickProvider` has to keep mirroring what `AppContainer` renders.**
-  It reads `Helper.isValid(props.rates)`, the same call, so the interval is off only while the retry
-  button is on screen. Gating it on `updated_at` instead leaves a payload that carries rates without
+  It reads `!loadingError || Helper.isValid(props.rates)`, so the interval is off only while the
+  retry button is on screen. Gating it on `updated_at` instead leaves a payload that carries rates without
   one showing the main screen with no tick and no button, stale for good.
 
 ## Rates and markets
@@ -176,8 +176,8 @@ error, and that is the whole of this section.
 ## E2E
 
 - Argent YAML in `packages/client/.argent/e2e/`, one flow per file. `yarn client:e2e`
-  (`packages/client/scripts/e2e.sh`) checks every flow with `argent e2e check` before the builds, builds when needed, installs and runs them all on the iPhone 18 Pro Max
-  simulator, then on the emulator of the AVD with the `pixel_9_pro` profile, booted when it does not run. A device off before the run goes down at the end, a failed or cut run included. A flow that fails gets one more try, a launch can race argent's devtools handshake on a loaded host. One alone, on a booted
+  (`packages/client/scripts/e2e.sh`) checks every flow with `argent e2e check` before the builds, builds when needed, installs and runs them on the iPhone 18 Pro Max
+  simulator, then on the emulator of the AVD with the `pixel_9_pro` profile, booted when it does not run. A device off before the run goes down at the end, a failed or cut run included. A flow that fails gets one more try, a launch can race argent's devtools handshake on a loaded host. A flow whose `requires:` names a platform runs only there. One alone, on a booted
   device with the build installed:
   `yarn workspace @ambito-dolar/client exec argent e2e run <name> --device <udid>`.
 - Run on an unattended build (`UNATTENDED=true`, `Settings.UNATTENDED`): the developer screen in a
