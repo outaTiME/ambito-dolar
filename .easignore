@@ -105,7 +105,6 @@ eslint.config.js
 README.md
 CHANGELOG.md
 AGENTS.md
-CLAUDE.md
 docs/
 sst-env.d.ts
 
