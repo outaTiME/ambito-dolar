@@ -1,4 +1,4 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Svg, { Defs, Pattern, Rect, Text as SvgText } from 'react-native-svg';
 
 import Settings from '@/config/settings';
@@ -19,10 +19,7 @@ const WatermarkOverlayView = () => {
           patternUnits="userSpaceOnUse"
           width="250"
           height="100"
-          // https://github.com/react-native-svg/react-native-svg/issues/1386#issuecomment-852581471
-          {...(Platform.OS !== 'ios' && {
-            patternTransform: 'rotate(-45)',
-          })}
+          patternTransform="rotate(-45)"
         >
           <SvgText
             // use height without font size

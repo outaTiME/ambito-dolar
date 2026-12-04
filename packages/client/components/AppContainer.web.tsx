@@ -21,12 +21,7 @@ import Helper from '@/utilities/Helper';
 
 const LAYOUT_RATE_COLUMNS = 2;
 
-const SocialPortraitView = ({
-  compact,
-  square,
-  watermark = true,
-  children,
-}) => {
+const SocialPortraitView = ({ compact, square, children }) => {
   const { theme } = Helper.useTheme();
   const isSquare = square === true;
   return (
@@ -59,7 +54,7 @@ const SocialPortraitView = ({
           />
         )}
       </View>
-      {watermark === true && <WatermarkOverlayView />}
+      <WatermarkOverlayView />
     </>
   );
 };
@@ -168,7 +163,7 @@ const FundingContainer = compose(withStats)(({
   const { theme, fonts } = Helper.useTheme();
   const currentMonth = DateUtils.get(date).format('MMMM YYYY');
   return (
-    <SocialPortraitView square watermark>
+    <SocialPortraitView square>
       <View
         style={{
           flex: 1,
@@ -338,7 +333,7 @@ const RatesContainer = compose(withRates)(({ title, rates, processedAt }) => {
       <View
         style={{
           ...(compact != null && smallPadding
-            ? { marginHorizontal: Settings.CARD_PADDING * (compact ?? 1.5) }
+            ? { marginHorizontal: Settings.CARD_PADDING * compact }
             : { margin: Settings.CARD_PADDING * (compact ?? 1.5) }),
           flexDirection: 'row',
           justifyContent: 'center',
@@ -432,7 +427,7 @@ const RatesContainer = compose(withRates)(({ title, rates, processedAt }) => {
             flexDirection: 'row',
             justifyContent: 'flex-end',
             ...(compact != null && smallPadding
-              ? { marginHorizontal: Settings.CARD_PADDING * (compact ?? 1.5) }
+              ? { marginHorizontal: Settings.CARD_PADDING * compact }
               : { margin: Settings.CARD_PADDING * (compact ?? 1.5) }),
             alignItems: 'center',
           }}
