@@ -121,8 +121,7 @@ export const handler = Shared.wrapHandler(async (event) => {
   const filter_expression = '#notification_date >= :date_from';
   const expression_attribute_values = {
     ':date_from':
-      date_from ||
-      AmbitoDolar.getTimezoneDate(undefined, undefined, true).format(),
+      date_from || AmbitoDolar.getTimezoneDate(undefined, true).format(),
   };
   const params = {
     TableName: Resource.Notifications.name,

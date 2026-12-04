@@ -27,9 +27,9 @@ const JPEG_OPTIONS = {
 const toJpeg = (buffer) =>
   sharp(buffer).resize({ width: 1080 }).jpeg(JPEG_OPTIONS).toBuffer();
 
-const generateScreenshot = async (url, opts) => {
+const generateScreenshot = async (url, { square }) => {
   const start_time = Date.now();
-  const isSquare = opts?.square === true;
+  const isSquare = square === true;
   const browser = await launch({
     args: chromium.args,
     defaultViewport: chromium.defaultViewport,

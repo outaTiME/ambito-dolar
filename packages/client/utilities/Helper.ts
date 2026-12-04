@@ -51,6 +51,18 @@ const cutStats = (stats) =>
     ? _.takeRight(stats, Settings.MAX_NUMBER_OF_STATS)
     : stats;
 
+const getAvailableMarkets = (markets) =>
+  _.chain(markets)
+    // core decides which markets exist and their default order
+    .pick(AmbitoDolar.getAvailableMarketTypes())
+    // a new market has a single stat until its next value
+    .pickBy(({ stats }) => stats?.length > 0)
+    .mapValues(({ stats, ...market }) => ({
+      ...market,
+      stats: cutStats(stats),
+    }))
+    .value();
+
 const getJson = (url, opts = {}) => {
   debug('Get json', url, opts);
   // the ky shortcut below, a native response.json() reads outside the timeout and can hang forever
@@ -64,10 +76,8 @@ const getJson = (url, opts = {}) => {
 
 // https://github.com/realadvisor/rifm/blob/master/pages/number-format/index.js#L39
 
-const formatFloatingPointNumber = (
-  value,
-  maxDigits = AmbitoDolar.FRACTION_DIGITS,
-) => {
+const formatFloatingPointNumber = (value) => {
+  const maxDigits = AmbitoDolar.FRACTION_DIGITS;
   if (typeof value === 'number' && !Number.isNaN(value)) {
     return AmbitoDolar.formatNumber(value, maxDigits, false);
   }
@@ -111,7 +121,8 @@ const getTheme = (theme) => ({
   fonts: _.mapValues(Settings.TEXT_STYLES, ([fontSize, lineHeight]) => ({
     fontSize,
     lineHeight,
-    color: theme === 'dark' ? '#FFFFFF' : '#000000',
+    color:
+      theme === 'dark' ? Settings.getLightColor(true) : Settings.getDarkColor(),
     ...(Platform.OS === 'android' && { includeFontPadding: false }),
     fontFamily: Settings.FONT_FAMILY,
   })),
@@ -135,13 +146,9 @@ export default {
     }
     return Settings.getRedColor(theme);
   },
-  delay: (ms = Settings.ANIMATION_DURATION) =>
-    new Promise((resolve) => {
-      setTimeout(() => {
-        resolve();
-      }, ms);
-    }),
-  registerDevice: (data = {}) =>
+  delay: () =>
+    new Promise((resolve) => setTimeout(resolve, Settings.ANIMATION_DURATION)),
+  registerDevice: (data) =>
     getJson(Settings.API_URL + '/register-device', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -177,8 +184,7 @@ export default {
   getNotificationSettingsSelector,
   getAvailableRates(rates) {
     if (rates) {
-      return _.chain(rates)
-        .thru((rates) => AmbitoDolar.getAvailableRates(rates))
+      return _.chain(AmbitoDolar.getAvailableRates(rates))
         .omit([
           // rates to exclude
         ])
@@ -224,25 +230,11 @@ export default {
       return availableRates;
     }, [customized, rates, order, orderDirection, excludedRates, rateTypes]);
   },
-  getAvailableMarkets(markets) {
-    return (
-      _.chain(markets)
-        // core decides which markets exist and their default order
-        .pick(AmbitoDolar.getAvailableMarketTypes())
-        // a new market has a single stat until its next value
-        .pickBy(({ stats }) => stats?.length > 0)
-        .mapValues(({ stats, ...market }) => ({
-          ...market,
-          stats: cutStats(stats),
-        }))
-        .value()
-    );
-  },
   // the tab shows once the payload carries markets core knows
   useMarketsEnabled() {
     // the boolean alone, a market tick that keeps it does not re-render
     return useSelector(
-      ({ rates: { markets } }) => !_.isEmpty(this.getAvailableMarkets(markets)),
+      ({ rates: { markets } }) => !_.isEmpty(getAvailableMarkets(markets)),
     );
   },
   useMarkets(customized = false) {
@@ -262,7 +254,7 @@ export default {
       shallowEqual,
     );
     return React.useMemo(() => {
-      const availableMarkets = this.getAvailableMarkets(markets);
+      const availableMarkets = getAvailableMarkets(markets);
       if (customized === true) {
         // without a saved order the custom one falls back to the core order
         return getSortedRates(
@@ -340,7 +332,7 @@ export default {
     };
   },
   // https://paco.im/blog/shared-hook-state-with-swr
-  useSharedState: (key, initial = undefined) => {
+  useSharedState: (key, initial?) => {
     const { data: state, mutate: setState } = useSWR(key, {
       fallbackData: initial,
     });
@@ -355,7 +347,7 @@ export default {
     const [now] = this.useSharedState('now', Date.now());
     return now;
   },
-  useTickProvider(enabled = true) {
+  useTickProvider(enabled) {
     const setNow = this.useSharedSetter('now');
     const isActive = useAppState('active');
     React.useEffect(() => {
@@ -422,8 +414,8 @@ export default {
   },
   removeProtocol: (url) => url.replace(/^https?:\/\//, ''),
   debug,
-  forceException(message) {
-    throw new Error(message ?? 'Forced exception signal');
+  forceException() {
+    throw new Error('Forced exception signal');
   },
   useSelectorRef(selector) {
     const select = useSelector(selector);

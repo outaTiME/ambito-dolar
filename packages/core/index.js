@@ -35,8 +35,6 @@ const MEP_TYPE = 'mep';
 const CCB_TYPE = 'ccb';
 const WHOLESALE_TYPE = 'mayorista';
 const QATAR_TYPE = 'qatar';
-const LUXURY_TYPE = 'lujo';
-const CULTURAL_TYPE = 'cultural';
 const BNA_TYPE = 'bna';
 const EURO_TYPE = 'euro';
 const EURO_INFORMAL_TYPE = 'euro_informal';
@@ -70,16 +68,10 @@ moment.updateLocale(chosenLocale, {
   weekdaysShort: __weekdaysShort,
 });
 
-const getDate = (date, format, start_of_day) => {
-  date = moment(date, format);
-  if (start_of_day === true) {
-    date = date.startOf('day');
-  }
-  return date;
-};
+const getDate = (date) => moment(date);
 
-const getTimezoneDate = (date, format, start_of_day) => {
-  date = getDate(date, format).tz(TIMEZONE);
+const getTimezoneDate = (date, start_of_day) => {
+  date = getDate(date).tz(TIMEZONE);
   // start_of_day must be applied after the timezone conversion
   if (start_of_day === true) {
     date = date.startOf('day');
@@ -153,18 +145,15 @@ const formatNumberHumanized = (num) => {
 const formatRateCurrency = (num, compact = false) =>
   formatNumber(num, FRACTION_DIGITS, !compact);
 
-const formatRateChange = (num, percentage = true, compact = false) => {
-  const formatted = formatRateCurrency(num, compact);
+const formatRateChange = (num, percentage = true) => {
+  const formatted = formatRateCurrency(num);
   if (formatted) {
-    if (compact && num === 0) {
-      return '';
-    }
     return (num > 0 ? '+' : '') + formatted + (percentage === true ? '%' : '');
   }
   return formatted;
 };
 
-const formatCurrency = (num, usd, type = null) => {
+const formatCurrency = (num, usd, type) => {
   const formatted = formatRateCurrency(num);
   if (!formatted) {
     return formatted;
@@ -248,10 +237,6 @@ const getRateTitle = (type) => {
     return 'Qatar';
   } else if (type === SAVING_TYPE) {
     return 'Ahorro';
-  } else if (type === LUXURY_TYPE) {
-    return 'Lujo';
-  } else if (type === CULTURAL_TYPE) {
-    return 'Cultural';
   } else if (type === CCL_TYPE) {
     return 'CCL';
   } else if (type === MEP_TYPE) {
@@ -367,13 +352,8 @@ const fetcher = ky.create({
   timeout: 15 * 1000,
 });
 
-const promiseRetry = (fn, opts) =>
-  pRetry(fn, {
-    retries: 5,
-    minTimeout: 100,
-    randomize: true,
-    ...opts,
-  });
+const promiseRetry = (fn) =>
+  pRetry(fn, { retries: 5, minTimeout: 100, randomize: true });
 
 // a setting saved before the wholesale rate carries ccl as cl too
 const isNotificationRateEnabled = (settings, type) =>
@@ -394,8 +374,6 @@ export default {
   CCB_TYPE,
   WHOLESALE_TYPE,
   QATAR_TYPE,
-  LUXURY_TYPE,
-  CULTURAL_TYPE,
   BNA_TYPE,
   EURO_TYPE,
   EURO_INFORMAL_TYPE,

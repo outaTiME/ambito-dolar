@@ -19,15 +19,9 @@ const init = (dsn) => {
 
 Settings.IS_PRODUCTION && Settings.SENTRY_DSN && init(Settings.SENTRY_DSN);
 
-const setUserContext = (ctx = {}, extras) => {
+const setUserContext = (ctx) => {
   // https://docs.sentry.io/platforms/react-native/enriching-events/scopes/#configuring-the-scope
-  const scope = Sentry.getGlobalScope();
-  if (!ctx) {
-    scope.clear();
-  } else {
-    scope.setUser(ctx);
-    extras && scope.setExtras(extras);
-  }
+  Sentry.getGlobalScope().setUser(ctx);
 };
 
 const withScope = ({ extras, tags, level = 'error' } = {}, cb) => {

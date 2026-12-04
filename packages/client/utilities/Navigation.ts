@@ -1,9 +1,5 @@
 import { router } from 'expo-router';
 
-const navigateRoute = (routePath) => {
-  router.navigate(routePath);
-};
-
 export const goBack = () => {
   if (router.canGoBack()) {
     router.back();
@@ -21,7 +17,7 @@ export const clearRouteParam = (name) => {
 };
 
 export const goToRatesWithPopToTop = () => {
-  navigateRoute({
+  router.navigate({
     pathname: '/rates',
     params: {
       popToTop: 'true',
@@ -30,14 +26,14 @@ export const goToRatesWithPopToTop = () => {
 };
 
 export const goToRateDetail = (type) => {
-  navigateRoute({
+  router.navigate({
     pathname: '/rates/[type]',
     params: { type },
   });
 };
 
 export const goToRateRawDetail = (type, rangeIndex) => {
-  navigateRoute({
+  router.navigate({
     pathname: '/rates/[type]/raw',
     params: {
       type,
@@ -47,7 +43,7 @@ export const goToRateRawDetail = (type, rangeIndex) => {
 };
 
 export const goToMarketRawDetail = (type, rangeIndex) => {
-  navigateRoute({
+  router.navigate({
     pathname: '/markets/[type]/raw',
     params: {
       type,
@@ -57,18 +53,18 @@ export const goToMarketRawDetail = (type, rangeIndex) => {
 };
 
 export const goToMarketDetail = (type) => {
-  navigateRoute({
+  router.navigate({
     pathname: '/markets/[type]',
     params: { type },
   });
 };
 
 export const goToConversion = () => {
-  navigateRoute('/conversion');
+  router.navigate('/conversion');
 };
 
 export const goToConversionWithFocus = () => {
-  navigateRoute({
+  router.navigate({
     pathname: '/conversion',
     params: {
       focus: 'true',
@@ -77,58 +73,58 @@ export const goToConversionWithFocus = () => {
 };
 
 export const goToNotifications = () => {
-  navigateRoute('/settings/notifications');
+  router.navigate('/settings/notifications');
 };
 
 export const goToAdvancedNotifications = (type) => {
-  navigateRoute({
+  router.navigate({
     pathname: '/settings/notifications/[type]',
     params: { type },
   });
 };
 
 export const goToAppearance = () => {
-  navigateRoute('/settings/appearance');
+  router.navigate('/settings/appearance');
 };
 
-export const goToCustomizeRates = (modal = false) => {
-  navigateRoute(modal ? '/customize-rates' : '/settings/customize-rates');
+export const goToCustomizeRates = () => {
+  router.navigate('/settings/customize-rates');
 };
 
 export const goToRateOrder = (modal = false) => {
-  navigateRoute(
+  router.navigate(
     modal ? '/customize-rates/order' : '/settings/customize-rates/order',
   );
 };
 
 export const goToStatistics = () => {
-  navigateRoute('/settings/statistics');
+  router.navigate('/settings/statistics');
 };
 
 export const goToDeveloper = () => {
-  navigateRoute('/settings/developer');
+  router.navigate('/settings/developer');
 };
 
 export const goToAbout = () => {
-  navigateRoute('/settings/about');
+  router.navigate('/settings/about');
 };
 
 export const goToCustomizeRatesModal = () => {
-  goToCustomizeRates(true);
+  router.navigate('/customize-rates');
 };
 
-export const goToCustomizeMarkets = (modal = false) => {
-  navigateRoute(modal ? '/customize-markets' : '/settings/customize-markets');
+export const goToCustomizeMarkets = () => {
+  router.navigate('/settings/customize-markets');
 };
 
 export const goToCustomizeMarketsModal = () => {
-  goToCustomizeMarkets(true);
+  router.navigate('/customize-markets');
 };
 
 export const goToDonate = () => {
-  navigateRoute('/settings/donate');
+  router.navigate('/settings/donate');
 };
 
 export const goToDonateModal = () => {
-  navigateRoute('/donate');
+  router.navigate('/donate');
 };

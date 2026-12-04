@@ -18,36 +18,30 @@ export const getSortedRates = (
     if (order === 'default' && orderDirection === 'desc') {
       chain = chain.reverse();
     } else if (order === 'name') {
-      chain = chain.orderBy(([type]) => {
-        const title = AmbitoDolar.getRateTitle(type);
-        return title;
-      }, orderDirection);
+      chain = chain.orderBy(
+        ([type]) => AmbitoDolar.getRateTitle(type),
+        orderDirection,
+      );
     } else if (order === 'price') {
-      chain = chain.orderBy(([, { stats }]) => {
-        const stat = _.last(stats);
-        const value = AmbitoDolar.getRateValue(stat);
-        return value;
-      }, orderDirection);
+      chain = chain.orderBy(
+        ([, { stats }]) => AmbitoDolar.getRateValue(_.last(stats)),
+        orderDirection,
+      );
     } else if (order === 'change') {
-      chain = chain.orderBy(([, { stats }]) => {
-        const stat = _.last(stats);
-        const change = stat[2];
-        return change;
-      }, orderDirection);
+      chain = chain.orderBy(
+        ([, { stats }]) => _.last(stats)[2],
+        orderDirection,
+      );
     } else if (order === 'update') {
-      chain = chain.orderBy(([, { stats }]) => {
-        const stat = _.last(stats);
-        const timestamp = stat[0];
-        return timestamp;
-      }, orderDirection);
+      chain = chain.orderBy(
+        ([, { stats }]) => _.last(stats)[0],
+        orderDirection,
+      );
     } else if (order === 'custom') {
       chain = chain.orderBy(([type]) => {
         // when not rateTypes leave to last (usually when a new rate is added)
-        const index =
-          rateTypes.indexOf(type) > -1
-            ? rateTypes.indexOf(type)
-            : rateTypes.length;
-        return index;
+        const index = rateTypes.indexOf(type);
+        return index > -1 ? index : rateTypes.length;
       }, orderDirection);
     }
     return chain.fromPairs().value();

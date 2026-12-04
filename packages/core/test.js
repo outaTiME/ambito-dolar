@@ -70,11 +70,7 @@ test('Dates should use the default timezone', (t) => {
     '2021-03-08T12:00:00-03:00',
   );
   t.is(
-    AmbitoDolar.getTimezoneDate(
-      '2021-03-08T12:00:00-03:00',
-      undefined,
-      true,
-    ).format(),
+    AmbitoDolar.getTimezoneDate('2021-03-08T12:00:00-03:00', true).format(),
     '2021-03-08T00:00:00-03:00',
   );
   const moment_from = AmbitoDolar.getTimezoneDate(
@@ -120,10 +116,6 @@ test('Number should be formatted as a percentage', (t) => {
   // under half a cent shows no sign
   t.is(AmbitoDolar.getRateChange([, 100.004, 0, 100]), '0,00 (0,00%)');
   t.is(AmbitoDolar.getRateChange([, 99.996, 0, 100]), '0,00 (0,00%)');
-  // compact
-  t.is(AmbitoDolar.formatRateChange(1.5, true, true), '+1,5%');
-  t.is(AmbitoDolar.formatRateChange(0, true, true), '');
-  t.is(AmbitoDolar.formatRateChange('', true, true), null);
 });
 
 test('Number should be formatted as currency', (t) => {

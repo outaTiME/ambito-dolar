@@ -81,7 +81,7 @@ const getMarketDiff = (type, stat) => {
 };
 
 // the detail summary shows the difference alone, the card and the rows carry the arrow, same as the rates
-const formatMarketChange = (type, stat, mode = 'card') => {
+const formatMarketChange = (type, stat, mode) => {
   const { decimals = 2, points } = getMarket(type);
   const diff = getMarketDiff(type, stat);
   const value =

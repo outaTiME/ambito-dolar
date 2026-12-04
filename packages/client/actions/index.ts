@@ -50,7 +50,7 @@ export const updateHistoricalRates = (payload) => ({
   payload,
 });
 
-const doRegisterDevice = (dispatch, state, value = {}) => {
+const doRegisterDevice = (dispatch, state, value) => {
   // send notification settings in each call to avoid error handling
   const {
     application: { notification_settings, push_token, last_register_hash },

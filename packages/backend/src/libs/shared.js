@@ -284,15 +284,12 @@ const storeObject = (key, content, compressed = true, opts = {}) => {
   }));
 };
 
-const storeJsonObject = (key, json, opts = {}) => {
-  const { suffix = '.json', ...storeOpts } = opts;
-  return storeObject(`${key}${suffix}`, JSON.stringify(json), true, {
+const storeJsonObject = (key, json, suffix = '.json') =>
+  storeObject(`${key}${suffix}`, JSON.stringify(json), true, {
     ContentType: 'application/json; charset=utf-8',
     CacheControl: 'no-cache',
     ContentEncoding: 'gzip',
-    ...storeOpts,
   });
-};
 
 const storeTickets = (date, type, json) =>
   storeJsonObject(`notifications/${date}-${type}`, json);
@@ -309,7 +306,7 @@ const getFetchStats = (quotes) => {
 };
 
 const storeFetchJsonObject = (quotes) =>
-  storeJsonObject(FETCH_OBJECT_KEY, getFetchStats(quotes), { suffix: '' });
+  storeJsonObject(FETCH_OBJECT_KEY, getFetchStats(quotes), '');
 
 const storeRateStats = (rates) => {
   const base_rates = Object.entries(
@@ -428,10 +425,6 @@ const getPathForRate = (type) => {
     return 'dolarcripto';
   } else if (type === AmbitoDolar.QATAR_TYPE) {
     return 'dolarqatar';
-  } else if (type === AmbitoDolar.LUXURY_TYPE) {
-    return 'dolardelujo';
-  } else if (type === AmbitoDolar.CULTURAL_TYPE) {
-    return 'dolarcoldplay';
   } else if (type === AmbitoDolar.BNA_TYPE) {
     return 'dolarnacion';
   } else if (type === AmbitoDolar.EURO_TYPE) {
@@ -531,27 +524,22 @@ const triggerFundingNotifyEvent = (payload) =>
 
 // IFTTT
 
-const triggerEvent = (event, payload) =>
-  AmbitoDolar.fetch(
+const triggerSendSocialNotificationsEvent = (caption, image_url) => {
+  const event = 'ambito-dolar-social-notifications';
+  return AmbitoDolar.fetch(
     `https://maker.ifttt.com/trigger/${event}/with/key/${process.env.IFTTT_KEY}`,
     {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        value1: caption,
+        ...(image_url && { value2: image_url }),
+      }),
     },
-  ).then(() => {
-    return {
-      event,
-    };
-  });
-
-const triggerSendSocialNotificationsEvent = (caption, image_url) =>
-  triggerEvent('ambito-dolar-social-notifications', {
-    value1: caption,
-    ...(image_url && { value2: image_url }),
-  });
+  ).then(() => ({ event }));
+};
 
 const triggerSocials = (targets, caption, url, story_url, file) => {
   if (IS_LOCAL) {
@@ -655,10 +643,10 @@ const isQueryParamTruthy = (value) =>
 
 // any and not every, one late rate must not silence the others
 const hasRatesFromToday = (rates = {}) => {
-  const today = AmbitoDolar.getTimezoneDate(undefined, undefined, true);
+  const today = AmbitoDolar.getTimezoneDate(undefined, true);
   // use processing time instead of original timestamp
   return _.some(rates, ([date]) =>
-    today.isSame(AmbitoDolar.getTimezoneDate(date, undefined, true)),
+    today.isSame(AmbitoDolar.getTimezoneDate(date, true)),
   );
 };
 

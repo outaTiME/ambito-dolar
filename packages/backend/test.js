@@ -4,10 +4,10 @@ import test from 'ava';
 import Shared from './src/libs/shared.js';
 
 test('Next rate stat should keep the close and notify past the threshold', (t) => {
-  const next = (rate, rate_last, date = '2026-10-05T12:00:00-03:00') =>
+  const next = (rate, rate_last) =>
     Shared.getNextRateStat(rate, {
       rate_last,
-      date,
+      date: '2026-10-05T12:00:00-03:00',
       rate_hash: 'h',
       getThreshold: () => 5,
     });

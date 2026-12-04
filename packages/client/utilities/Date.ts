@@ -31,8 +31,8 @@ const shortRelative = (date, time = true) => {
 };
 
 export default {
-  get(date = undefined, format = undefined) {
-    return AmbitoDolar.getDate(date, format);
+  get(date?) {
+    return AmbitoDolar.getDate(date);
   },
   // a dated series reads in the offset the payload carries like humanizeDay, the rest like humanize
   formatRange(from, to, dated = false) {

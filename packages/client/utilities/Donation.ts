@@ -7,7 +7,7 @@ export const getCooldownDays = (ignoreCount = 0) =>
   15 * (Math.min(ignoreCount, 4) + 1);
 
 // re-ask cadence tiered by lifetime score
-export const getReAskMs = (lifetimeScore = 0) => {
+export const getReAskMs = (lifetimeScore) => {
   if (lifetimeScore < 2) {
     return 3 * MONTH_MS;
   }
