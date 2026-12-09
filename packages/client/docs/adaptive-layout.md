@@ -47,8 +47,6 @@ resizable iPad windows and Android tablets.
   `RNSScreen`, an iPad `pageSheet` or a Duo open sheet away from the rail included.
 - **A nested `ContentView` spans the column**, a negative `CONTENT_MARGIN` over the outer margin.
   The outer one already placed it.
-- **Web keeps the width taken at load**, half of it outside a phone, the social cards render at a
-  fixed size.
 
 ## Toast
 

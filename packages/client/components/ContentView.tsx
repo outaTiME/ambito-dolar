@@ -1,9 +1,9 @@
 import React from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-screens/experimental';
 
 import Settings from '@/config/settings';
-import { MAX_CONTENT_WIDTH, WEB_WIDTH } from '@/hooks/useContentLayout';
+import { MAX_CONTENT_WIDTH } from '@/hooks/useContentLayout';
 
 // the outer one already sets the column, a nested one spans it over the outer margin
 const NestedContext = React.createContext(false);
@@ -19,14 +19,9 @@ const ContentView = ({ children, contentContainerStyle }: any) => {
   const nested = React.useContext(NestedContext);
   const content = (
     <View
-      style={[
-        nested
-          ? { marginHorizontal: -Settings.CONTENT_MARGIN }
-          : // web keeps a fixed width for the social cards
-            Platform.OS === 'web'
-            ? { alignSelf: 'center', width: WEB_WIDTH }
-            : COLUMN_STYLE,
-      ]}
+      style={
+        nested ? { marginHorizontal: -Settings.CONTENT_MARGIN } : COLUMN_STYLE
+      }
     >
       <View
         style={[{ margin: Settings.CONTENT_MARGIN }, contentContainerStyle]}
@@ -35,7 +30,7 @@ const ContentView = ({ children, contentContainerStyle }: any) => {
       </View>
     </View>
   );
-  if (nested || Platform.OS === 'web') {
+  if (nested) {
     return content;
   }
   // native insets, a rotation pads the rail without waiting for js

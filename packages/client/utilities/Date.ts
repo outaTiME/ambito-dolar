@@ -1,6 +1,5 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
-import { Platform } from 'react-native';
 
 import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
@@ -62,10 +61,7 @@ export default {
       // rate raw detail, all-time_high rate, timestamp on web (condensed)
       return date.format('ddd, D MMM YYYY H:mm');
     } else if (style === 'relative') {
-      // card date relative on native, web stays absolute
-      if (Platform.OS === 'web') {
-        return date.format('DD/MM HH:mm');
-      }
+      // card date relative
       return shortRelative(date);
     }
     // statistics
@@ -74,7 +70,7 @@ export default {
   // the humanize styles for a series dated by day, in the offset the payload carries like the widgets
   humanizeDay(date, style) {
     date = this.get(date).parseZone();
-    if (style === 'relative' && Platform.OS !== 'web') {
+    if (style === 'relative') {
       return shortRelative(date, false);
     } else if (style === 'chart') {
       return date.format('dddd, D [de] MMM [de] YYYY');
