@@ -175,8 +175,9 @@ check the clock, the widgets, the wallpaper and the bezel fit.
   captures, `website-phone.ts` `rates` and `dark`. Play takes 8 screenshots.
 - argent bump: `@swmansion/argent` in the package; the flows use `tool:` and `await` steps,
   `capture.sh` calls `e2e run`, `server start`, `run launch-app`, `await-screen-idle`, `fold`,
-  `rotate`, `screenshot` and `gesture-swipe`, `run.sh` `server stop`, the client `e2e.sh` the same
-  server and run calls plus `server status --json` and `e2e check`, check them all.
+  `rotate`, `screenshot` and `gesture-swipe`, `run.sh` `server stop`, the client `e2e.sh`
+  `server start`, `e2e check`, `e2e run` on the folder and `run system-settings`,
+  `last-row-above-tabs.mjs` `run describe --raw`, check them all.
 - `@napi-rs/canvas` bump: a new skia moves the antialiasing of every edge. Recompose the last raw
   captures before and after and look at both sets.
 - Expo or Xcode bump: `packages/client/scripts/unattended-build.sh` and the check lean on

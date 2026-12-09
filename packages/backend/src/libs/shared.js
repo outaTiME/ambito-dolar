@@ -18,7 +18,6 @@ import yn from 'yn';
 import zlib from 'zlib';
 
 import { publish as publishToInstagram } from './social/instagram.js';
-import { publish as publishToMastodon } from './social/mastodon.js';
 
 // defaults
 
@@ -541,7 +540,7 @@ const triggerSendSocialNotificationsEvent = (caption, image_url) => {
   ).then(() => ({ event }));
 };
 
-const triggerSocials = (targets, caption, url, story_url, file) => {
+const triggerSocials = (targets, caption, url, story_url) => {
   if (IS_LOCAL) {
     console.info('Social publishing is disabled on local mode');
     return Promise.resolve([
@@ -551,7 +550,7 @@ const triggerSocials = (targets, caption, url, story_url, file) => {
       },
     ]);
   }
-  const promises = _.chain(targets ?? ['ifttt', 'instagram', 'mastodon'])
+  const promises = _.chain(targets ?? ['ifttt', 'instagram'])
     .map((target) => {
       let factory;
       switch (target) {
@@ -562,9 +561,6 @@ const triggerSocials = (targets, caption, url, story_url, file) => {
           if (url) {
             factory = () => publishToInstagram(url, caption, story_url);
           }
-          break;
-        case 'mastodon':
-          factory = () => publishToMastodon(caption, file);
           break;
       }
       if (factory) {

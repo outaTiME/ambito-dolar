@@ -84,7 +84,6 @@ const generateScreenshot = async (url, { square }) => {
     }),
   );
   return {
-    file: sharp_file,
     target_url,
     target_story_url,
   };
@@ -95,19 +94,10 @@ export const publishScreenshot = async (
   url,
   { square, generate_only, targets, caption },
 ) => {
-  const {
-    target_url: image_url,
-    target_story_url: image_story_url,
-    file,
-  } = await generateScreenshot(url, { square });
+  const { target_url: image_url, target_story_url: image_story_url } =
+    await generateScreenshot(url, { square });
   if (generate_only === true) {
     return { image_url, image_story_url };
   }
-  return Shared.triggerSocials(
-    targets,
-    caption,
-    image_url,
-    image_story_url,
-    file,
-  );
+  return Shared.triggerSocials(targets, caption, image_url, image_story_url);
 };

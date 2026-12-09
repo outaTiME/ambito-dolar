@@ -16,7 +16,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "ava": "^8.6.0",
     "eslint": "^9.39.5",
-    "eslint-config-universe": "^16.1.2",
+    "eslint-config-universe": "^16.2.0",
     "eslint-plugin-astro": "^3.2.3",
     "husky": "^9.1.7",
     "lerna": "^10.1.3",
@@ -53,6 +53,6 @@
     "node": "22"
   },
   "resolutions": {
-    "react-native-screens": "patch:react-native-screens@npm%3A4.30.1#~/.yarn/patches/react-native-screens-npm-4.30.1-9fbc94c33e.patch"
+    "react-native-screens": "patch:react-native-screens@npm%3A4.31.0#~/.yarn/patches/react-native-screens-npm-4.31.0-c66881c383.patch"
   }
 }

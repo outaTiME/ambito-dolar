@@ -11,14 +11,9 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` once a file h
 - **`react-native-reanimated` and `react-native-worklets` move together**: the worklets range comes from the reanimated `peerDependencies`. Both sit in `expo.install.exclude`, so `expo install` skips them.
 - **`react-native-screens` is pinned by the root `resolutions` to a `yarn patch`** that keeps the
   iPad tab bar at the bottom: a bump of its range still installs the pinned version, so redo the
-  patch on the new one and check it with `yarn screenshots ipad`. Drop the `RNSTabBarController.mm`
-  hunk once software-mansion/react-native-screens#5274 ships in 4.x and expo-router `NativeTabs`
-  passes it. The same patch keeps every android tab screen inset by the whole tab bar, without it the
-  last row ends under it on phone and tablet, `rates-bottom-inset` checks it: drop the `TabsContainer.kt` hunk once
-  software-mansion/react-native-screens#5145 ships in 4.x. It also carries
-  software-mansion/react-native-screens#5113 on android, a quick second back out of the customize
-  modal crashed: drop the `ScreenStackFragment.kt` and `ScreenAnimationDelegate.kt` hunks once
-  #5113 ships in 4.x.
+  patch on the new one and check it with `yarn screenshots ipad`. Drop the patch once
+  software-mansion/react-native-screens#5274 ships in 4.x and expo-router `NativeTabs` passes it. The android tab inset (#5145, `rates-bottom-inset` checks it)
+  and the quick second back out of the customize modal (#5113) ship in 4.31.
 - **A local release build uploads to the production Sentry project** when `SENTRY_AUTH_TOKEN` is in
   the environment, source maps and debug symbols on both platforms plus the R8 mapping on android.
   Set `SENTRY_DISABLE_AUTO_UPLOAD=true` for a local one.
@@ -119,8 +114,7 @@ without it), `noImplicitAny:false`. Implicit `any` is fine, and real types come 
 migration, never as a side effect of cleaning one up.
 
 `yarn client:typecheck` from the repo root already tells you which casts are load bearing: drop one,
-run it, put it back if it fails. What it cannot tell you is that the repair was worse than the
-error, and that is the whole of this section.
+run it, put it back if it fails. It cannot tell when the repair is worse than the error.
 
 - **Never add code to remove an `any`**: no fake defaults (`= undefined`/`= false`), fake fields
   the object never sets, or optional params (`_theme?`) the method ignores. Never swap one for two.
@@ -135,7 +129,7 @@ error, and that is the whole of this section.
 ## React Native
 
 - No global nav/state refactors for small tasks.
-- Preserve iOS/Android/web behavior. Date/time + formatting via `@ambito-dolar/core` helpers.
+- Preserve iOS/Android behavior and the web social captures. Date/time + formatting via `@ambito-dolar/core` helpers.
 - **Android modal bottom inset**: native-stack modals lack the bottom safe-area inset, content slips under the transparent nav bar. `FixedScrollView` pads via `isModal` prop, new scrolling modal screen must pass it.
 - `isModal` computed once in `withContainer` from the navigator id (`/(modals)`, the layout path), threaded as prop down the tree. The tab check reads the parent id (`/(tabs)`), router 58 tab state has no `type` on first render. Renaming a group breaks its check, the ids are compared as literals.
 - **A component that only publishes shared state takes `Helper.useSharedSetter`.**
@@ -177,7 +171,7 @@ error, and that is the whole of this section.
 
 - Argent YAML in `packages/client/.argent/e2e/`, one flow per file. `yarn client:e2e`
   (`packages/client/scripts/e2e.sh`) checks every flow with `argent e2e check` before the builds, builds when needed, installs and runs them on the iPhone 18 Pro Max
-  simulator, then on the emulator of the AVD with the `pixel_9_pro` profile, booted when it does not run. A device off before the run goes down at the end, a failed or cut run included. A flow that fails gets one more try, a launch can race argent's devtools handshake on a loaded host. A flow whose `requires:` names a platform runs only there. One alone, on a booted
+  simulator, then on the emulator of the AVD with the `pixel_9_pro` profile, booted when it does not run. A device off before the run goes down at the end, a failed or cut run included. A tool server from before the simulator boot never reaches its devtools (argent #561), the script restarts it. A folder run skips a flow whose `requires:` names another platform. One alone, on a booted
   device with the build installed:
   `yarn workspace @ambito-dolar/client exec argent e2e run <name> --device <udid>`.
 - Run on an unattended build (`UNATTENDED=true`, `Settings.UNATTENDED`): the developer screen in a
@@ -190,7 +184,7 @@ error, and that is the whole of this section.
   Xcode bump or a deleted source file, the change check sees neither. It needs no `packages/client/.env`: the app runs on the fixtures, the widgets draw the
   empty text, and the donation products are the mock ones (`packages/client/hooks/useDonationProducts.ts`), so the flows
   pass with or without it.
-- Device in `es-AR`, `packages/client/scripts/e2e.sh` sets it on both, by hand for a run alone (iOS Language & Region, Android
+- Device in `es-AR`, `packages/client/scripts/e2e.sh` sets it on both, by hand for a run alone (iOS `argent run system-settings` `language` and `region`, Android
   `adb shell cmd locale set-app-locales im.outa.AmbitoDolar --locales es-AR`), iOS system strings
   (`Barra de pestañas`) and Android differences go under `when: { platform: ... }`: the Android
   toast is outside the accessibility tree.

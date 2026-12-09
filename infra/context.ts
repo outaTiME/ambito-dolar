@@ -36,8 +36,6 @@ export function createContext({ app, dev }: ContextInput) {
 
   const socialEnv = {
     IFTTT_KEY: requiredEnv('IFTTT_KEY'),
-    MASTODON_URL: requiredEnv('MASTODON_URL'),
-    MASTODON_ACCESS_TOKEN: requiredEnv('MASTODON_ACCESS_TOKEN'),
     IG_PAGE_TOKEN: requiredEnv('IG_PAGE_TOKEN'),
     IG_USER_ID: requiredEnv('IG_USER_ID'),
   };

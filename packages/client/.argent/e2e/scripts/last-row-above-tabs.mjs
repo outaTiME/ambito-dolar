@@ -8,7 +8,14 @@ const argent = fileURLToPath(
 const { description } = JSON.parse(
   execFileSync(
     argent,
-    ['run', 'describe', '--udid', process.env.ARGENT_DEVICE_ID, '--json'],
+    [
+      'run',
+      'describe',
+      '--udid',
+      process.env.ARGENT_DEVICE_ID,
+      '--raw',
+      '--json',
+    ],
     {
       encoding: 'utf8',
     },

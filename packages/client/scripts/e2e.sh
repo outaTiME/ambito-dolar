@@ -10,32 +10,6 @@ profile=pixel_9_pro
 client=$(cd "$(dirname "$0")/.." && pwd)
 out=$client/build/unattended
 argent() { "$client/../../node_modules/.bin/argent" "$@"; }
-# status exits 0 with no server too, only the json says whether it answers
-running() { argent server status --json 2>/dev/null | grep -q '"running": true'; }
-# a tool server from before a boot never reaches the new devtools endpoint (argent #561), and the
-# first launch pays the cold start and the devtools handshake, both outside the flows like capture.sh
-ready() {
-  if [ "$2" = booted ] || ! running; then
-    # a free port, a stale server may still hold the default one, and the idle exit of an autospawn
-    # it returns once the server answers, one that never does is killed and fails here
-    argent server start --detach --force --port 0 --idle-timeout 30 >/dev/null
-  fi
-  argent run launch-app --udid "$1" --bundleId im.outa.AmbitoDolar >/dev/null 2>&1 || true
-  argent run await-screen-idle --udid "$1" --timeoutMs 60000 >/dev/null 2>&1 || true
-}
-# one flow at a time, a launch can still race the devtools handshake on a loaded host and gets one
-# more try like capture.sh does, a real failure fails twice
-flows() {
-  failed=0
-  for flow in .argent/e2e/*.yaml; do
-    # a flow its requires block pins to other platforms does not run here
-    req=$(sed -n "/^requires:/,/^[^ ]/p" "$flow")
-    if echo "$req" | grep -q platform && ! echo "$req" | grep -qw "$2"; then continue; fi
-    argent e2e run "$flow" --device "$1" || { sleep 5 && argent e2e run "$flow" --device "$1"; } ||
-      failed=1
-  done
-  return "$failed"
-}
 cd "$client"
 # a missing tool fails here and not after the builds
 for c in xcrun pod adb emulator; do
@@ -68,31 +42,19 @@ close() {
 trap close EXIT
 trap 'exit 130' INT TERM
 
-# the flows read Argentine Spanish, a simulator booted in another language goes down to get it
-if ! xcrun simctl list devices | grep -F "($sim) (Shutdown)" >/dev/null && {
-  [ "$(xcrun simctl spawn "$sim" defaults read -g AppleLocale 2>/dev/null)" != es_AR ] ||
-    ! xcrun simctl spawn "$sim" defaults read -g AppleLanguages 2>/dev/null | sed -n 2p | grep -q 'es-AR'
-}; then
-  xcrun simctl shutdown "$sim"
-fi
-booted=
-if xcrun simctl list devices | grep -F "($sim) (Shutdown)" >/dev/null; then
-  booted=booted
-  # written while the simulator is shut down
-  prefs=~/Library/Developer/CoreSimulator/Devices/$sim/data/Library/Preferences
-  mkdir -p "$prefs"
-  [ -f "$prefs/.GlobalPreferences.plist" ] || plutil -create xml1 "$prefs/.GlobalPreferences.plist"
-  plutil -replace AppleLocale -string es_AR "$prefs/.GlobalPreferences.plist"
-  plutil -replace AppleLanguages -json '["es-AR"]' "$prefs/.GlobalPreferences.plist"
-  xcrun simctl boot "$sim"
-fi
-xcrun simctl bootstatus "$sim" >/dev/null
+# boots it when off and waits for the boot
+xcrun simctl bootstatus "$sim" -b >/dev/null
 xcrun simctl install "$sim" "$out/AmbitoDolar.app"
-ready "$sim" "$booted"
-# one device after the other, a tool server restart for the emulator would drop the simulator's session
-# both devices run even when the first fails, the exit status says whether either did
+# the flows read Argentine Spanish, each launch relaunches the app into it
+argent run system-settings --udid "$sim" \
+  --settings-json '{"language":["es-AR"],"region":"es_AR"}' >/dev/null
+# a tool server from before the simulator boot never reaches its devtools (argent #561), a free
+# port since a stale server may hold the default one, the idle exit of an autospawn
+argent server start --detach --force --port 0 --idle-timeout 30 >/dev/null
+# both devices run even when the first fails, the exit status says whether either did, a directory
+# run skips the flows whose requires block names another platform
 status=0
-flows "$sim" ios || status=1
+argent e2e run .argent/e2e --device "$sim" || status=1
 
 # a running emulator counts only when it is that AVD, another one would run the flows on its screen
 emu=
@@ -101,9 +63,8 @@ for serial in $(adb devices | awk '/^emulator-.*device$/ { print $1 }'); do
     emu=$serial
   fi
 done
-booted=
 if [ -z "$emu" ]; then
-  booted=booted emu_off=1
+  emu_off=1
   before=$(adb devices | awk '/^emulator-/ { print $1 }')
   emulator -avd "$avd" -no-boot-anim -no-audio >/dev/null 2>&1 &
   pid=$!
@@ -122,7 +83,6 @@ fi
 adb -s "$emu" install -r "$out/app-release.apk" >/dev/null
 # the per app language, the emulator itself stays in en-US
 adb -s "$emu" shell cmd locale set-app-locales im.outa.AmbitoDolar --locales es-AR
-ready "$emu" "$booted"
 
-flows "$emu" android || status=1
+argent e2e run .argent/e2e --device "$emu" || status=1
 exit "$status"
