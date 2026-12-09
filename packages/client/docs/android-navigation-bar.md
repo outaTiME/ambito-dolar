@@ -1,6 +1,6 @@
 # Android navigation bar
 
-Read this before touching the system navigation bar in
+Read before touching the system navigation bar in
 `packages/client/components/RootLayout.tsx`.
 
 `NavigationBar.setStyle` runs in an effect on the color scheme, with the resolved content value and

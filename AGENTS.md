@@ -6,7 +6,7 @@ Guide for coding agents. Minimal targeted edits. Preserve behavior unless asked.
 
 - Monorepo: Yarn workspaces + Lerna (`packages/*`).
 - `packages/core` (`@ambito-dolar/core`): shared domain utils (rates, dates, formatting, fetch helpers). ESM (`"type": "module"`).
-- `packages/client` (`@ambito-dolar/client`): Expo React Native app (iOS, Android, web).
+- `packages/client` (`@ambito-dolar/client`): Expo React Native app (iOS, Android), web only renders the social captures.
 - `packages/backend` (`@ambito-dolar/backend`): SST v4 backend (Lambda handlers). ESM (`"type": "module"`).
 - `packages/website` (`@ambito-dolar/website`): Astro website (static landing).
 - `packages/screenshots` (`@ambito-dolar/screenshots`): store screenshots, argent captures and a canvas compose, see `docs/store-screenshots.md`.

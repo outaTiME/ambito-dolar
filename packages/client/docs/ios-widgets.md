@@ -107,8 +107,8 @@ Brechas each need their own `EntityQuery` to keep their own defaults. Per parame
 for collections, declared in `AppIntents.swiftinterface`.
 
 The single rate parameter opened on Oficial while still `RateType?`, why was never established. It
-is non optional too for symmetry, and that is the gap: its upgrade path was never re-tested from an
-App Store build, the collections were. A widget that loses its rate after an update, look here
+is non optional too for symmetry, but its upgrade path was never re-tested from an App Store
+build, the collections were. A widget that loses its rate after an update, look here
 first.
 
 **The non optional warning is deliberate, do not silence it with `?`.** The metadata processor

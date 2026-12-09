@@ -42,11 +42,11 @@ bypass.
   open and spend the cooldown on it, and the stamp cannot outlive its own modal and exempt the next
   automatic dismissal.
 - `donationShownDay` caps the automatic ask at one per usage day. It is a module variable and not a
-  persisted field, so it survives a remount and resets on a process restart, which is the cap this
-  is meant to be. A forced open stamps it too, so forcing suppresses the automatic ask for that
-  usage day in the same runtime. The effect also drops a check left in flight, so a dependency
-  change mid check cannot present against state that already moved, and a failing `getCustomerInfo`
-  leaves the day unspent on purpose so a later dependency change retries.
+  persisted field, so it survives a remount and resets on a process restart, as intended. A forced
+  open stamps it too, so forcing suppresses the automatic ask for that usage day in the same
+  runtime. The effect also drops a check left in flight, so a dependency change mid check cannot
+  present against state that already moved, and a failing `getCustomerInfo` leaves the day unspent
+  on purpose so a later dependency change retries.
 - A modal left open past midnight reruns the check on the new usage day, `router.navigate` reuses
   the open route and the slug stays, taken on mount. That day is stamped in `donationShownDay` and
   the close spends the cooldown as usual.
