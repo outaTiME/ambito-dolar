@@ -22,7 +22,7 @@ import { getKind, useKindItems } from '@/config/kinds';
 import Settings from '@/config/settings';
 import { getSortedRates } from '@/utilities/Customize';
 import Helper from '@/utilities/Helper';
-import { goToRateOrder } from '@/utilities/Navigation';
+import { goToRateOrder, goToRateOrderModal } from '@/utilities/Navigation';
 
 const GridItem = ({ kind, id, isModal }) => {
   const { excludedKey, getTitle, exclude } = getKind(kind);
@@ -136,9 +136,7 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
           <CardItemView
             title={I18n.t('rate_order')}
             value={Helper.getRateOrderString(rate_order)}
-            onAction={() => {
-              goToRateOrder(isModal);
-            }}
+            onAction={isModal ? goToRateOrderModal : goToRateOrder}
             isModal={isModal}
           />
         </CardView>

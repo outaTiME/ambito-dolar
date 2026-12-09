@@ -91,10 +91,12 @@ export const goToCustomizeRates = () => {
   router.navigate('/settings/customize-rates');
 };
 
-export const goToRateOrder = (modal = false) => {
-  router.navigate(
-    modal ? '/customize-rates/order' : '/settings/customize-rates/order',
-  );
+export const goToRateOrder = () => {
+  router.navigate('/settings/customize-rates/order');
+};
+
+export const goToRateOrderModal = () => {
+  router.navigate('/customize-rates/order');
 };
 
 export const goToStatistics = () => {
