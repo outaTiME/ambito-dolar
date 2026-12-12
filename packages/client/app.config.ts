@@ -1,10 +1,8 @@
 const version = '15.0.0';
 const buildNumber = 246;
-// the visible name, name stays ascii for expo/eas-cli#4715
-const displayName = 'Ámbito Dólar';
 
 export default {
-  name: 'Ambito Dolar',
+  name: 'Ámbito Dólar',
   slug: 'ambito-dolar',
   owner: 'outatime',
   runtimeVersion: version,
@@ -19,11 +17,9 @@ export default {
   icon: './assets/icon.png',
   scheme: 'ambito-dolar',
   web: {
-    name: displayName,
     bundler: 'metro',
   },
   extra: {
-    appName: displayName,
     ratesUri: process.env.RATES_URI,
     historicalRatesUri: process.env.HISTORICAL_RATES_URI,
     sentryDsn: process.env.SENTRY_DSN,
@@ -45,7 +41,6 @@ export default {
     '@bacons/apple-targets',
     'expo-localization',
     './plugins/withAndroidBottomNavDimens',
-    ['./plugins/withAndroidAppName', displayName],
     // native os translucent scrim behind the 3-button nav bar
     ['expo-navigation-bar', { enforceContrast: true }],
     [
@@ -105,7 +100,6 @@ export default {
     },
     supportsTablet: true,
     infoPlist: {
-      CFBundleDisplayName: displayName,
       CFBundleDevelopmentRegion: 'es-419',
       // https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/AboutInformationPropertyListFiles.html#//apple_ref/doc/uid/TP40009254-SW9
       // no orientation field, the ipad takes all four and the iphone stays portrait here
