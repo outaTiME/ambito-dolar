@@ -103,7 +103,7 @@ final class RatesModel: ObservableObject {
     let previous = UserDefaults.standard.double(forKey: ratesUpdatedAtKey)
     let fresh = await getRates(cacheWindow: ratesCacheWindow)
     let current = UserDefaults.standard.double(forKey: ratesUpdatedAtKey)
-    // a newer updated_at vibrates like the app toast, the first payload and a stored one stay silent
+    // a newer updated_at plays the app update haptic, the first payload and a stored one stay silent
     if previous > 0, current > previous {
       WKInterfaceDevice.current().play(.success)
     }

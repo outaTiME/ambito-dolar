@@ -14,8 +14,6 @@ const springConfig = {
   damping: 14,
   stiffness: 121.6,
   overshootClamping: false,
-  restDisplacementThreshold: 0.001,
-  restSpeedThreshold: 0.001,
 };
 
 const Toast = ({ isVisible, text, hiddenOffset }) => {

@@ -193,7 +193,7 @@ const Settings: any = {
       underlayColor: this.getStrokeColor(theme, true, modal),
       activeUnderlayOpacity: Platform.OS === 'ios' ? 1 : 0,
       androidRipple: { color: this.getRippleColor(theme) },
-      // the instant highlight and the re-entry before release of the old RectButton
+      // the highlight shows at once and comes back on re-entry before release
       animationDuration: 0,
       cancelOnLeave: false,
     };
