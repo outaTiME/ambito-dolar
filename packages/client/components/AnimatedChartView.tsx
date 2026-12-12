@@ -43,7 +43,7 @@ const springDefaultConfig = {
 const Cursor = ({ length, point, width, color }) => {
   const isActive = useSharedValue(false);
   React.useEffect(() => {
-    if (isActive.get() === false) {
+    if (!isActive.get()) {
       length.set(width);
     }
   }, [width]);
@@ -63,7 +63,6 @@ const Cursor = ({ length, point, width, color }) => {
   });
   const dragOnLongPressGesture = usePanGesture({
     activateAfterLongPress: Settings.INTERACTION_DELAY,
-    shouldCancelWhenOutside: false,
     averageTouches: true,
     onActivate: (event) => {
       if (!isActive.get()) {

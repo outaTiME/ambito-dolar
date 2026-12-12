@@ -13,7 +13,6 @@ const springConfig = {
   mass: 1,
   damping: 14,
   stiffness: 121.6,
-  overshootClamping: false,
 };
 
 const Toast = ({ isVisible, text, hiddenOffset }) => {
