@@ -43,12 +43,12 @@ const springDefaultConfig = {
 const Cursor = ({ length, point, width, color }) => {
   const isActive = useSharedValue(false);
   React.useEffect(() => {
-    if (isActive.value === false) {
-      length.value = width;
+    if (isActive.get() === false) {
+      length.set(width);
     }
   }, [width]);
   const style = useAnimatedStyle<any>(() => {
-    const { coord } = point.value;
+    const { coord } = point.get();
     const translateX = coord.x + EXTRA_OFFSET - CURSOR_CONTAINER_SIZE / 2;
     const translateY = coord.y + EXTRA_OFFSET - CURSOR_CONTAINER_SIZE / 2;
     return {
@@ -56,7 +56,7 @@ const Cursor = ({ length, point, width, color }) => {
         { translateX },
         { translateY },
         {
-          scale: withSpring(isActive.value ? 1.5 : 1, springDefaultConfig),
+          scale: withSpring(isActive.get() ? 1.5 : 1, springDefaultConfig),
         },
       ],
     };
@@ -66,19 +66,19 @@ const Cursor = ({ length, point, width, color }) => {
     shouldCancelWhenOutside: false,
     averageTouches: true,
     onActivate: (event) => {
-      if (!isActive.value) {
+      if (!isActive.get()) {
         scheduleOnRN(startHaptic);
       }
-      isActive.value = true;
-      length.value = clamp(event.x - EXTRA_OFFSET, 0, width);
+      isActive.set(true);
+      length.set(clamp(event.x - EXTRA_OFFSET, 0, width));
     },
     onUpdate: (event) => {
-      length.value = clamp(event.x - EXTRA_OFFSET, 0, width);
+      length.set(clamp(event.x - EXTRA_OFFSET, 0, width));
     },
     onDeactivate: () => {
-      length.value = width;
+      length.set(width);
       scheduleOnRN(endHaptic);
-      isActive.value = false;
+      isActive.set(false);
     },
   });
   return (
@@ -130,7 +130,7 @@ const AnimatedChartView = ({
   const length = useSharedValue(width);
   const path = React.useMemo(() => parsePath(d), [d]);
   const point = useDerivedValue(() => {
-    const x_value = length.value;
+    const x_value = length.get();
     const coord = {
       x: x_value,
       // there "should" always be a value
@@ -142,9 +142,9 @@ const AnimatedChartView = ({
     };
   });
   useAnimatedReaction(
-    () => point.value,
+    () => point.get(),
     ({ index }) => {
-      selectionIndex.value = index === data.length - 1 ? null : index;
+      selectionIndex.set(index === data.length - 1 ? null : index);
     },
   );
   return <Cursor {...{ length, point, width, color }} />;

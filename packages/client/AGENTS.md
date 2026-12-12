@@ -43,7 +43,7 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` once a file h
   `withContainer` names `WithContainer` so the compiler takes it.
 - It also bails out on: a hook read off an object (`getKind(kind).useItems`, call
   `useKindItems(kind)`); an inline conditional computed key (hoist it to a module const); a
-  `.value =` write to a shared value from props (`AnimatedChartView` still does); a manual memo
+  `.value =` write to a shared value from props; a manual memo
   that leaves a dep out (`RateRawDetailScreen` `chartStats`, keep its memos); a `try` with
   `finally` (chain the promise `.finally()`).
 - The detail chart memo `new_stats` is load bearing, it feeds the uncompiled `withAxisDimension`
