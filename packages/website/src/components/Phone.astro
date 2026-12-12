@@ -1,16 +1,21 @@
 ---
 import { getImage } from 'astro:assets';
 
-import iphoneDark from '../assets/images/iphone-dark.png';
-import iphone from '../assets/images/iphone.png';
+import phoneDark from '../assets/images/phone-dark.png';
+import phone from '../assets/images/phone.png';
 
-const light1x = await getImage({ src: iphone, width: 300, quality: 100 });
-const light2x = await getImage({ src: iphone, width: 600, quality: 100 });
-const dark1x = await getImage({ src: iphoneDark, width: 300, quality: 100 });
-const dark2x = await getImage({ src: iphoneDark, width: 600, quality: 100 });
+const light1x = await getImage({ src: phone, width: 300 });
+const light2x = await getImage({ src: phone, width: 600 });
+const dark1x = await getImage({ src: phoneDark, width: 300 });
+const dark2x = await getImage({ src: phoneDark, width: 600 });
 ---
 
 <picture>
+  {/* the column is hidden under 720px, a 1px gif source skips the download there */}
+  <source
+    srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+    media="screen and (max-width: 719px)"
+  />
   <source
     srcset={`${dark1x.src} 1x, ${dark2x.src} 2x`}
     media="(prefers-color-scheme: dark)"

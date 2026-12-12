@@ -10,9 +10,9 @@
 ## Preview
 
 <p>
-  <img width="250" src="packages/website/src/assets/images/iphone.png">
+  <img width="250" src="packages/website/src/assets/images/phone.png">
   &nbsp;
-  <img width="250" src="packages/website/src/assets/images/iphone-dark.png">
+  <img width="250" src="packages/website/src/assets/images/phone-dark.png">
 </p>
 
 ## Download
