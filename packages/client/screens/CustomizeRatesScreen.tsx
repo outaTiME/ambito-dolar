@@ -152,7 +152,10 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
         scrollableRef={scrollableRef}
         customHandle
         onOrderChange={() => {
-          Settings.HAPTICS_ENABLED && Haptics.selectionAsync();
+          Helper.haptic(
+            Haptics.selectionAsync,
+            Haptics.AndroidHaptics.Segment_Tick,
+          );
         }}
         onDragEnd={({ data: newData }) => {
           const customRateTypes = _.map(newData, 'id');
@@ -164,12 +167,16 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
             }
             dispatch(updateTypes(customRateTypes));
           }
-          Settings.HAPTICS_ENABLED &&
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          Helper.haptic(
+            () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
+            Haptics.AndroidHaptics.Gesture_End,
+          );
         }}
         onDragStart={() => {
-          Settings.HAPTICS_ENABLED &&
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          Helper.haptic(
+            () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium),
+            Haptics.AndroidHaptics.Gesture_Start,
+          );
         }}
       />
       <FooterComponent note={I18n.t('customize_rates_note')} />

@@ -117,9 +117,10 @@ const withRateUpdates = (Component) => (props) => {
         WidgetKit.reloadAllTimelines();
         reloadWidgets();
         if (shouldShowToast) {
-          if (showUpdateToastRef.current !== false) {
-            showActivityToast(I18n.t('rates_updated'), true);
-          }
+          // the haptic outlives the toast switch, it still says the rates on screen are fresh
+          Helper.notificationHaptic();
+          showUpdateToastRef.current !== false &&
+            showActivityToast(I18n.t('rates_updated'));
           timeInForeground.current = null;
         }
       } catch (error) {

@@ -2,7 +2,7 @@ import * as d3Shape from 'd3-shape';
 import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { GestureDetector, Gesture } from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -10,16 +10,29 @@ import Animated, {
   useSharedValue,
   useDerivedValue,
   withSpring,
-  runOnJS,
   useAnimatedReaction,
 } from 'react-native-reanimated';
 import { parse as parsePath, getYForX, clamp } from 'react-native-redash';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import Settings from '@/config/settings';
+import Helper from '@/utilities/Helper';
 
 const CURSOR_SIZE = 10;
 const CURSOR_CONTAINER_SIZE = Settings.PADDING * 2;
 const EXTRA_OFFSET = Settings.PADDING;
+
+// js functions, the gesture worklet reaches them through scheduleOnRN
+const startHaptic = () =>
+  Helper.haptic(
+    () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium),
+    Haptics.AndroidHaptics.Gesture_Start,
+  );
+const endHaptic = () =>
+  Helper.haptic(
+    () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
+    Haptics.AndroidHaptics.Gesture_End,
+  );
 
 const springDefaultConfig = {
   damping: 15,
@@ -48,33 +61,26 @@ const Cursor = ({ length, point, width, color }) => {
       ],
     };
   });
-  // avoid accessing Settings inside gesture worklet (prevents reanimated warning)
-  const hapticsEnabled = Settings.HAPTICS_ENABLED;
-  const dragOnLongPressGesture = React.useMemo(
-    () =>
-      Gesture.Pan()
-        .activateAfterLongPress(Settings.INTERACTION_DELAY)
-        .shouldCancelWhenOutside(false)
-        .averageTouches(true)
-        .onStart((event) => {
-          if (!isActive.value) {
-            hapticsEnabled &&
-              runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Medium);
-          }
-          isActive.value = true;
-          length.value = clamp(event.x - EXTRA_OFFSET, 0, width);
-        })
-        .onUpdate((event) => {
-          length.value = clamp(event.x - EXTRA_OFFSET, 0, width);
-        })
-        .onEnd(() => {
-          length.value = width;
-          hapticsEnabled &&
-            runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Light);
-          isActive.value = false;
-        }),
-    [width],
-  );
+  const dragOnLongPressGesture = usePanGesture({
+    activateAfterLongPress: Settings.INTERACTION_DELAY,
+    shouldCancelWhenOutside: false,
+    averageTouches: true,
+    onActivate: (event) => {
+      if (!isActive.value) {
+        scheduleOnRN(startHaptic);
+      }
+      isActive.value = true;
+      length.value = clamp(event.x - EXTRA_OFFSET, 0, width);
+    },
+    onUpdate: (event) => {
+      length.value = clamp(event.x - EXTRA_OFFSET, 0, width);
+    },
+    onDeactivate: () => {
+      length.value = width;
+      scheduleOnRN(endHaptic);
+      isActive.value = false;
+    },
+  });
   return (
     <GestureDetector gesture={dragOnLongPressGesture}>
       <Animated.View

@@ -60,6 +60,10 @@ interval from `getPollInterval` in `packages/client/utilities/Polling.ts`.
   silently. The mount counts as an open: the first render of a cold start can see the app as
   `background` or `inactive` before `active` lands. The ten seconds are a judgement of what still
   feels like the same open, derived from nothing else, so there is nothing to recompute it from.
+- **The update haptic outlives the toast switch.** With `show_update_toast` off the same update
+  still vibrates, the user reads it as fresh rates on screen; the watch app plays it on any newer
+  `updated_at`. The app plays it through `Helper.notificationHaptic`: the system `Confirm` haptic
+  on android, the raw vibrator is harsh on some phones, and the vibrator only below android 11.
 
 ## Notification body and social caption
 

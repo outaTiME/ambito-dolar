@@ -132,6 +132,9 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
 - Preserve iOS/Android behavior and the web social captures. Date/time + formatting via `@ambito-dolar/core` helpers.
 - **Android modal bottom inset**: native-stack modals lack the bottom safe-area inset, content slips under the transparent nav bar. `FixedScrollView` pads via `isModal` prop, new scrolling modal screen must pass it.
 - `isModal` computed once in `withContainer` from the navigator id (`/(modals)`, the layout path), threaded as prop down the tree. The tab check reads the parent id (`/(tabs)`), router 58 tab state has no `type` on first render. Renaming a group breaks its check, the ids are compared as literals.
+- **Every haptic goes through `Helper`**, the android system one, never the raw vibrator of
+  the `expo-haptics` ios calls, harsh on some phones. Silent below the constant's api level, only
+  `Helper.notificationHaptic` falls back to the vibrator, see `docs/product-policies.md`.
 - **A component that only publishes shared state takes `Helper.useSharedSetter`.**
   `useSharedState` reads `data`, swr subscribes the caller, and a hoc or a screen holding only its
   setter re-renders on every publish. An effect that only runs on the tick sits in a leaf

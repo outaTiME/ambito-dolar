@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { compose } from '@reduxjs/toolkit';
 import * as Clipboard from 'expo-clipboard';
-import * as Haptics from 'expo-haptics';
 import * as MailComposer from 'expo-mail-composer';
 import React from 'react';
 import { Linking, Share } from 'react-native';
@@ -135,7 +134,7 @@ const SettingsScreen = () => {
         [installationId].concat(pushToken ?? []).join(),
       ).then((status) => {
         if (status === true) {
-          return Haptics.notificationAsync();
+          return Helper.notificationHaptic();
         }
       }),
     [installationId, pushToken],

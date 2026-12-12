@@ -1,11 +1,9 @@
-import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { COLUMN_STYLE } from '@/components/ContentView';
 import Toast from '@/components/Toast';
-import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
 // ios UITabBar 49pt, android 64dp M3 Expressive (forced via
@@ -23,7 +21,6 @@ export default function ToastOverlay() {
     if (!isVisible) {
       return;
     }
-    toast.feedback && Settings.HAPTICS_ENABLED && Haptics.notificationAsync();
     const id = setTimeout(() => setHidden(toast), 2 * 1000);
     return () => clearTimeout(id);
   }, [isVisible, toast]);

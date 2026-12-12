@@ -10,8 +10,6 @@ const CARD_PADDING = 10;
 // outer container margin around content/cards; pair sums PADDING (Apple layout standard)
 const CONTENT_MARGIN = Platform.OS === 'web' ? CARD_PADDING : PADDING / 2;
 
-const HAPTICS_ENABLED = Platform.OS === 'ios';
-
 // apple text styles as [fontSize, lineHeight], title is its title3, largeTitle title1, extraLargeTitle largeTitle
 const TEXT_STYLES = {
   extraLargeTitle: [34, 41],
@@ -123,7 +121,6 @@ const Settings: any = {
   APP_REVIEW_URI,
   CAFECITO_URL,
   CHART_STROKE_WIDTH,
-  HAPTICS_ENABLED,
   // https://sarunw.com/posts/dark-color-cheat-sheet/
   // https://noahgilmore.com/blog/dark-mode-uicolor-compatibility/
   getLightColor(alternative = false) {
@@ -189,6 +186,17 @@ const Settings: any = {
   // M3 pressed state layer .12 (PlatformPressable default .32 is M2)
   getRippleColor(theme) {
     return theme === 'dark' ? 'rgba(255, 255, 255, .12)' : 'rgba(0, 0, 0, .12)';
+  },
+  // press feedback, the underlay on ios and the ripple alone on android
+  getPressFeedback(theme, modal = false) {
+    return {
+      underlayColor: this.getStrokeColor(theme, true, modal),
+      activeUnderlayOpacity: Platform.OS === 'ios' ? 1 : 0,
+      androidRipple: { color: this.getRippleColor(theme) },
+      // the instant highlight and the re-entry before release of the old RectButton
+      animationDuration: 0,
+      cancelOnLeave: false,
+    };
   },
   // adapt to the current appearance (dynamic colors on ios)
   getSeparatorColor(theme) {

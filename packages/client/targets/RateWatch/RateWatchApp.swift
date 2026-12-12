@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import WatchKit
 
 // the /fetch TTL on cloudfront, asking again before it ends brings the same rates
 private let ratesCacheWindow: TimeInterval = 300
@@ -99,7 +100,13 @@ final class RatesModel: ObservableObject {
     refreshing = true
     defer { refreshing = false }
     failed = false
+    let previous = UserDefaults.standard.double(forKey: ratesUpdatedAtKey)
     let fresh = await getRates(cacheWindow: ratesCacheWindow)
+    let current = UserDefaults.standard.double(forKey: ratesUpdatedAtKey)
+    // a newer updated_at vibrates like the app toast, the first payload and a stored one stay silent
+    if previous > 0, current > previous {
+      WKInterfaceDevice.current().play(.success)
+    }
     // animated so the numeric transitions of the rows run, a widget gets that from the system
     withAnimation {
       rates = fresh

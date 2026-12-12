@@ -243,6 +243,9 @@ SwiftUI only, nothing from the JS side reaches it, so its rows are the widget `R
   alone, in the app `shortRelative` wording, hidden while no answer has carried `updated_at`. It
   moves only on a fetch, a `TimelineView(.everyMinute)` redraws the minutes between with no request.
   No pull to reveal it, a gesture nobody finds.
+- **A newer `updated_at` plays `.success`**, the app update haptic, so a vibration
+  means fresh rates. The first payload and a stored answer stay silent. No switch, the app haptic
+  ignores the toast one too.
 - **The pages show once there is a payload**, like `InitialScreen` in the app: before that one
   screen, a spinner or "Imposible obtener las cotizaciones." with Reintentar. Indicadores only
   shows when the payload carries markets, like `useMarketsEnabled` hides the app tab.

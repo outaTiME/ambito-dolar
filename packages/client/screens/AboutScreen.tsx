@@ -73,7 +73,10 @@ const AboutScreen = () => {
               onPress={(x) => {
                 // according to the emoji size (40)
                 onNewEmoji(x - 20);
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                Helper.haptic(
+                  () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium),
+                  Haptics.AndroidHaptics.Virtual_Key,
+                );
               }}
             >
               <AppIconView />

@@ -2,6 +2,7 @@
 import AmbitoDolar from '@ambito-dolar/core';
 import { createSelector } from '@reduxjs/toolkit';
 import * as Application from 'expo-application';
+import * as Haptics from 'expo-haptics';
 import * as MailComposer from 'expo-mail-composer';
 import * as _ from 'lodash';
 import hash from 'object-hash';
@@ -397,13 +398,26 @@ export default {
     const { theme } = this.useTheme();
     return theme === 'light' ? 'black' : 'white';
   },
+  // android plays the system haptic matching the ios one, silent below its api level
+  // the vibrator waveform expo plays for the ios calls on android is harsh on some phones
+  haptic: (ios, android) =>
+    Platform.OS === 'android'
+      ? Haptics.performAndroidHapticsAsync(android).catch(() => {})
+      : ios(),
+  // the fresh rates and copy feedback must not get lost
+  // below android 11 the vibrator plays it
+  notificationHaptic: () =>
+    Platform.OS === 'android'
+      ? Haptics.performAndroidHapticsAsync(
+          Haptics.AndroidHaptics.Confirm,
+        ).catch(() => Haptics.notificationAsync())
+      : Haptics.notificationAsync(),
   useActivityToast() {
     const setActivityToast = this.useSharedSetter('activityToast');
     const showToast = React.useCallback(
-      (message, feedback = false) => {
+      (message) => {
         setActivityToast({
           message,
-          feedback,
           // force data change
           timestamp: Date.now(),
         });
