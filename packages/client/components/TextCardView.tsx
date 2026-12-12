@@ -1,6 +1,8 @@
-import React from 'react';
 import { Text } from 'react-native';
-import { GestureDetector, Gesture } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  useLongPressGesture,
+} from 'react-native-gesture-handler';
 
 import CardItemView from '@/components/CardItemView';
 import CardView from '@/components/CardView';
@@ -9,15 +11,11 @@ import Helper from '@/utilities/Helper';
 
 const TextCardView = ({ text, onLongPress }: any) => {
   const { theme, fonts } = Helper.useTheme();
-  const gesture = React.useMemo(
-    () =>
-      onLongPress &&
-      Gesture.LongPress()
-        .minDuration(1500)
-        .runOnJS(true)
-        .onStart(() => onLongPress()),
-    [onLongPress],
-  );
+  const gesture = useLongPressGesture({
+    minDuration: 1500,
+    runOnJS: true,
+    onActivate: () => onLongPress(),
+  });
   const textComponent = (
     <Text
       style={[
@@ -36,7 +34,7 @@ const TextCardView = ({ text, onLongPress }: any) => {
       {text}
     </Text>
   );
-  const content = gesture ? (
+  const content = onLongPress ? (
     <GestureDetector gesture={gesture}>{textComponent}</GestureDetector>
   ) : (
     textComponent

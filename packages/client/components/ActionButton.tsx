@@ -1,5 +1,5 @@
 import { View, Text, ActivityIndicator, Pressable } from 'react-native';
-import { RectButton } from 'react-native-gesture-handler';
+import { Touchable } from 'react-native-gesture-handler';
 
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
@@ -82,15 +82,13 @@ const ActionButton = ({
         style,
       ]}
     >
-      <RectButton
+      <Touchable
         onPress={handleOnPress}
-        activeOpacity={1}
-        underlayColor={Settings.getStrokeColor(theme, true)}
-        rippleColor={Settings.getRippleColor(theme)}
-        enabled={!loading}
+        {...Settings.getPressFeedback(theme)}
+        disabled={loading}
       >
         <ButtonText {...{ title, colorScheme, loading }} />
-      </RectButton>
+      </Touchable>
     </View>
   );
 };

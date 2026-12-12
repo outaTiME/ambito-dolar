@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Switch } from 'react-native';
-import { RectButton } from 'react-native-gesture-handler';
+import { Touchable } from 'react-native-gesture-handler';
 import Sortable from 'react-native-sortables';
 
 import ActionView from '@/components/ActionView';
@@ -29,7 +29,7 @@ const CardItemView = ({
   // a row with a value handler is a switch row
   const hasSwitch = !!onValueChange;
   const CardContainer =
-    !hasSwitch && !!onAction && loading === false ? RectButton : View;
+    !hasSwitch && !!onAction && loading === false ? Touchable : View;
   const addSpacer = (onAction && (chevron || check)) || hasSwitch || !!value;
   return (
     <>
@@ -43,9 +43,7 @@ const CardItemView = ({
           extra.containerStyle,
         ]}
         onPress={onAction}
-        activeOpacity={1}
-        underlayColor={Settings.getStrokeColor(theme, true, isModal)}
-        rippleColor={Settings.getRippleColor(theme)}
+        {...Settings.getPressFeedback(theme, isModal)}
       >
         <>
           {draggable && (
@@ -160,16 +158,14 @@ const CardItemView = ({
       {customization === true && (
         <Collapsible collapsed={value !== true}>
           <Separator isModal={isModal} />
-          <RectButton
+          <Touchable
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               paddingHorizontal: Settings.PADDING,
             }}
             onPress={onAction}
-            activeOpacity={1}
-            underlayColor={Settings.getStrokeColor(theme, true, isModal)}
-            rippleColor={Settings.getRippleColor(theme)}
+            {...Settings.getPressFeedback(theme, isModal)}
           >
             <>
               <View
@@ -186,7 +182,7 @@ const CardItemView = ({
               </View>
               <ActionView iconName="chevron-right" isModal={isModal} />
             </>
-          </RectButton>
+          </Touchable>
         </Collapsible>
       )}
     </>

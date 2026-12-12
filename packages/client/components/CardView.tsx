@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, View, Text, StyleSheet } from 'react-native';
-import { RectButton } from 'react-native-gesture-handler';
+import { Touchable } from 'react-native-gesture-handler';
 
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
@@ -83,19 +83,17 @@ const CardView = ({
         }}
       >
         {onPress ? (
-          <RectButton
+          <Touchable
             style={[
               styles.container,
               plain && styles.container_plain,
               containerStyle,
             ]}
             onPress={onPress}
-            activeOpacity={1}
-            underlayColor={Settings.getStrokeColor(theme, true)}
-            rippleColor={Settings.getRippleColor(theme)}
+            {...Settings.getPressFeedback(theme)}
           >
             <>{row_items}</>
-          </RectButton>
+          </Touchable>
         ) : (
           <View
             style={[

@@ -1,4 +1,4 @@
-import { TapGestureHandler, State } from 'react-native-gesture-handler';
+import { GestureDetector, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -14,24 +14,27 @@ const Bounceable = ({ children, onPress }) => {
   const style = useAnimatedStyle(() => ({
     transform: [{ scale: scale.get() }],
   }));
+  const gesture = useTapGesture({
+    maxDuration: 99999999,
+    shouldCancelWhenOutside: true,
+    runOnJS: true,
+    onBegin: () => {
+      scale.set(withSpring(ACTIVE_SCALE, SPRING_CONFIG));
+    },
+    onFinalize: ({ canceled, x }) => {
+      if (canceled) {
+        scale.set(withSpring(1, SPRING_CONFIG));
+        return;
+      }
+      // the press lands right away, the scale settles a beat later
+      scale.set(withDelay(50, withSpring(1, SPRING_CONFIG)));
+      onPress(x);
+    },
+  });
   return (
-    <TapGestureHandler
-      maxDurationMs={99999999}
-      shouldCancelWhenOutside
-      onHandlerStateChange={({ nativeEvent: { state, x } }) => {
-        if (state === State.BEGAN) {
-          scale.set(withSpring(ACTIVE_SCALE, SPRING_CONFIG));
-        } else if (state === State.END) {
-          // the press lands right away, the scale settles a beat later
-          scale.set(withDelay(50, withSpring(1, SPRING_CONFIG)));
-          onPress(x);
-        } else if (state !== State.ACTIVE) {
-          scale.set(withSpring(1, SPRING_CONFIG));
-        }
-      }}
-    >
+    <GestureDetector gesture={gesture}>
       <Animated.View style={style}>{children}</Animated.View>
-    </TapGestureHandler>
+    </GestureDetector>
   );
 };
 
