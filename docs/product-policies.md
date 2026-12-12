@@ -62,8 +62,8 @@ interval from `getPollInterval` in `packages/client/utilities/Polling.ts`.
   feels like the same open, derived from nothing else, so there is nothing to recompute it from.
 - **The update haptic outlives the toast switch.** With `show_update_toast` off the same update
   still vibrates, the user reads it as fresh rates on screen; the watch app plays it on any newer
-  `updated_at`. The app plays it through `Helper.notificationHaptic`: the system `Confirm` haptic
-  on android, the raw vibrator is harsh on some phones, and the vibrator only below android 11.
+  `updated_at`. The app plays it through `Helper.notificationHaptic`, on android the system
+  `Confirm` haptic since the raw vibrator is harsh on some phones, the vibrator below android 11.
 
 ## Notification body and social caption
 
