@@ -72,7 +72,7 @@
     "@types/react": "19.3.0",
     "pngjs": "^7.0.0"
   },
-  "version": "14.1.1",
+  "version": "15.0.0",
   "expo": {
     "autolinking": {
       "exclude": [

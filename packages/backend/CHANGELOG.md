@@ -3,6 +3,34 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [5.3.0](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fbackend%405.2.2...%40ambito-dolar%2Fbackend%405.3.0) (2026-12-13)
+
+### Bug Fixes
+
+- bcra indicators dropped when the source stalls past 15s ([d54f1fe](https://github.com/outaTiME/ambito-dolar/commit/d54f1fe701e167b605162dcc5ba4362bea87b5f1))
+- carry is_open over on a manual rates update ([c4d5405](https://github.com/outaTiME/ambito-dolar/commit/c4d54055094cb17949193e3a5c2dd8659757cb90))
+- merval stuck on a retired index and market dates a day early ([f3f5299](https://github.com/outaTiME/ambito-dolar/commit/f3f5299a9ec48608f0ab519e59242a2870600ea2))
+- prevent a down business day source from stopping the rates ([a6c8ec0](https://github.com/outaTiME/ambito-dolar/commit/a6c8ec0672144cba4dbffbf85793d283441866fd))
+- prevent a malformed device from emptying the push batch ([aa2fa1b](https://github.com/outaTiME/ambito-dolar/commit/aa2fa1b57fba3a5d0222be90aac0bbb161823c90))
+- prevent BCRA values from skipping the cents truncation ([de6be11](https://github.com/outaTiME/ambito-dolar/commit/de6be11d8bd340766ed1a4bd82844b1779e12e31))
+- prevent DynamoDB calls opening a new connection each time and drop unread fetch fields ([a1b4846](https://github.com/outaTiME/ambito-dolar/commit/a1b48469c50453f879d7c0729eecf4426f183e30))
+- prevent stale history after a rate update ([f53327b](https://github.com/outaTiME/ambito-dolar/commit/f53327bd7bd9f04e3f3d65074a0ccadb8a4b680a))
+- prevent stalled responses and a failed read from breaking the rates cycle ([7cdab73](https://github.com/outaTiME/ambito-dolar/commit/7cdab7334def692024cb6e82cd07e2d432f01809))
+- prevent the business day retry from outlasting the lambda ([655c722](https://github.com/outaTiME/ambito-dolar/commit/655c722f43b76cfda3566bddc46791a7aa5b07e1))
+- prevent the monthly metrics card from drifting off the app change routine ([aaf9720](https://github.com/outaTiME/ambito-dolar/commit/aaf9720c7177f5be60934ee115f81ad6c23b98f9))
+- prevent zeroed futuro records from reaching Sentry ([1cbd659](https://github.com/outaTiME/ambito-dolar/commit/1cbd6596ffbda69fcd9af63d9a6c3ce8e643a448))
+- rates not updating since the business day source went down ([bd232fb](https://github.com/outaTiME/ambito-dolar/commit/bd232fbfec5edcbbefa12902eacc7c7846b704d8))
+- retry the business day lookup before it drops the cycle ([f847cda](https://github.com/outaTiME/ambito-dolar/commit/f847cda203a409c0ccb1e30055837e6d65d45d58))
+- retry the expo push on an upstream 503 ([605134f](https://github.com/outaTiME/ambito-dolar/commit/605134f5c0d6eba32ae739eb9b282f172bdd2cad))
+- tab bar on top without tab names on iPad ([fb0ebf8](https://github.com/outaTiME/ambito-dolar/commit/fb0ebf8e8b575a0dad2b361fc43a76ee1a1e94bb))
+- too many variation notifications on small realtime rate moves ([0fab110](https://github.com/outaTiME/ambito-dolar/commit/0fab1103860b4ec9eb6ff8700d3659acb3f395cb))
+- update time missing from the fetch payload ([d274e2e](https://github.com/outaTiME/ambito-dolar/commit/d274e2ed4a9b9db92c3b789a8a3f1502250f3c9a))
+
+### Features
+
+- add the markets tab ([5ce1639](https://github.com/outaTiME/ambito-dolar/commit/5ce163960c88e99384246f782b2798b6099fba7f))
+- market indicators in the fetch payload ([104ff46](https://github.com/outaTiME/ambito-dolar/commit/104ff460a6d05a8277c884fd4496c65b17599dd2))
+
 ## [5.2.2](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fbackend%405.2.1...%40ambito-dolar%2Fbackend%405.2.2) (2026-08-31)
 
 **Note:** Version bump only for package @ambito-dolar/backend

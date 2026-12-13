@@ -3,6 +3,76 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [15.0.0](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fclient%4014.1.1...%40ambito-dolar%2Fclient%4015.0.0) (2026-12-13)
+
+### Bug Fixes
+
+- align the donation note with the rest of the footnotes ([99dc28e](https://github.com/outaTiME/ambito-dolar/commit/99dc28ee186936ace777fbc3eb12068ce674de83))
+- android widget left empty by a retired rate ([9a568bf](https://github.com/outaTiME/ambito-dolar/commit/9a568bf5b25c4e5d332e28332987b6a0acbd6a03))
+- android widgets stretched on tablets ([e89902b](https://github.com/outaTiME/ambito-dolar/commit/e89902b336b6c9212951ea5eeaf8a280aa62c7ee))
+- blank screen when the rates payload has nothing renderable ([722762e](https://github.com/outaTiME/ambito-dolar/commit/722762e73396501f37453a25c6443612eac4ac4c))
+- blank window between the splash and the content on android ([258276b](https://github.com/outaTiME/ambito-dolar/commit/258276b1f05f3054863331fc77ca2dc92ff2ef31))
+- button padding that diverged between web and native ([f9ca0eb](https://github.com/outaTiME/ambito-dolar/commit/f9ca0ebce25e7c1fb426221514d2f700066c4447))
+- country risk shown in index points instead of basis points ([e3d27e4](https://github.com/outaTiME/ambito-dolar/commit/e3d27e4f8fa1a8112858f9b1d9997a09a5717c05))
+- donation modal asking again right after a purchase ([d1bc147](https://github.com/outaTiME/ambito-dolar/commit/d1bc147cf038ac4373bdc31eb3110ff570bf8d5a))
+- donation modal presented again when left open past midnight ([2cb826f](https://github.com/outaTiME/ambito-dolar/commit/2cb826fb07daae323389fd434831a0dbb14aed67))
+- donation modal reopening after it was dismissed ([508287f](https://github.com/outaTiME/ambito-dolar/commit/508287f00f6379452a47c6f44dfc2200053dd245))
+- donation prompt misfiring on pending purchases, clock drift and offline launches ([6557e64](https://github.com/outaTiME/ambito-dolar/commit/6557e647f5cf341c7a46fbefbf56417008812ea1))
+- done button of the customize screens in the system font ([2e9dc23](https://github.com/outaTiME/ambito-dolar/commit/2e9dc23b918350b6cc6b38631481a28002ec8607))
+- empty spreads card when a single rate is shown ([a9709a3](https://github.com/outaTiME/ambito-dolar/commit/a9709a3694d0d48f012582205c7411f87b11415e))
+- historical chart showing the cached range after a rate change ([1cc09f8](https://github.com/outaTiME/ambito-dolar/commit/1cc09f80d94a59374030439afcec1ec2cfec0d58))
+- history ranges cut on the device day instead of the market day ([9482de0](https://github.com/outaTiME/ambito-dolar/commit/9482de015284ab6ca62172dac7452b7c87fa201c))
+- indicator dates shift with the device timezone ([62e100b](https://github.com/outaTiME/ambito-dolar/commit/62e100b910999b67c5eb042f17ae5504b7d61fcb))
+- indicator history not refreshed after a market update ([5abc9cc](https://github.com/outaTiME/ambito-dolar/commit/5abc9cc2ca946d012de3bdfb29891dd612d798aa))
+- indicators tab named and titled after what it shows ([7500ccb](https://github.com/outaTiME/ambito-dolar/commit/7500ccbee2ab2d58664b8cecb6b99b01a9bd88c8))
+- longer chart ranges downloading the history again on every update ([b7f30d3](https://github.com/outaTiME/ambito-dolar/commit/b7f30d387c9396141d11a30d30c6ec84c4818c73))
+- markets detail rows missing the change arrow ([3ac6e57](https://github.com/outaTiME/ambito-dolar/commit/3ac6e5752edc5557605069776f0de4f9cfbb5cb1))
+- merval stuck on a retired index and market dates a day early ([f3f5299](https://github.com/outaTiME/ambito-dolar/commit/f3f5299a9ec48608f0ab519e59242a2870600ea2))
+- misaligned segmented control, converter card and spread rows ([672b95a](https://github.com/outaTiME/ambito-dolar/commit/672b95a3bedd3a9b9d36459ca398cad38fa78c3d))
+- notifications switch for CCL stuck off on settings saved by old versions ([52e30c7](https://github.com/outaTiME/ambito-dolar/commit/52e30c72d91f8d2b6439223f538722a80841f5f2))
+- numbers jump instead of rolling on the Apple Watch ([84da226](https://github.com/outaTiME/ambito-dolar/commit/84da226c8eeed9e7d81a7a2ae17e6e2517a3c51a))
+- prevent eas-cli failing the iOS build on the accented app name ([c3918ef](https://github.com/outaTiME/ambito-dolar/commit/c3918ef4f535b30a9b08828718d62b82642b0651))
+- prevent redundant historical rates downloads on every update ([54f4429](https://github.com/outaTiME/ambito-dolar/commit/54f442904c4c31c47b5a39bf94b73fe7c60fcbc2))
+- prevent the developer screen opening from a deep link in a release build ([881cbee](https://github.com/outaTiME/ambito-dolar/commit/881cbee624d210460e7191ce1091fcd2dffe96bc))
+- prevent the markets tab flash on the first launch after updating ([95cec1f](https://github.com/outaTiME/ambito-dolar/commit/95cec1f71e757c23b34e60d25c99507548470018))
+- prevent the monthly metrics card from drifting off the app change routine ([aaf9720](https://github.com/outaTiME/ambito-dolar/commit/aaf9720c7177f5be60934ee115f81ad6c23b98f9))
+- prevent the rates poll from stranding an empty store ([b4f2d5e](https://github.com/outaTiME/ambito-dolar/commit/b4f2d5eb39d2a577b8dab34ba2ae1d2399d8749c))
+- range title one day off for dated indicators ([eafa0b6](https://github.com/outaTiME/ambito-dolar/commit/eafa0b6f99bdf6bf541046c8091a35145de03d4b))
+- rates out of sync with the push that announced them ([95f261c](https://github.com/outaTiME/ambito-dolar/commit/95f261cb23df1380303eedb398bf5abdc2b6e4a5))
+- restore the metro victory alias ([af5af4d](https://github.com/outaTiME/ambito-dolar/commit/af5af4dbb2301aafa3614f59b7000908369389d6))
+- retry the donation catalog after a failed boot fetch ([419a0cb](https://github.com/outaTiME/ambito-dolar/commit/419a0cb3c4cdcaef2d345f51c5e601f0e6849138))
+- screens missing from the navigation tracking ([7bfca44](https://github.com/outaTiME/ambito-dolar/commit/7bfca4495e3eae8f99f83f72d00687931d64bbf3))
+- silence the Reanimated dependency warnings in development ([927aec5](https://github.com/outaTiME/ambito-dolar/commit/927aec58e4dfbe4678ee59efc6fb959983079bcb))
+- splash screen hidden again on every layout change ([3b6d6a6](https://github.com/outaTiME/ambito-dolar/commit/3b6d6a65757b200e140dcc667332082ca5bba108))
+- stale rates after tapping a push inside the polling window ([4a5f5df](https://github.com/outaTiME/ambito-dolar/commit/4a5f5df74ff8b878ee18fcc09211d79960a257b6))
+- tab bar on top without tab names on iPad ([fb0ebf8](https://github.com/outaTiME/ambito-dolar/commit/fb0ebf8e8b575a0dad2b361fc43a76ee1a1e94bb))
+- tabs and settings switches unnamed for screen readers ([f7a0782](https://github.com/outaTiME/ambito-dolar/commit/f7a0782ef4f8eb83b88d3f90f943d54a1d1f8a50))
+- update toast missing on a cold start ([81cc304](https://github.com/outaTiME/ambito-dolar/commit/81cc304874971e81eec438168b25e61fa360f775))
+- victory alias broken by the hoisted layout ([813da51](https://github.com/outaTiME/ambito-dolar/commit/813da51ea18716d20187acbf29414cf0bc900a4f))
+- warn about untracked screens in development ([d55efd4](https://github.com/outaTiME/ambito-dolar/commit/d55efd4a89af152efddfb2ce005cc947a0969bde))
+- watch complication icon too small on the face ([95e2920](https://github.com/outaTiME/ambito-dolar/commit/95e29207d8cac8539e5aa521bb677c96d8afabab))
+- widget fetches with no widget placed on android ([534a361](https://github.com/outaTiME/ambito-dolar/commit/534a361769070f3ae5e85db33bce4127418d6cff))
+- widgets a cent off from the app ([02a2f47](https://github.com/outaTiME/ambito-dolar/commit/02a2f471e787b6eeac362009856c6c33b50b566f))
+
+### Features
+
+- adaptive layout for iPhone Duo, iPad windows and Android tablets ([0500432](https://github.com/outaTiME/ambito-dolar/commit/05004322ac139ce759e1fd80fccb454f15cb86c8))
+- add Apple Watch app ([075bf7c](https://github.com/outaTiME/ambito-dolar/commit/075bf7c7aa9d337eee06cdf2c590fe8274117d73))
+- add the markets tab ([5ce1639](https://github.com/outaTiME/ambito-dolar/commit/5ce163960c88e99384246f782b2798b6099fba7f))
+- clarify that a contribution is charged once ([ec4b15a](https://github.com/outaTiME/ambito-dolar/commit/ec4b15a42dc06c206e47a7c80e74fcc910a40a8b))
+- last update time, customize button and control center control on the watch ([709352c](https://github.com/outaTiME/ambito-dolar/commit/709352c88c1e98ead8f38e96ce6a5810fe697639))
+- let the payload slow the rate polling ([b71cbbc](https://github.com/outaTiME/ambito-dolar/commit/b71cbbc6ee8152ed6d99b13adb4da2caec307ea4))
+- manage the donation products from RevenueCat ([9a8f557](https://github.com/outaTiME/ambito-dolar/commit/9a8f5572683b840175b177c2be15adec0d0a83aa))
+- market indicators on the widgets and the Apple Watch ([4da74bc](https://github.com/outaTiME/ambito-dolar/commit/4da74bc1b99b37d07d78fa4d3df24a4e43de066b))
+- reorder and sort rates on the Apple Watch ([769b748](https://github.com/outaTiME/ambito-dolar/commit/769b748c8c0678f28b52111d5edbfd13f806369f))
+- replace the realtime subscription with polled rate updates ([32a0857](https://github.com/outaTiME/ambito-dolar/commit/32a0857c6a370a92257e6312d23064babb1bf904))
+- update to Expo SDK 58 ([79105cf](https://github.com/outaTiME/ambito-dolar/commit/79105cf003c20c8c8874c9708010745657f927e6))
+- vibrate on fresh rates with the toast off and on the watch app, subtler on android ([11ecb24](https://github.com/outaTiME/ambito-dolar/commit/11ecb24aceb05ca299c58ec3cf387a1d37e431b8))
+
+### BREAKING CHANGES
+
+- upgraded to React Native 0.88
+
 ## [14.1.1](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fclient%4014.1.0...%40ambito-dolar%2Fclient%4014.1.1) (2026-08-31)
 
 ### Bug Fixes

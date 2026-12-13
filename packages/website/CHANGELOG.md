@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.2](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fwebsite%402.1.1...%40ambito-dolar%2Fwebsite%402.1.2) (2026-12-13)
+
+### Bug Fixes
+
+- prevent markets and conversion links from opening the website ([81ec44b](https://github.com/outaTiME/ambito-dolar/commit/81ec44b08689633b897453d57a3812be1c1c6f8e))
+- tab bar on top without tab names on iPad ([fb0ebf8](https://github.com/outaTiME/ambito-dolar/commit/fb0ebf8e8b575a0dad2b361fc43a76ee1a1e94bb))
+- website icons above the fold deferred by lazy loading ([2f403e9](https://github.com/outaTiME/ambito-dolar/commit/2f403e924058e2d142d1dfd45066dd80a6a61fc4))
+
 ## [2.1.1](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fwebsite%402.1.0...%40ambito-dolar%2Fwebsite%402.1.1) (2026-08-31)
 
 **Note:** Version bump only for package @ambito-dolar/website

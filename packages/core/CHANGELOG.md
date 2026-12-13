@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [5.3.0](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fcore%405.2.2...%40ambito-dolar%2Fcore%405.3.0) (2026-12-13)
+
+### Bug Fixes
+
+- a cent lost to float residue when truncating ([5c6160f](https://github.com/outaTiME/ambito-dolar/commit/5c6160f62b097266bd66de0facb19b4944e8a45f))
+- lodash helpers unusable outside a bundler ([a4501c0](https://github.com/outaTiME/ambito-dolar/commit/a4501c008d9910d49d25dc19545150fab6f3aaa6))
+- merval stuck on a retired index and market dates a day early ([f3f5299](https://github.com/outaTiME/ambito-dolar/commit/f3f5299a9ec48608f0ab519e59242a2870600ea2))
+- retry the business day lookup before it drops the cycle ([f847cda](https://github.com/outaTiME/ambito-dolar/commit/f847cda203a409c0ccb1e30055837e6d65d45d58))
+
+### Features
+
+- add the markets tab ([5ce1639](https://github.com/outaTiME/ambito-dolar/commit/5ce163960c88e99384246f782b2798b6099fba7f))
+
 ## [5.2.2](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fcore%405.2.1...%40ambito-dolar%2Fcore%405.2.2) (2026-08-31)
 
 **Note:** Version bump only for package @ambito-dolar/core

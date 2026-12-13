@@ -1,7 +1,7 @@
 {
   "name": "@ambito-dolar/core",
   "private": true,
-  "version": "5.2.2",
+  "version": "5.3.0",
   "type": "module",
   "dependencies": {
     "ky": "^2.3.0",
