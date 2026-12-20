@@ -158,6 +158,9 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
   is mounted `donationModal.open` drops every link there, and every push tap and quick action in
   `goToRatesWithPopToTop` and `goToConversionWithFocus`, see
   `docs/donation-modal.md`.
+- **An unknown link redirects home.** `packages/client/app/+not-found.tsx` replaces the router
+  "Unmatched Route" screen, its Sitemap link crashes a release build (`window.location` is
+  undefined on native).
 - **`SplashScreen` comes from `expo-splash-screen`, never from `expo-router`.** The router ships its own wrapper marked `@hidden`.
 - Helpers: `goToX` (nav), `goBack` (guarded), `dismissToTop` (guarded pop), `clearRouteParam(name)`.
 - **A new route goes into `SCREENS` in `packages/client/hooks/app/useNavigationTrackingRouter.ts`**,
