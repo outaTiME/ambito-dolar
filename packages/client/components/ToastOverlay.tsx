@@ -12,18 +12,18 @@ const TAB_BAR_HEIGHT = Platform.OS === 'android' ? 64 : 49;
 
 export default function ToastOverlay() {
   const insets = useSafeAreaInsets();
-  const [toast] = Helper.useSharedState('activityToast');
-  // seeded with the cached toast so a remount does not show it again
-  const [hidden, setHidden] = React.useState(toast);
-  const isVisible = !!toast && toast !== hidden;
-  // a newer toast replaces the one on screen and restarts its time
+  // shown once and cleared when its time ends, a toast published before the tabs mount still shows
+  const [message, setMessage] = Helper.useSharedState('activityToast');
+  // the text stays while the toast animates out, a first render hidden lets it slide in
+  const [text, setText] = React.useState();
   React.useEffect(() => {
-    if (!isVisible) {
+    if (!message) {
       return;
     }
-    const id = setTimeout(() => setHidden(toast), 2 * 1000);
+    setText(message);
+    const id = setTimeout(() => setMessage(null), 2 * 1000);
     return () => clearTimeout(id);
-  }, [isVisible, toast]);
+  }, [message, setMessage]);
   // the focused tab screen inset, published by withContainer
   const [screenInset] = Helper.useSharedState('toastInset');
   const bottom =
@@ -45,8 +45,8 @@ export default function ToastOverlay() {
     >
       <View style={COLUMN_STYLE}>
         <Toast
-          isVisible={isVisible}
-          text={toast?.message}
+          isVisible={!!message && message === text}
+          text={text}
           hiddenOffset={TAB_BAR_HEIGHT}
         />
       </View>

@@ -37,12 +37,37 @@ const withRateUpdates = (Component) => (props) => {
   const cadenceRef = React.useRef();
   const updatedAt = useSelector((state) => state.rates.updated_at);
   const updatedAtRef = React.useRef(updatedAt);
-  // a cold start is an open too, the first render can see the app as not active yet
-  const timeInForeground = React.useRef(Date.now());
+  // a cold start is an open too, no change event fires when the app mounts already active
+  const openedAt = React.useRef(Date.now());
   const showUpdateToastRef = Helper.useSelectorRef(
     (state) => state.application.show_update_toast,
   );
-  const showActivityToast = Helper.useActivityToast();
+  const setActivityToast = Helper.useSharedSetter('activityToast');
+  // announces an update landing within the window of an open
+  const announceUpdate = React.useCallback(async () => {
+    const landedAt = Date.now();
+    // a push tap answer lands before the active event, it waits for the open
+    if (AppState.currentState !== 'active') {
+      await new Promise((resolve) => {
+        const subscription = AppState.addEventListener('change', (state) => {
+          if (state === 'active') {
+            subscription.remove();
+            resolve();
+          }
+        });
+      });
+    }
+    if (
+      Math.abs(landedAt - openedAt.current) > Settings.FOREGROUND_TOAST_WINDOW
+    ) {
+      return;
+    }
+    Helper.debug('🍞 Update announced');
+    // the haptic outlives the toast switch, it still says the rates on screen are fresh
+    Helper.notificationHaptic();
+    showUpdateToastRef.current !== false &&
+      setActivityToast(I18n.t('rates_updated'));
+  }, [setActivityToast, showUpdateToastRef]);
   const isOpenRef = Helper.useSelectorRef((state) => state.rates.is_open);
   // not deeper, withLocalization renders nothing at first
   // the tick stops exactly where the retry button takes over, same test AppContainer makes
@@ -95,33 +120,17 @@ const withRateUpdates = (Component) => (props) => {
           Helper.debug('✅ Rates already updated', updated_at);
           return;
         }
-        // measured when the update lands, a slow answer past the window arrives silently
-        // an unattended build shows none, it would land in a capture or a test
-        const shouldShowToast =
-          !Settings.UNATTENDED &&
-          previousUpdatedAt &&
-          timeInForeground.current &&
-          Date.now() - timeInForeground.current <=
-            Settings.FOREGROUND_TOAST_WINDOW;
         Sentry.addBreadcrumb({
           message: 'Rates update event',
           data: updated_at,
         });
-        Helper.debug(
-          '⚡️ Rates updated',
-          updated_at,
-          previousUpdatedAt,
-          shouldShowToast,
-        );
+        Helper.debug('⚡️ Rates updated', updated_at, previousUpdatedAt);
         dispatch(actions.registerApplicationDownloadRates());
         WidgetKit.reloadAllTimelines();
         reloadWidgets();
-        if (shouldShowToast) {
-          // the haptic outlives the toast switch, it still says the rates on screen are fresh
-          Helper.notificationHaptic();
-          showUpdateToastRef.current !== false &&
-            showActivityToast(I18n.t('rates_updated'));
-          timeInForeground.current = null;
+        // an unattended build shows none, it would land in a capture or a test
+        if (!Settings.UNATTENDED && previousUpdatedAt) {
+          announceUpdate();
         }
       } catch (error) {
         console.warn('Unable to get rates', error);
@@ -135,7 +144,7 @@ const withRateUpdates = (Component) => (props) => {
         inFlightRef.current = false;
       }
     },
-    [dispatch, isOpenRef, showActivityToast, showUpdateToastRef],
+    [announceUpdate, dispatch, isOpenRef],
   );
   React.useEffect(() => {
     const cleared = updatedAtRef.current && !updatedAt;
@@ -147,10 +156,10 @@ const withRateUpdates = (Component) => (props) => {
     }
   }, [updatedAt, fetchRates]);
   React.useEffect(() => {
-    // the mark the toast window is measured from, taken on the native event so no render lets an answer land first
+    // the open mark, registered first so a waiting announce reads the new one
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
-        timeInForeground.current = Date.now();
+        openedAt.current = Date.now();
       }
     });
     return () => subscription.remove();

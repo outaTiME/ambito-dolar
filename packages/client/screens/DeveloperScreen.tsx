@@ -13,7 +13,7 @@ import { goToConversion, goToRatesWithPopToTop } from '@/utilities/Navigation';
 const DeveloperScreen = () => {
   const dispatch = useDispatch();
   const setAppDonationModal = Helper.useSharedSetter('appDonationModal');
-  const showActivityToast = Helper.useActivityToast();
+  const setActivityToast = Helper.useSharedSetter('activityToast');
   return (
     <FixedScrollView>
       <CardView title="Acciones" plain>
@@ -34,7 +34,7 @@ const DeveloperScreen = () => {
           ['Ver modal de donación', () => setAppDonationModal(Date.now())],
           [
             'Ver toast de actividad',
-            () => showActivityToast('Toast de actividad'),
+            () => setActivityToast('Toast de actividad'),
           ],
         ].map(([title, onAction]) => (
           <CardItemView

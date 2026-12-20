@@ -53,13 +53,13 @@ interval from `getPollInterval` in `packages/client/utilities/Polling.ts`.
   in between. The guard inside `fetchRates` still covers the other triggers.
 - **`NetInfo` covers the fast failure only**, a hung socket still takes the whole `timeout` from
   `packages/core` before the retry button appears. Do not add a retry layer on top of ky.
-- **An unattended build (`Settings.UNATTENDED`) shows no update toast**, it would land in a capture
-  or a test.
+- **An unattended build (`Settings.UNATTENDED`) shows no update toast or haptic**, it would land
+  in a capture or a test.
 - **`FOREGROUND_TOAST_WINDOW` is the toast's only job.** An update landing within it of the app
-  reaching foreground belongs to that open, so `Actualizado` announces it; anything later arrives
-  silently. The mount counts as an open: the first render of a cold start can see the app as
-  `background` or `inactive` before `active` lands. The ten seconds are a judgement of what still
-  feels like the same open, derived from nothing else, so there is nothing to recompute it from.
+  reaching foreground, before or after, belongs to that open, so `Actualizado` announces it;
+  anything else arrives silently. The mount counts as an open, an app that mounts already `active`
+  gets no change event. The ten seconds are a judgement of what still feels like the same open,
+  derived from nothing else, so there is nothing to recompute it from.
 - **The update haptic outlives the toast switch.** With `show_update_toast` off the same update
   still vibrates, the user reads it as fresh rates on screen; the watch app plays it on any newer
   `updated_at`. The app plays it through `Helper.notificationHaptic`, on android the system
@@ -67,9 +67,9 @@ interval from `getPollInterval` in `packages/client/utilities/Polling.ts`.
 
 ## Notification body and social caption
 
-`getBodyMessage` (`packages/backend/src/libs/shared.js`) feeds push body + social caption.
+`getBodyMessage` (`packages/backend/src/libs/shared.js`) is the push body; `getSocialCaption` prefixes it with the notification title and `. ` for the social caption.
 
-- Cap 300 chars: bsky `text` graphemes, reddit `title` chars, both published through IFTTT. Reddit error misleading: `NO_TEXT: title required` when title >300.
+- Cap 300 chars on the full caption, title included: bsky `text` graphemes, reddit `title` chars, both published through IFTTT. Reddit error misleading: `NO_TEXT: title required` when title >300.
 - Format: `LABEL VALOR ↑PCT%` / `↓PCT%`. No colon, no parens, no trailing period. No-change rates (CRIPTO) drop arrow+pct.
 - Separator `, ` (cleanest in iOS push vs `·` or `|`). Sort by absolute pct DESC, biggest movers first, no-change rates land last.
 - Arrows ↑↓ over `+/-` for peripheral scan (SF Pro native). Before adding a rate: simulate caption with all active + new, must ≤300 with ≥10 headroom. Headroom <10 → compact (drop "de jornada", shorter labels) before merge.

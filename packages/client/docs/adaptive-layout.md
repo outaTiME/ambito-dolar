@@ -56,7 +56,8 @@ resizable iPad windows and Android tablets.
   `NativeTabsLayout`, outside the per tab providers, and a transient toast can follow js. The bottom
   is the screen inset on iOS, Android adds the bar height.
 - **Under anything presented over the tabs**: the modals and the donate sheet cover it on both
-  platforms, so only screens under `(tabs)` publish. A newer toast replaces the one on screen.
+  platforms, so only screens under `(tabs)` publish. A different text replaces the one on screen
+  and restarts its time, the same text while shown is ignored.
 - **iOS**: the per tab `SafeAreaProvider` of `NativeTabs` holds the tab bar in the bottom inset
   only while the bar runs along the bottom (iPhone, iPad, Duo open portrait). The Duo folded or
   open landscape puts it in the rail, so the toast drops to the bottom edge there.

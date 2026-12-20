@@ -33,7 +33,7 @@ const DASH_SEPARATOR = '‒';
 const MAX_DAYS_FOR_REVIEW = 5;
 // TODO: leave 6 days like the source website?
 const MAX_NUMBER_OF_STATS = 6; // 1 week
-// an update landing inside this belongs to the open, so the toast announces it
+// an update landing this close to an open, before or after, belongs to it and the toast announces it
 const FOREGROUND_TOAST_WINDOW = 10 * 1000;
 // the backend writes every 5 minutes, a minute is already finer than that
 const RATES_REFRESH_INTERVAL = 60 * 1000;

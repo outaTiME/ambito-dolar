@@ -412,20 +412,6 @@ export default {
           Haptics.AndroidHaptics.Confirm,
         ).catch(() => Haptics.notificationAsync())
       : Haptics.notificationAsync(),
-  useActivityToast() {
-    const setActivityToast = this.useSharedSetter('activityToast');
-    const showToast = React.useCallback(
-      (message) => {
-        setActivityToast({
-          message,
-          // force data change
-          timestamp: Date.now(),
-        });
-      },
-      [setActivityToast],
-    );
-    return showToast;
-  },
   removeProtocol: (url) => url.replace(/^https?:\/\//, ''),
   debug,
   forceException() {
