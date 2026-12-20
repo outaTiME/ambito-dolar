@@ -37,6 +37,12 @@ bypass.
   `loadingRef` and `donatedRef` exempt it, or donating and closing would count against the donor.
   `onDonated` pops the route only while `navigation.isFocused()`, a sheet closed before the payment
   sheet showed must not pop the screen below.
+- A link, push tap or quick action arriving while the modal is open, the app left with the sheet
+  up, navigates nowhere: navigating would close the sheet and count it as a dismiss, and the user
+  has to see it. `donationModal.open` in `packages/client/utilities/Navigation.ts` is set by the
+  route mount and cleared by its unmount, the forced flag would not do, it is spent on mount. Links
+  stop in `packages/client/app/+native-intent.ts`, push taps and quick actions in
+  `goToRatesWithPopToTop` and `goToConversionWithFocus`.
 - Whether the open was forced is read once on mount into a ref, which dies with the route. An
   automatic check crossing a usage day while the modal is still open cannot reclassify a forced
   open and spend the cooldown on it, and the stamp cannot outlive its own modal and exempt the next
@@ -51,7 +57,7 @@ bypass.
   the open route and the slug stays, taken on mount. That day is stamped in `donationShownDay` and
   the close spends the cooldown as usual.
 - Only two persisted state fields: `ignore_donation_days_used` (snapshot of `days_used` at last dismiss), `ignore_donation_count` (consecutive dismisses, resets on donate). New fields only with strong reason.
-- The usage day gate runs before the re-ask, so a donor under 15 usage days waits for both. Donating resets the snapshot to `0` and not to the current `days_used`, so `elapsedDays` becomes the whole history and anyone past 15 days clears it at once. The deviation from "never penalized" only reaches someone who donated that early, and it asks them less rather than more.
+- The usage day gate runs before the re-ask, so a donor under 15 usage days waits for both. Donating resets the snapshot to `0` and not to the current `days_used`, so `elapsedDays` becomes the whole history and anyone past 15 days clears it at once. The deviation from "never penalized" only reaches someone who donated that early, and it only lowers how often they are asked.
 - `computeLifetime` sums a score per purchase, the product position in the current offering sorted by price (small 1 to extra large 4). A product the store fails to resolve drops out of the offering for that session and shifts the positions above it down. Scores keep the cadence out of the store currency, `price` comes in the buyer's currency and no transaction carries a USD amount. `formatProductPrice` in `packages/client/utilities/Donation.ts` formats ARS, USD, EUR and BRL with `formatCurrency` of `packages/core`, any other currency shows the RevenueCat `priceString` untouched: Play in Argentina sends `price: 1480.05`, `currencyCode: ARS`, `priceString: $ 1.480,05`. `getProducts` returns the same `PurchasesStoreProduct` with the offering context null, and needs `NON_SUBSCRIPTION` for these consumables. Statistics shows the donation count and the last one, no total, since a sum mixes currencies.
 - The donation history belongs to `installation_id`, the RevenueCat App User ID, and RevenueCat holds
   a store account's purchases for one App User ID at a time. The id is persisted in the app
@@ -77,6 +83,4 @@ bypass.
 - A failed boot fetch of the catalog leaves no dep changed, so `withAppDonation` retries on the next foreground, through `ensureProducts` of `useDonationProducts`. The retry lives there and not in the hook, every screen using the hook would re-render on each app state change. Without it a launch without network skips the automatic modal for as long as the process lives.
 - Clearing the rates removes the navigator rendered inside `AppContainer`, so an open donation route
   unmounts and records a dismiss unless it was forced, a purchase is in flight or a purchase
-  succeeded. A locale reload does the same. A notification tap pushes the tabs over the sheet and
-  the rates `popToTop` closes it, counting a dismiss too. The Conversor quick action leaves it below
-  the new tabs. `router.dismissTo` cannot replace that `navigate`, between tabs it does nothing.
+  succeeded. A locale reload does the same.

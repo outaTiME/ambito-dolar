@@ -1,5 +1,11 @@
 import { router } from 'expo-router';
 
+// set while the donation modal is mounted, a link, push tap or quick action must not dismiss it
+export const donationModal = { open: false };
+
+// the detail type mounted per list, a link redirects only to replace another type
+export const openDetails = {};
+
 export const goBack = () => {
   if (router.canGoBack()) {
     router.back();
@@ -17,6 +23,9 @@ export const clearRouteParam = (name) => {
 };
 
 export const goToRatesWithPopToTop = () => {
+  if (donationModal.open) {
+    return;
+  }
   router.navigate({
     pathname: '/rates',
     params: {
@@ -59,11 +68,20 @@ export const goToMarketDetail = (type) => {
   });
 };
 
+// pops to the list before opening the detail
+export const goToDetailFromLink = (list, type) => {
+  router.dismissTo(`/${list}`);
+  router.navigate(`/${list}/${type}`);
+};
+
 export const goToConversion = () => {
   router.navigate('/conversion');
 };
 
 export const goToConversionWithFocus = () => {
+  if (donationModal.open) {
+    return;
+  }
   router.navigate({
     pathname: '/conversion',
     params: {

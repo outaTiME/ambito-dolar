@@ -1,6 +1,6 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
 import * as _ from 'lodash';
 import React from 'react';
 import { Text, View, Alert, StyleSheet } from 'react-native';
@@ -17,6 +17,7 @@ import I18n from '@/config/I18n';
 import { getKind, useKindItems } from '@/config/kinds';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
+import { openDetails } from '@/utilities/Navigation';
 
 const SpreadCardItemView = ({ rateType, change, rowChange, colorChange }) => {
   const { theme, fonts } = Helper.useTheme();
@@ -120,7 +121,6 @@ const CHART_HEIGHT_BASE = 150 + (Settings.CONTENT_MARGIN * 4 * 3) / 7;
 const RateDetailScreen = ({ kind }) => {
   const {
     excludedKey,
-    goToRoot,
     formatValue,
     formatChange,
     hasSpreads,
@@ -150,10 +150,24 @@ const RateDetailScreen = ({ kind }) => {
     shallowEqual,
   );
   React.useEffect(() => {
+    const list = kind ?? 'rates';
+    openDetails[list] = type;
+    return () => {
+      if (openDetails[list] === type) {
+        delete openDetails[list];
+      }
+    };
+  }, [kind, type]);
+  const navigation = useNavigation();
+  // pops its own stack only, from another tab or under a modal too, without moving the user
+  React.useEffect(() => {
     if (!type || !rate || (excluded_rates || []).includes(type)) {
-      goToRoot();
+      navigation.dispatch({
+        type: 'POP_TO_TOP',
+        target: navigation.getState().key,
+      });
     }
-  }, [excluded_rates, type, rate, goToRoot]);
+  }, [excluded_rates, type, rate, navigation]);
   const base_stats = rate?.stats ?? EMPTY_STATS;
   const stat = base_stats[base_stats.length - 1];
   const [loading, setLoading] = React.useState(false);

@@ -15,7 +15,7 @@ import { useDonationProducts } from '@/hooks/useDonationProducts';
 import { useDonationPurchase } from '@/hooks/useDonationPurchase';
 import { formatProductPrice } from '@/utilities/Donation';
 import Helper from '@/utilities/Helper';
-import { goBack } from '@/utilities/Navigation';
+import { donationModal, goBack } from '@/utilities/Navigation';
 
 const DONATION_PURCHASE_SLUGS = [
   '¡Wow, usás {APP_NAME} un montón!',
@@ -74,7 +74,9 @@ const DonateScreen = () => {
     }
   }, [setAppDonationModal]);
   React.useEffect(() => {
+    donationModal.open = true;
     return () => {
+      donationModal.open = false;
       Helper.debug('💖 Donation dismissed', {
         forcedOpen: forcedRef.current,
         donated: donatedRef.current,
