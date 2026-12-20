@@ -176,9 +176,9 @@ const sendPushNotifications = async (
               }),
             )
             .catch((error) => {
-              // the sdk only retries 429, so an upstream 503 otherwise loses the whole chunk
-              // 504 stays out, the gateway gave up on a request expo may have already sent
-              if (error.statusCode === 429 || error.statusCode === 503) {
+              // expo sent nothing on a 429 and the sdk only retries it twice
+              // a 5xx is never retried, expo may have already sent the chunk
+              if (error.statusCode === 429) {
                 console.info(
                   'Retrying to send message chunk',
                   JSON.stringify({
@@ -192,7 +192,8 @@ const sendPushNotifications = async (
               throw error;
             }),
         ).catch((error) => {
-          console.warn(
+          // the messages sent log reports the failed chunks once
+          console.info(
             'Unable to send the message chunk',
             JSON.stringify({
               chunk: index,
@@ -208,7 +209,7 @@ const sendPushNotifications = async (
         )),
       );
       const duration = AmbitoDolar.formatDuration(Date.now() - expo_start_time);
-      console.info(
+      (failedChunks.length > 0 ? console.warn : console.info)(
         'Messages sent',
         JSON.stringify({
           chunks: chunks.length,

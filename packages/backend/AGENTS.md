@@ -66,17 +66,16 @@ SST v4, Lambda handlers.
 - **ky retries neither a timeout nor a parse.** A hung source costs one attempt and not three, and
   a malformed body fails the call where a `promiseRetry` around the parse would have asked again.
   `getHolidays` took that trade so six attempts could not outlast the minute `Process` gets.
-- **ky skips POST and PATCH.** `promiseRetry` covers what ky cannot reach:
+- **ky skips POST and PATCH.** `promiseRetry` covers what ky cannot reach: the 429 in
   `packages/backend/src/subscribers/notify.js`, the media still processing in
   `packages/backend/src/libs/social/instagram.js`, and the social targets in `shared.js`. Retrying
-  a publish can repeat it, and with lambda retries off in `infra/defaults.ts` that is the only way
-  a post goes out twice.
-- **The expo push retries on 429 and 503, never on 504.** The sdk only retries 429 itself, so an
-  upstream 503 otherwise loses the whole chunk. Not every 5xx as Expo's docs say
-  (`expo/expo#18650`): a 504 means the gateway gave up on a request expo
-  may already have sent, and there is no idempotency key to catch the duplicate. The ticket count
-  error is out for the same reason, thrown after expo accepted the push and carrying no
-  `statusCode`.
+  a publish can repeat it. With lambda retries off in `infra/defaults.ts`, that and the default
+  retry of the sns client in `shared.js` are the only ways a post goes out twice.
+- **The expo push retries a 429 only, never a 5xx.** The sdk gives up on a 429 after two retries,
+  the `promiseRetry` around each chunk asks again. Expo's docs retry a 5xx too (`expo/expo#18650`),
+  but a 503 "connection termination" or a 504 can come after expo already sent the chunk, and there
+  is no idempotency key to catch the duplicate, so the chunk is dropped. The ticket count error is
+  out for the same reason, thrown after expo accepted the push and carrying no `statusCode`.
 - **An unknown social target is dropped without a word.** `triggerSocials` compacts away whatever
   the switch did not match, and the route already answered 200 over SNS before any of it runs.
 - **Every lambda timeout in `infra/` is twice its observed duration and says so.** Move the pair
