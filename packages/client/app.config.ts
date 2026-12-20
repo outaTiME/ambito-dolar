@@ -1,5 +1,5 @@
-const version = '15.0.0';
-const buildNumber = 246;
+const version = '15.0.1';
+const buildNumber = 247;
 
 export default {
   name: 'Ámbito Dólar',
