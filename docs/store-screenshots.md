@@ -36,7 +36,7 @@ Apple Watch set, the website phone or the social header. All of it comes from
 - `packages/screenshots/frames/`: the bezel PNGs and their licenses, `measure-frame.ts` measures a new one.
 - `run.sh`: everything. A check of the simulators, AVDs, flows, tools, font and client env, then the
   client's unattended builds, `packages/client/scripts/unattended-build.sh`, see
-  `packages/client/AGENTS.md` E2E. Then `background.ts`, the captures,
+  `packages/client/docs/e2e.md`. Then `background.ts`, the captures,
   `compose.ts`, the split into `packages/screenshots/release/app-store/` and
   `packages/screenshots/release/google-play/`, the extras, then `oxipng` when installed. What gets
   uploaded into `packages/screenshots/release/`, committed, the website phone into
@@ -77,7 +77,7 @@ every device shows the same values and the rows read yesterday next to the iOS 9
 yarn screenshots
 ```
 
-- The Release builds run only on a change, see `packages/client/AGENTS.md` E2E.
+- The Release builds run only on a change, see `packages/client/docs/e2e.md`.
   `--build` forces them after an Xcode bump or a deleted source file, the change check of `packages/client/scripts/unattended-build.sh` sees neither.
 - Every step's output goes to `packages/screenshots/out/run.log`, `--verbose` shows it live.
   Everything shut down, argent not driven by hand while it runs. Not in parallel: an iOS boot

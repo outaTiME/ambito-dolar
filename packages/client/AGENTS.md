@@ -12,8 +12,8 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` once a file h
 - **`react-native-screens` is pinned by the root `resolutions` to a `yarn patch`** that keeps the
   iPad tab bar at the bottom: a bump of its range still installs the pinned version, so redo the
   patch on the new one and check it with `yarn screenshots ipad`. Drop the patch once
-  software-mansion/react-native-screens#5274 ships in 4.x and expo-router `NativeTabs` passes it. The android tab inset (#5145, `rates-bottom-inset` checks it)
-  and the quick second back out of the customize modal (#5113) ship in 4.31.
+  software-mansion/react-native-screens#5274 ships in 4.x and expo-router `NativeTabs` passes it.
+  `rates-bottom-inset` checks the android tab inset (#5145).
 - **A local release build uploads to the production Sentry project** when `SENTRY_AUTH_TOKEN` is in
   the environment, source maps and debug symbols on both platforms plus the R8 mapping on android.
   Set `SENTRY_DISABLE_AUTO_UPLOAD=true` for a local one.
@@ -87,9 +87,9 @@ Everything that keeps the rates in sync is in
   `updated_at` change and not off the poll.** A reload can cost a `/fetch`, android collapses a
   burst within 10s and ios within 60s, and the last one feeds the user visible "Actualizaciones"
   counter which would then count polls.
-- **The foreground mark is taken on the native `AppState` event and the toast decision when the
-  update lands.** A render between them let a push tap fetch and answer against the previous open's
-  mark, so do not move the stamp back into `useAppState`.
+- **The open mark is taken on the native `AppState` event, the window check in `announceUpdate`
+  only.** It stamps the landing, waits for `active` when the app is not there yet (a push tap answer
+  lands first), then compares both; only the mount and the `active` event stamp the open.
 - **Do not remove the seeding `setNow` in `useTickProvider`** to stop the tick effect firing twice
   on mount. Without it the swr cache stays empty and the effect fires on every render for a minute.
 - **The `enabled` argument of `useTickProvider` has to keep mirroring what `AppContainer` renders.**
@@ -143,12 +143,21 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
 
 ## Navigation centralization
 
-- **All `router.X` calls in `packages/client/utilities/Navigation.ts`.** Never import `router` from `expo-router` elsewhere. Screens/components import only `Stack`, `Slot`, `Redirect`, `useNavigation` (setOptions, isFocused, getId, getParent), `useLocalSearchParams`, `useFocusEffect`, `useSegments`, `ThemeProvider`, `DarkTheme`, `DefaultTheme`, plus `NativeTabs` from `expo-router/native-tabs` and `HeaderButton` from `expo-router/react-navigation`.
+- **All `router.X` calls in `packages/client/utilities/Navigation.ts`.** Never import `router` from `expo-router` elsewhere. Screens/components import only `Stack`, `Slot`, `Redirect`, `useNavigation` (setOptions, isFocused, getId, getParent, a POP_TO_TOP targeted at its own stack), `useLocalSearchParams`, `useFocusEffect`, `useSegments`, `ThemeProvider`, `DarkTheme`, `DefaultTheme`, plus `NativeTabs` from `expo-router/native-tabs` and `HeaderButton` from `expo-router/react-navigation`.
 - **`(tabs)` in `packages/client/components/RootLayout.tsx` has `animation: 'none'`.** The Stack
   mounts on `packages/client/app/index.tsx`, at launch and again when `AppContainer` brings it
   back (rates cleared, locale reload), and its redirect runs after the first commit since router
   58, so the replace would slide the whole app in. Static plugin `redirects` and `+native-intent`
-  only cover the launch.
+  only see incoming links, never the remount.
+- **A widget link to another type pops to its list first.** Router 58 pushes a link to another
+  `[type]` over the open one (expo/expo#51649), so while `openDetails` in
+  `packages/client/utilities/Navigation.ts` holds another type for that list,
+  `packages/client/app/+native-intent.ts` calls `goToDetailFromLink`, which runs `dismissTo` to the
+  list, then `navigate` to the detail, and drops the link. No detail or the same one passes the link
+  through, redirecting it re-pushes the open detail and resets its range. While `app/donate.tsx`
+  is mounted `donationModal.open` drops every link there, and every push tap and quick action in
+  `goToRatesWithPopToTop` and `goToConversionWithFocus`, see
+  `docs/donation-modal.md`.
 - **`SplashScreen` comes from `expo-splash-screen`, never from `expo-router`.** The router ships its own wrapper marked `@hidden`.
 - Helpers: `goToX` (nav), `goBack` (guarded), `dismissToTop` (guarded pop), `clearRouteParam(name)`.
 - **A new route goes into `SCREENS` in `packages/client/hooks/app/useNavigationTrackingRouter.ts`**,
@@ -172,30 +181,5 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
 
 ## E2E
 
-- Argent YAML in `packages/client/.argent/e2e/`, one flow per file. `yarn client:e2e`
-  (`packages/client/scripts/e2e.sh`) checks every flow with `argent e2e check` before the builds, builds when needed, installs and runs them on the iPhone 18 Pro Max
-  simulator, then on the emulator of the AVD with the `pixel_9_pro` profile, booted when it does not run. A device off before the run goes down at the end, a failed or cut run included. A tool server from before the simulator boot never reaches its devtools (argent #561), the script restarts it. A folder run skips a flow whose `requires:` names another platform. One alone, on a booted
-  device with the build installed:
-  `yarn workspace @ambito-dolar/client exec argent e2e run <name> --device <udid>`.
-- Run on an unattended build (`UNATTENDED=true`, `Settings.UNATTENDED`): the developer screen in a
-  Release, the activity toast, clear rates and load error flows go through it, no update toast or
-  donation modal of its own. `yarn client:build:unattended` (`packages/client/scripts/unattended-build.sh`) writes
-  it into `packages/client/build/unattended/`, the store screenshots use it too. Release builds
-  without the Sentry DSN and the Amplitude key, Gradle for the APK with the env files loaded the way
-  Expo loads them because `expo run:android` always installs on a device. It builds only when
-  `packages/client`, `packages/core` or `yarn.lock` changed after the last one, `--force` after an
-  Xcode bump or a deleted source file, the change check sees neither. It needs no `packages/client/.env`: the app runs on the fixtures, the widgets draw the
-  empty text, and the donation products are the mock ones (`packages/client/hooks/useDonationProducts.ts`), so the flows
-  pass with or without it.
-- Device in `es-AR`, `packages/client/scripts/e2e.sh` sets it on both, by hand for a run alone (iOS `argent run system-settings` `language` and `region`, Android
-  `adb shell cmd locale set-app-locales im.outa.AmbitoDolar --locales es-AR`), iOS system strings
-  (`Barra de pestañas`) and Android differences go under `when: { platform: ... }`: the Android
-  toast is outside the accessibility tree.
-- Selectors by visible text, the app has no `testID`. `text` matches a case-insensitive substring,
-  a row title holding the text of what it shows (`Ver toast de actividad`) needs an anchored regex.
-- `echo` in English, the feature or behaviour checked, never the Spanish label the step taps:
-  `the theme follows light and dark and goes back to system`. Same in `packages/screenshots/flows/`.
-- `relative-dates` turns relative dates back on first when a failed run left them off. A failed
-  `appearance` run can leave the theme changed, restore it by hand before the next run.
-- The donate flow checks the four mock amounts and the lowest and highest price only, a purchase
-  needs a store account. Appearance only switches the theme, the colors are checked by eye.
+Read `packages/client/docs/e2e.md` before adding, changing or running a flow in
+`packages/client/.argent/e2e/` or touching the unattended build, `Settings.UNATTENDED` included.

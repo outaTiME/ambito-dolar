@@ -65,7 +65,7 @@ Written twice, Swift and Kotlin, so these move together.
   that fits the list row (~131pt), the watch row (~148pt) and the circular; `packages/client/test.js`
   checks the cap.
 - **A font size**: `RateWidgets.swift` carries the point sizes and `Sizes.kt` the same numbers
-  times 1.05. Change the role, not the factor.
+  times 1.05. Change a role's size on both sides, leave the 1.05 factor alone.
 - **A default**: ios in `Helper.swift`, `getDefaultRateType`, `getDefaultRateTypes` and
   `getDefaultSpreadRateTypes`, read from `RateTypeQuery.defaultResult` for the single rate and from
   each intent's `types` fallback for the two lists, the markets inline in `Intents.swift`, the first

@@ -44,7 +44,7 @@ yarn workspace @ambito-dolar/website run build|preview
 ### Tests
 
 - Root `yarn test` lints every workspace and runs the AVA tests of `packages/core`, `packages/backend` and `packages/client` through lerna. CI runs it after `yarn client:typecheck` on every push and pull request. Website and screenshots have no test script. Details in each package `AGENTS.md`.
-- `yarn client:e2e` builds when needed and runs the client argent e2e tests on the iPhone 18 Pro Max simulator, then an emulator, local only, never in CI. See `packages/client/AGENTS.md`.
+- `yarn client:e2e` builds when needed and runs the client argent e2e tests on the iPhone 18 Pro Max simulator, then an emulator, local only, never in CI. See `packages/client/docs/e2e.md`.
 
 ## Code Style
 
@@ -104,7 +104,8 @@ optimization. Cadence contract in `docs/product-policies.md`.
 
 ## Notification body and social caption
 
-`getBodyMessage` feeds the push body and the social caption. Hard cap 300 characters; over it
+`getBodyMessage` is the push body, `getSocialCaption` prefixes the notification title for the
+social caption. Hard cap 300 characters on the full caption; over it
 reddit answers `NO_TEXT: title required`, which reads like something else. Simulate the caption
 with every active rate before adding one. See `docs/product-policies.md`.
 

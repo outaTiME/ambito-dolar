@@ -114,6 +114,7 @@ struct RateTypesProvider<Intent: RateTypesIntent>: AppIntentTimelineProvider {
     let date = Date()
     let rates = lookupRateValues(rates: await getRates(cacheWindow: ratesCacheWindow), rateTypes: configuration.types, valueType: configuration.valueType)
     let entry = SimpleEntry(date: date, rates: rates)
+    // a floor, widgetkit spends its own daily budget and the app reloads on new rates
     let reloadDate = Calendar.current.date(byAdding: .minute, value: 15, to: date)!
     return Timeline(entries: [entry], policy: .after(reloadDate))
   }
