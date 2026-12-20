@@ -85,6 +85,11 @@ const ActionButton = ({
       <Touchable
         onPress={handleOnPress}
         {...Settings.getPressFeedback(theme)}
+        // on the light gray fill the soft underlay barely shows, the stroke color does
+        {...(alternativeBackground &&
+          theme === 'light' && {
+            underlayColor: Settings.getStrokeColor(theme),
+          })}
         disabled={loading}
       >
         <ButtonText {...{ title, colorScheme, loading }} />

@@ -25,6 +25,8 @@ const EmptyRatesView = ({
       <ActionButton
         handleOnPress={onSelect}
         title={I18n.t('select_rates')}
+        // opts into the stronger light underlay, style still sets the fill
+        alternativeBackground={!!buttonColor}
         style={buttonColor && { backgroundColor: buttonColor }}
       />
     </>
