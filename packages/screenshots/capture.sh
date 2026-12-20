@@ -124,10 +124,8 @@ if [ "$platform" = ios ]; then
       return
     fi
     # a folded foldable has two displays, simctl hands the cover one over unturned, argent upright
-    shot=$(argent run screenshot --udid "$udid" --scale 1 --includeImageInContext false |
-      sed -n 's/^Saved screenshot: //p')
-    [ -n "$shot" ] || { echo "$device: argent took no screenshot" >&2; exit 1; }
-    mv "$shot" "$1"
+    argent run screenshot --udid "$udid" --scale 1 --includeImageInContext false --out "$1" \
+      >/dev/null
   }
   # the app the flow left in front stays there
   in_front() { :; }
