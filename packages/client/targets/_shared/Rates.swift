@@ -34,11 +34,20 @@ private let ratesCacheKey = "last_rates"
 private let ratesCacheAtKey = "last_rates_at"
 // the updated_at of the payload like the app settings, the watch app shows it under its lists
 let ratesUpdatedAtKey = "rates_updated_at"
-// the default is a minute, long enough for the system to kill the extension while it waits
 private let ratesSession: URLSession = {
   let configuration = URLSessionConfiguration.default
+  // the watch app only, the complications never fetch
+  #if os(watchOS)
+  // away from the phone the watch brings its own wifi up after launch, the call waits for it
+  configuration.waitsForConnectivity = true
+  // the 15s of the app fetcher in core
+  // the default is 7 days, the next activation asks again
+  configuration.timeoutIntervalForResource = 15
+  #else
+  // the default is a minute, long enough for the system to kill the extension while it waits
   configuration.timeoutIntervalForRequest = 4
   configuration.timeoutIntervalForResource = 4
+  #endif
   return URLSession(configuration: configuration)
 }()
 

@@ -79,7 +79,7 @@ tried, the next prebuild overwrote it. Doing it properly needs our own config pl
 `apple-targets`, not worth a difference that only shows under increased contrast.
 
 **Never pass `--no-clean`**, cleaning is the default. Upstream issues 201 and 202 report it
-crashing the plugin and duplicating targets; not reproduced here, not worth reproducing.
+crashing the plugin and duplicating targets; not reproduced here.
 
 **Extension reports `CFBundleDevelopmentRegion = en`.** `GENERATE_INFOPLIST_FILE` synthesises it
 from project level `developmentRegion`, no Expo option exposes that and the target `Info.plist`
@@ -235,6 +235,11 @@ SwiftUI only, nothing from the JS side reaches it, so its rows are the widget `R
   covers coming back. No timer while open: the screen sleeps in 15 to 70s and a running timer keeps
   requesting under always on. No background refresh and no data complications, both would request
   all day with nobody looking.
+- **The watch call waits for connectivity, the widgets fail fast.** `ratesSession` in
+  `_shared/Rates.swift`: on watchOS `waitsForConnectivity` bounded at 15s, the timeout of the app
+  fetcher in core. Away from the phone the watch brings its own wifi up after launch, a fail fast
+  call kept the stored payload with no error shown. The next activation asks again. The widgets
+  keep 4s request and resource, an extension that waits gets killed.
 - **The model is observed in `RootView`, never in the `App` body.** A change seen at the `Scene`
   level reaches the views without the `withAnimation` transaction of `refresh()`, so the
   `numericText` rows jump instead of rolling.
