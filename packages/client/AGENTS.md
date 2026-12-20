@@ -130,8 +130,8 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
 
 - No global nav/state refactors for small tasks.
 - Preserve iOS/Android behavior and the web social captures. Date/time + formatting via `@ambito-dolar/core` helpers.
-- **Android modal bottom inset**: native-stack modals lack the bottom safe-area inset, content slips under the transparent nav bar. `FixedScrollView` pads via `isModal` prop, new scrolling modal screen must pass it.
-- `isModal` computed once in `withContainer` from the navigator id (`/(modals)`, the layout path), threaded as prop down the tree. The tab check reads the parent id (`/(tabs)`), router 58 tab state has no `type` on first render. Renaming a group breaks its check, the ids are compared as literals.
+- **Android modal bottom inset**: native-stack modals lack the bottom safe-area inset, content slips under the transparent nav bar. `FixedScrollView` pads it when `ModalContext` is true.
+- `isModal` computed once in `withContainer` from the navigator id (`/(modals)`, the layout path) and published as `ModalContext`. Components read the context, never a prop: a forgotten prop hid the ios dark press underlay on the modal card. The tab check reads the parent id (`/(tabs)`), router 58 tab state has no `type` on first render. Renaming a group breaks its check, the ids are compared as literals.
 - **Every haptic goes through `Helper`**, the android system one, never the raw vibrator of
   the `expo-haptics` ios calls, harsh on some phones. Silent below the constant's api level, only
   `Helper.notificationHaptic` falls back to the vibrator, see `docs/product-policies.md`.

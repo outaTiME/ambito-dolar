@@ -1,7 +1,9 @@
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
+import React from 'react';
 import { View, ActivityIndicator } from 'react-native';
 
+import { ModalContext } from '@/components/withContainer';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
@@ -11,9 +13,9 @@ const ActionView = ({
   loading,
   color,
   style,
-  isModal,
 }: any) => {
   const { theme } = Helper.useTheme();
+  const isModal = React.useContext(ModalContext);
   const Icon = community === true ? MaterialCommunityIcons : MaterialIcons;
   color = color ?? Settings.getStrokeColor(theme, false, isModal);
   return (

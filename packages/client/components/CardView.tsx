@@ -2,11 +2,13 @@ import React from 'react';
 import { Platform, View, Text, StyleSheet } from 'react-native';
 import { Touchable } from 'react-native-gesture-handler';
 
+import { ModalContext } from '@/components/withContainer';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
-export const Separator = ({ isModal = false }) => {
+export const Separator = () => {
   const { theme } = Helper.useTheme();
+  const isModal = React.useContext(ModalContext);
   return (
     <View
       style={{
@@ -30,16 +32,14 @@ const CardView = ({
   children,
   plain,
   transparent,
-  isModal,
 }: any) => {
   const { theme, fonts } = Helper.useTheme();
+  const isModal = React.useContext(ModalContext);
   // a separator between items, toArray already drops null children
   const row_items = React.Children.toArray(children).map(
     (child, index, array) => [
       child,
-      index !== array.length - 1 && (
-        <Separator key={`sep-${index}`} isModal={isModal} />
-      ),
+      index !== array.length - 1 && <Separator key={`sep-${index}`} />,
     ],
   );
   return (
@@ -90,7 +90,7 @@ const CardView = ({
               containerStyle,
             ]}
             onPress={onPress}
-            {...Settings.getPressFeedback(theme)}
+            {...Settings.getPressFeedback(theme, isModal)}
           >
             <>{row_items}</>
           </Touchable>

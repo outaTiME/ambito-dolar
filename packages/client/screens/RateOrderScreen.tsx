@@ -9,7 +9,7 @@ import FixedScrollView from '@/components/FixedScrollView';
 import withContainer from '@/components/withContainer';
 import Helper from '@/utilities/Helper';
 
-const RateOrderScreen = ({ isModal }) => {
+const RateOrderScreen = () => {
   const {
     rate_order: selectedOrder,
     rate_order_direction: selectedOrderDirection,
@@ -22,8 +22,8 @@ const RateOrderScreen = ({ isModal }) => {
   );
   const dispatch = useDispatch();
   return (
-    <FixedScrollView isModal={isModal}>
-      <CardView {...{ plain: true, isModal }}>
+    <FixedScrollView>
+      <CardView plain>
         {['default', 'name', 'price', 'change', 'update', 'custom'].map(
           (order) => (
             <CardItemView
@@ -39,7 +39,7 @@ const RateOrderScreen = ({ isModal }) => {
           ),
         )}
       </CardView>
-      <CardView {...{ plain: true, isModal }}>
+      <CardView plain>
         {['asc', 'desc'].map((direction) => (
           <CardItemView
             key={direction}

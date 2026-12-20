@@ -19,6 +19,9 @@ const ToastInsetPublisher = () => {
   return null;
 };
 
+// true on a screen of the modals layout
+export const ModalContext = React.createContext(false);
+
 const withContainer = (Component: any) => {
   // named so the compiler takes it as a component
   const WithContainer = (props: any) => {
@@ -36,7 +39,9 @@ const withContainer = (Component: any) => {
       >
         {/* the toast lives in the tabs layout, anything presented over it covers it */}
         {hasBottomTab && <ToastInsetPublisher />}
-        <Component {...{ backgroundColor, isModal, ...props }} />
+        <ModalContext.Provider value={isModal}>
+          <Component {...{ backgroundColor, ...props }} />
+        </ModalContext.Provider>
       </View>
     );
   };

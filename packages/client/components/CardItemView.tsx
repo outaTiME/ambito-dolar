@@ -6,6 +6,7 @@ import Sortable from 'react-native-sortables';
 import ActionView from '@/components/ActionView';
 import { Separator } from '@/components/CardView';
 import Collapsible from '@/components/Collapsible';
+import { ModalContext } from '@/components/withContainer';
 import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
@@ -21,11 +22,11 @@ const CardItemView = ({
   chevron = true,
   check = false,
   draggable,
-  isModal,
   loading = false,
   ...extra
 }: any) => {
   const { theme, fonts } = Helper.useTheme();
+  const isModal = React.useContext(ModalContext);
   // a row with a value handler is a switch row
   const hasSwitch = !!onValueChange;
   const CardContainer =
@@ -54,7 +55,6 @@ const CardItemView = ({
                 style={{
                   marginLeft: 0,
                 }}
-                isModal={isModal}
               />
             </Sortable.Handle>
           )}
@@ -146,7 +146,7 @@ const CardItemView = ({
             onAction &&
             (chevron || check) &&
             (chevron ? (
-              <ActionView iconName="chevron-right" isModal={isModal} />
+              <ActionView iconName="chevron-right" />
             ) : (
               <ActionView
                 iconName="check"
@@ -157,7 +157,7 @@ const CardItemView = ({
       </CardContainer>
       {customization === true && (
         <Collapsible collapsed={value !== true}>
-          <Separator isModal={isModal} />
+          <Separator />
           <Touchable
             style={{
               flexDirection: 'row',
@@ -180,7 +180,7 @@ const CardItemView = ({
                   {I18n.t('customize')}
                 </Text>
               </View>
-              <ActionView iconName="chevron-right" isModal={isModal} />
+              <ActionView iconName="chevron-right" />
             </>
           </Touchable>
         </Collapsible>

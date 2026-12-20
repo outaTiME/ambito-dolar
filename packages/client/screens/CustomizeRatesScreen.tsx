@@ -16,7 +16,7 @@ import CardView, { Separator } from '@/components/CardView';
 import ContentView from '@/components/ContentView';
 import { HeaderComponent, FooterComponent } from '@/components/FixedFlatList';
 import FixedScrollView from '@/components/FixedScrollView';
-import withContainer from '@/components/withContainer';
+import withContainer, { ModalContext } from '@/components/withContainer';
 import I18n from '@/config/I18n';
 import { getKind, useKindItems } from '@/config/kinds';
 import Settings from '@/config/settings';
@@ -24,12 +24,13 @@ import { getSortedRates } from '@/utilities/Customize';
 import Helper from '@/utilities/Helper';
 import { goToRateOrder, goToRateOrderModal } from '@/utilities/Navigation';
 
-const GridItem = ({ kind, id, isModal }) => {
+const GridItem = ({ kind, id }) => {
   const { excludedKey, getTitle, exclude } = getKind(kind);
   const included = useSelector(
     ({ application }) => !application[excludedKey]?.includes(id),
   );
   const { theme } = Helper.useTheme();
+  const isModal = React.useContext(ModalContext);
   const dispatch = useDispatch();
   const { itemKey, isActive, indexToKey, keyToIndex } = useItemContext();
   const edgeInfo = useDerivedValue(() => {
@@ -79,17 +80,17 @@ const GridItem = ({ kind, id, isModal }) => {
           onValueChange={(value) => dispatch(exclude(id, value))}
           chevron={false}
           draggable
-          isModal={isModal}
         />
         <Animated.View style={separatorContainerStyle}>
-          <Separator isModal={isModal} />
+          <Separator />
         </Animated.View>
       </Animated.View>
     </ContentView>
   );
 };
 
-const CustomizeRatesScreen = ({ kind, isModal }) => {
+const CustomizeRatesScreen = ({ kind }) => {
+  const isModal = React.useContext(ModalContext);
   const { typesKey, hasOrder, updateTypes, restore } = getKind(kind);
   const rates = useKindItems(kind);
   const scrollableRef = useAnimatedRef();
@@ -123,21 +124,19 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
         {...{
           kind,
           id,
-          isModal,
         }}
       />
     ),
-    [kind, isModal],
+    [kind],
   );
   return (
-    <FixedScrollView ref={scrollableRef} isModal={isModal}>
+    <FixedScrollView ref={scrollableRef}>
       {hasOrder && (
-        <CardView {...{ plain: true, isModal }}>
+        <CardView plain>
           <CardItemView
             title={I18n.t('rate_order')}
             value={Helper.getRateOrderString(rate_order)}
             onAction={isModal ? goToRateOrderModal : goToRateOrder}
-            isModal={isModal}
           />
         </CardView>
       )}
@@ -180,7 +179,7 @@ const CustomizeRatesScreen = ({ kind, isModal }) => {
         }}
       />
       <FooterComponent note={I18n.t('customize_rates_note')} />
-      <CardView {...{ plain: true, isModal }}>
+      <CardView plain>
         <CardItemView
           title={I18n.t('reset')}
           chevron={false}
