@@ -1,6 +1,6 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
 import * as _ from 'lodash';
 import React from 'react';
 import { shallowEqual, useSelector } from 'react-redux';
@@ -37,7 +37,7 @@ const RateRawDetailItem = ({
 const EMPTY_STATS = [];
 
 const RateRawDetailScreen = ({ kind }) => {
-  const { excludedKey, goToRoot } = getKind(kind);
+  const { excludedKey } = getKind(kind);
   const rates = useKindItems(kind);
   const params = useLocalSearchParams();
   const type = params?.type as string;
@@ -55,11 +55,19 @@ const RateRawDetailScreen = ({ kind }) => {
     }),
     shallowEqual,
   );
+  const navigation = useNavigation();
+  // the detail below pops both, a deep link opens it alone and it pops its own stack
   React.useEffect(() => {
-    if (!type || !rate || (excluded_rates || []).includes(type)) {
-      goToRoot();
+    const { key, routes } = navigation.getState();
+    if (
+      (!type || !rate || (excluded_rates || []).includes(type)) &&
+      !routes.some(
+        (route) => route.name === '[type]' && route.params?.type === type,
+      )
+    ) {
+      navigation.dispatch({ type: 'POP_TO_TOP', target: key });
     }
-  }, [excluded_rates, type, rate, goToRoot]);
+  }, [excluded_rates, type, rate, navigation]);
   const base_stats = rate?.stats ?? EMPTY_STATS;
   const prev_historical_stats = Helper.usePrevious(historical_stats);
   const prevChartStatsRef = React.useRef();

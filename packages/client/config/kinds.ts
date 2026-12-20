@@ -9,12 +9,10 @@ import Helper from '@/utilities/Helper';
 import {
   goToCustomizeMarketsModal,
   goToCustomizeRatesModal,
-  goBack,
   goToMarketDetail,
   goToMarketRawDetail,
   goToRateDetail,
   goToRateRawDetail,
-  goToRatesWithPopToTop,
 } from '@/utilities/Navigation';
 
 // display rules per market, the order and titles come from core
@@ -147,7 +145,6 @@ const KINDS = {
     goToDetail: goToRateDetail,
     goToRawDetail: goToRateRawDetail,
     goToCustomize: goToCustomizeRatesModal,
-    goToRoot: goToRatesWithPopToTop,
     summaryTitle: 'day_summary',
     previousLabel: 'previous_close',
     excludedKey: 'excluded_rates',
@@ -183,8 +180,6 @@ const KINDS = {
     goToDetail: goToMarketDetail,
     goToRawDetail: goToMarketRawDetail,
     goToCustomize: goToCustomizeMarketsModal,
-    // markets are only customized from their list, a missing one just goes back
-    goToRoot: goBack,
     // not every market trades by the day, nor closes
     summaryTitle: 'summary',
     previousLabel: 'previous_value',
