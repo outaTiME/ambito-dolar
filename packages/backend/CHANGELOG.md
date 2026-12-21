@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.3.1](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fbackend%405.3.0...%40ambito-dolar%2Fbackend%405.3.1) (2026-12-21)
+
+### Bug Fixes
+
+- duplicate pushes on an Expo 503 ([2c765db](https://github.com/outaTiME/ambito-dolar/commit/2c765db3224f17a42aabe9cb5057d50cb2076189))
+
 # [5.3.0](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fbackend%405.2.2...%40ambito-dolar%2Fbackend%405.3.0) (2026-12-13)
 
 ### Bug Fixes

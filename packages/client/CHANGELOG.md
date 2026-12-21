@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [15.0.1](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fclient%4015.0.0...%40ambito-dolar%2Fclient%4015.0.1) (2026-12-21)
+
+### Bug Fixes
+
+- broken Facebook link in About without the app ([97b2f26](https://github.com/outaTiME/ambito-dolar/commit/97b2f261d5798feb974c10715d60c546a03ee484))
+- faint press highlight on the light gray buttons ([fa475a9](https://github.com/outaTiME/ambito-dolar/commit/fa475a9349a1836c98d42266e31eb4435b38ff96))
+- hiding an open rate moves the user to the rates tab ([f28aad3](https://github.com/outaTiME/ambito-dolar/commit/f28aad39f559e4e309df89759faa6bf4218eec6a))
+- link to the app root reopens the rates list ([1351b26](https://github.com/outaTiME/ambito-dolar/commit/1351b263e1419b0c274cff07179d57f5c0ff5d7b))
+- links into a modal that skip its checks or cannot close it ([4fbe409](https://github.com/outaTiME/ambito-dolar/commit/4fbe4095b40e8b6f92224bc83a5e12e5f8577838))
+- no back button on a settings link opened with the app closed ([3a04e5c](https://github.com/outaTiME/ambito-dolar/commit/3a04e5cd8d6c9aaa58467c7b124f6f31b2d35836))
+- no tap highlight on the reset and sort rows of the customize modal in iOS dark mode ([d179323](https://github.com/outaTiME/ambito-dolar/commit/d179323ba4210297f75fee75df4febc67e8d8fbc))
+- router error screen on an unknown link ([ef44e96](https://github.com/outaTiME/ambito-dolar/commit/ef44e96e89ace08032877d188820193674802ca7))
+- second tab stack when a push or quick action arrives over a modal ([3c4e64d](https://github.com/outaTiME/ambito-dolar/commit/3c4e64d7c8422b2fac8face2a9e6b6cffcb2df3f))
+- stale rates on the Apple Watch away from the iPhone ([3302ffb](https://github.com/outaTiME/ambito-dolar/commit/3302ffb84aa613c1d645690f4a69031d04096158))
+- update toast missed when the update lands right before opening ([b2e9ce4](https://github.com/outaTiME/ambito-dolar/commit/b2e9ce4403bbae683b890c561c62fe7229d9101a))
+- widget links stack a second detail ([308de95](https://github.com/outaTiME/ambito-dolar/commit/308de9536d062c394a596f3f8c76f5a3a9e5480f))
+
 # [15.0.0](https://github.com/outaTiME/ambito-dolar/compare/%40ambito-dolar%2Fclient%4014.1.1...%40ambito-dolar%2Fclient%4015.0.0) (2026-12-13)
 
 ### Bug Fixes
