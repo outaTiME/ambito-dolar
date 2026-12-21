@@ -294,6 +294,13 @@ const getNewRates = (rates, new_rates) =>
       const rate = rates[type];
       // detect rate update using hash compare
       if (rate_hash !== _.last(rate)) {
+        // a source typo, published as is so the rate keeps moving
+        if (Array.isArray(rate_last) && rate_last[0] > rate_last[1]) {
+          console.warn(
+            'Inverted rate values',
+            JSON.stringify({ type, rate_last }),
+          );
+        }
         const { stat: new_rate, variation } = Shared.getNextRateStat(rate, {
           rate_last,
           date,
