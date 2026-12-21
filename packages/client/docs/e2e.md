@@ -28,5 +28,9 @@ touching the unattended build, `Settings.UNATTENDED` included.
   `the theme follows light and dark and goes back to system`. Same in `packages/screenshots/flows/`.
 - `relative-dates` turns relative dates back on first when a failed run left them off. A failed
   `appearance` run can leave the theme changed, restore it by hand before the next run.
+- `quick-action` is iOS only, Android has no quick actions. It opens the converter quick action
+  from the app icon in the App Library, `scripts/terminate-app.mjs` closes the app first for the
+  cold start. Springboard steps go after a `launch-app` of `com.apple.springboard`, and a home
+  press before the swipe to the library, the home button alone can land on the library already.
 - The donate flow checks the four mock amounts and the lowest and highest price only, a purchase
   needs a store account. Appearance only switches the theme, the colors are checked by eye.
