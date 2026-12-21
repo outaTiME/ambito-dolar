@@ -31,7 +31,7 @@
     "client:run:android": "yarn workspace @ambito-dolar/client run android",
     "client:run:ios": "yarn workspace @ambito-dolar/client run ios",
     "client:prebuild": "yarn workspace @ambito-dolar/client exec expo prebuild",
-    "client:build": "yarn workspace @ambito-dolar/client exec eas build --clear-cache",
+    "client:build": "yarn workspace @ambito-dolar/client exec eas build --clear-cache --non-interactive",
     "client:check": "yarn workspace @ambito-dolar/client run check",
     "client:build:unattended": "yarn workspace @ambito-dolar/client run build:unattended",
     "client:e2e": "yarn workspace @ambito-dolar/client run e2e",
