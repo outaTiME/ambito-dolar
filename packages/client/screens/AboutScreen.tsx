@@ -17,18 +17,17 @@ import Helper from '@/utilities/Helper';
 
 // social links
 const TWITTER_DEEP_LINK = 'twitter://user?screen_name=AmbitoDolar';
-const TWITTER_WEB_URL = 'https://twitter.com/AmbitoDolar';
+const TWITTER_WEB_URL = 'https://x.com/AmbitoDolar';
 const TELEGRAM_DEEP_LINK = 'tg://resolve?domain=AmbitoDolar';
-const TELEGRAM_WEB_URL = 'https://telegram.me/AmbitoDolar';
+const TELEGRAM_WEB_URL = 'https://t.me/AmbitoDolar';
 const INSTAGRAM_DEEP_LINK = 'instagram://user?username=ambitodolar';
 const INSTAGRAM_WEB_URL = 'https://instagram.com/ambitodolar';
 const FACEBOOK_DEEP_LINK = `fb://${
   Platform.OS === 'ios' ? 'page?id=' : 'page/'
 }116047123558432`;
-const FACEBOOK_WEB_URL = 'https://facebook.com/pg/AmbitoDolar';
-const REDDIT_URI = 'www.reddit.com/r/AmbitoDolar';
-const REDDIT_DEEP_LINK = `reddit://${REDDIT_URI}`;
-const REDDIT_WEB_URL = `https://${REDDIT_URI}`;
+const FACEBOOK_WEB_URL = 'https://fb.me/AmbitoDolar';
+const REDDIT_DEEP_LINK = 'reddit://www.reddit.com/r/AmbitoDolar';
+const REDDIT_WEB_URL = 'https://reddit.com/r/AmbitoDolar';
 const IVORY_DEEP_LINK = `ivory:///user_profile/AmbitoDolar@mastodon.social`;
 const MASTODON_URI = 'mastodon.social/@AmbitoDolar';
 // https://github.com/mastodon/mastodon-ios/blob/develop/Mastodon/Info.plist#L28
@@ -38,7 +37,7 @@ const BLUESKY_URI = 'profile/ambitodolar.bsky.social';
 const BLUESKY_DEEP_LINK = `bluesky://${BLUESKY_URI}`;
 const BLUESKY_WEB_URL = `https://bsky.app/${BLUESKY_URI}`;
 const THREADS_DEEP_LINK = 'barcelona://user?username=ambitodolar';
-const THREADS_WEB_URL = 'https://www.threads.net/@ambitodolar';
+const THREADS_WEB_URL = 'https://threads.com/@ambitodolar';
 const GITHUB_URI = 'github.com/outaTiME/ambito-dolar';
 const GITHUB_DEEP_LINK = `github://${GITHUB_URI}`;
 const GITHUB_WEB_URL = `https://${GITHUB_URI}`;
