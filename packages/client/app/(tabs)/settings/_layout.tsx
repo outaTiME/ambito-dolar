@@ -6,6 +6,10 @@ import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 
+export const unstable_settings = {
+  anchor: 'index',
+};
+
 export default function SettingsStackLayout() {
   const { theme, fonts } = Helper.useTheme();
   return (
