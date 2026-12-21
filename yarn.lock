@@ -24,13 +24,13 @@ __metadata:
   resolution: "@ambito-dolar/backend@workspace:packages/backend"
   dependencies:
     "@ambito-dolar/core": "workspace:^"
-    "@aws-sdk/client-dynamodb": "npm:^3.1194.0"
-    "@aws-sdk/client-s3": "npm:^3.1194.0"
-    "@aws-sdk/client-sns": "npm:^3.1194.0"
-    "@aws-sdk/lib-dynamodb": "npm:^3.1194.0"
+    "@aws-sdk/client-dynamodb": "npm:^3.1195.0"
+    "@aws-sdk/client-s3": "npm:^3.1195.0"
+    "@aws-sdk/client-sns": "npm:^3.1195.0"
+    "@aws-sdk/lib-dynamodb": "npm:^3.1195.0"
     "@aws-sdk/util-dynamodb": "npm:^3.996.11"
     "@instantdb/admin": "npm:^1.0.67"
-    "@sentry/aws-serverless": "npm:^11.28.0"
+    "@sentry/aws-serverless": "npm:^11.29.0"
     "@shelf/dynamodb-parallel-scan": "npm:^4.0.0"
     "@sparticuz/chromium": "npm:~158.0.1"
     chrono-node: "npm:^2.10.3"
@@ -61,7 +61,7 @@ __metadata:
     "@react-native-vector-icons/material-design-icons": "npm:^14.0.2"
     "@react-native-vector-icons/material-icons": "npm:^14.0.2"
     "@reduxjs/toolkit": "npm:^2.16.0"
-    "@sentry/react-native": "npm:^8.40.1"
+    "@sentry/react-native": "npm:^8.40.2"
     "@shopify/flash-list": "npm:^2.3.3"
     "@swmansion/argent": "npm:^0.39.0"
     "@types/react": "npm:19.3.0"
@@ -144,7 +144,7 @@ __metadata:
     "@astrojs/sitemap": "npm:^3.7.8"
     "@iconify-json/fa6-brands": "npm:^1.2.6"
     "@iconify-json/fa6-solid": "npm:^1.2.4"
-    astro: "npm:^7.5.2"
+    astro: "npm:^7.5.3"
     astro-icon: "npm:^1.2.0"
   languageName: unknown
   linkType: soft
@@ -464,31 +464,31 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@astrojs/internal-helpers@npm:^0.14.0":
-  version: 0.14.0
-  resolution: "@astrojs/internal-helpers@npm:0.14.0"
+"@astrojs/internal-helpers@npm:^0.14.1":
+  version: 0.14.1
+  resolution: "@astrojs/internal-helpers@npm:0.14.1"
   dependencies:
     "@types/hast": "npm:^3.0.5"
     "@types/mdast": "npm:^4.0.4"
     picomatch: "npm:^4.0.7"
     retext-smartypants: "npm:^6.2.0"
-    shiki: "npm:^4.6.0"
+    shiki: "npm:^4.6.1"
     smol-toml: "npm:^1.9.1"
     unified: "npm:^11.0.5"
     yaml: "npm:^2.9.1"
-  checksum: 10/7818af2c5f494a2f6c2fbf9de0ffbf79514624434594453956bae9bfc9f0b086321657cded6edf1004aa0d0d248c3cd4d34ac46601329f5276806cf9f90fceca
+  checksum: 10/261eb073baaa29c4c0373ba17e8b605587e1c2eab749a5480e51b31d94fa8fe4f6cabb8b7ca19f68a8a0991b6abec253ec24077632937ecdf4765ec636aa071b
   languageName: node
   linkType: hard
 
-"@astrojs/markdown-satteri@npm:^0.5.0":
-  version: 0.5.0
-  resolution: "@astrojs/markdown-satteri@npm:0.5.0"
+"@astrojs/markdown-satteri@npm:^0.5.1":
+  version: 0.5.1
+  resolution: "@astrojs/markdown-satteri@npm:0.5.1"
   dependencies:
-    "@astrojs/internal-helpers": "npm:^0.14.0"
+    "@astrojs/internal-helpers": "npm:^0.14.1"
     "@astrojs/prism": "npm:^4.1.2"
     github-slugger: "npm:^2.0.0"
     satteri: "npm:^0.11.7"
-  checksum: 10/19d60ff2850dcf1d3945194eb985ace778b6ebf424712a5a80fd886245a4a1dcae9014a43c8eee0539c744b3cbdb6cf99b2037d93418eae2fecf518548ca6602
+  checksum: 10/b7a03d307585b1edc7d4355de73aef7cacfdf1b60d23f638e583798f5fdd6013c516790c7ef552787eda8244a38f0f4fc1ff56626e2b4ce42eea81b9a2f64920
   languageName: node
   linkType: hard
 
@@ -501,13 +501,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@astrojs/runtime@npm:^0.1.4":
-  version: 0.1.4
-  resolution: "@astrojs/runtime@npm:0.1.4"
+"@astrojs/runtime@npm:^0.1.5":
+  version: 0.1.5
+  resolution: "@astrojs/runtime@npm:0.1.5"
   dependencies:
     "@oslojs/encoding": "npm:^1.1.0"
     clsx: "npm:^2.1.1"
-  checksum: 10/c110292dda2c6857cf73eceaa7e00e213940ead745b7b031186ee93679859c1f9ca67f9e40a33f509101010e8c848f333b41632d1d673c5fa465662877bfaad9
+  checksum: 10/18f1610d2a2c8a14fca31b998dacbb23aa71e6436e198a8203e59888f181281fbb533f21d0d343f05ffcf12706a7f7c9a6353ebb0a9de44ea60abacd9110e9d1
   languageName: node
   linkType: hard
 
@@ -533,22 +533,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@astrojs/vite-plugin-astro@npm:^0.1.6":
-  version: 0.1.6
-  resolution: "@astrojs/vite-plugin-astro@npm:0.1.6"
+"@astrojs/vite-plugin-astro@npm:^0.1.8":
+  version: 0.1.8
+  resolution: "@astrojs/vite-plugin-astro@npm:0.1.8"
   dependencies:
     "@astrojs/compiler-rs": "npm:^0.6.0"
-    "@astrojs/internal-helpers": "npm:^0.14.0"
-    "@astrojs/runtime": "npm:^0.1.4"
+    "@astrojs/internal-helpers": "npm:^0.14.1"
+    "@astrojs/runtime": "npm:^0.1.5"
     common-ancestor-path: "npm:^2.0.0"
     devalue: "npm:^6.0.4"
     magic-string: "npm:^1.4.5"
-    rolldown: "npm:~1.4.0"
+    rolldown: "npm:~1.5.0"
     smol-toml: "npm:^1.9.1"
     zod: "npm:^4.6.7"
   peerDependencies:
     vite: ^8.3.3
-  checksum: 10/4c484e92fd2dfc1a43b4998647685a6264afbc0c2ff665ecbfb8d8952c1cf6fcbb661d7bed5f71adb322a95efa2bf572b40e6c2e2af7ff3a1685878472ff5d1e
+  checksum: 10/38771ed045bfeeaf7ce89b148d8ec734d66a24966b8751417b593d48d2037b241678c0f5f42a1cbeffc91b3a0244d35618ba8b86d1bd7dc9ff14885bffb370cd
   languageName: node
   linkType: hard
 
@@ -565,9 +565,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/client-dynamodb@npm:^3.1194.0":
-  version: 3.1194.0
-  resolution: "@aws-sdk/client-dynamodb@npm:3.1194.0"
+"@aws-sdk/client-dynamodb@npm:^3.1195.0":
+  version: 3.1195.0
+  resolution: "@aws-sdk/client-dynamodb@npm:3.1195.0"
   dependencies:
     "@aws-sdk/core": "npm:^3.982.2"
     "@aws-sdk/credential-provider-node": "npm:^3.973.2"
@@ -579,7 +579,7 @@ __metadata:
     "@smithy/node-http-handler": "npm:^4.14.2"
     "@smithy/types": "npm:^4.21.0"
     tslib: "npm:^2.6.2"
-  checksum: 10/bfa856821a63bcec132ffe38983a77fc1647aba64222467a93bef31f0a87d777aaf060c16954b789e3ffe6486e4a9ad6a5dbbcda16be028c4d89c2940f542836
+  checksum: 10/48a4b13acda7194ddecd6dee9f82e1f70e94ff5b2d99bbfa0b697bd8ccf3bbf823c0d35801817623a15ce335468f57aefcb32a38251b9553510e6b4c23d72d0f
   languageName: node
   linkType: hard
 
@@ -599,9 +599,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/client-s3@npm:^3.1194.0":
-  version: 3.1194.0
-  resolution: "@aws-sdk/client-s3@npm:3.1194.0"
+"@aws-sdk/client-s3@npm:^3.1195.0":
+  version: 3.1195.0
+  resolution: "@aws-sdk/client-s3@npm:3.1195.0"
   dependencies:
     "@aws-sdk/checksums": "npm:^3.1003.0"
     "@aws-sdk/core": "npm:^3.982.2"
@@ -614,13 +614,13 @@ __metadata:
     "@smithy/node-http-handler": "npm:^4.14.2"
     "@smithy/types": "npm:^4.21.0"
     tslib: "npm:^2.6.2"
-  checksum: 10/36219e19c6604ab3da068bcb2477ed7c10da7e7cb7bfd3dd8bead4711794184f114c8db65f349fd35a23d6581bc048ecbb6f2961f0e9ead6bf5036b913bb6ace
+  checksum: 10/8f13ed898765447ad3fa257a583202d9e21a785f7e3535933c4af4b45f47f5f8a8f21e9ee554981379b2e8c36dda5a75b2a1db274818c98129bd9e42cf7cbf61
   languageName: node
   linkType: hard
 
-"@aws-sdk/client-sns@npm:^3.1194.0":
-  version: 3.1194.0
-  resolution: "@aws-sdk/client-sns@npm:3.1194.0"
+"@aws-sdk/client-sns@npm:^3.1195.0":
+  version: 3.1195.0
+  resolution: "@aws-sdk/client-sns@npm:3.1195.0"
   dependencies:
     "@aws-sdk/core": "npm:^3.982.2"
     "@aws-sdk/credential-provider-node": "npm:^3.973.2"
@@ -630,7 +630,7 @@ __metadata:
     "@smithy/node-http-handler": "npm:^4.14.2"
     "@smithy/types": "npm:^4.21.0"
     tslib: "npm:^2.6.2"
-  checksum: 10/7da0325cf19d0a714e9ce4b6c74d7ce54706fb6a53142d73ab6a5fd1553e92ae953c76e41c35f8a4acdff246bf8f6130ae5de323c644dcb64b68418a60488d53
+  checksum: 10/f76c9e0f8d4f002752f5d90f48fc36ed74f3cd5adf29788502e4d759b284161de8ce927749a8fe762e9e5389e50768c56115d8d96a448d1e3ab3167ea6c5e865
   languageName: node
   linkType: hard
 
@@ -797,17 +797,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aws-sdk/lib-dynamodb@npm:^3.1194.0":
-  version: 3.1194.0
-  resolution: "@aws-sdk/lib-dynamodb@npm:3.1194.0"
+"@aws-sdk/lib-dynamodb@npm:^3.1195.0":
+  version: 3.1195.0
+  resolution: "@aws-sdk/lib-dynamodb@npm:3.1195.0"
   dependencies:
-    "@aws-sdk/client-dynamodb": "npm:^3.1194.0"
+    "@aws-sdk/client-dynamodb": "npm:^3.1195.0"
     "@aws-sdk/core": "npm:^3.982.2"
     "@aws-sdk/util-dynamodb": "npm:^3.996.11"
     "@smithy/core": "npm:^3.43.2"
     "@smithy/types": "npm:^4.21.0"
     tslib: "npm:^2.6.2"
-  checksum: 10/ae458adb43594edf646ded0a078b8d39de7bc5678528f7356a50db45d0676af1e5e2e42d8914243bd2d52d89c301a056fd7e3b3a16fb77d14bc1451299ee121d
+  checksum: 10/5935f6cdac1ad8f9d55ecd50b2a74e08163fe941b84f401dea729abc00c536546b6159362649cf488649fbd7449845d0fbefebb5a907f802a7789e2cfbbc2cdd
   languageName: node
   linkType: hard
 
@@ -5670,19 +5670,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/aws-serverless@npm:^11.28.0":
-  version: 11.28.0
-  resolution: "@sentry/aws-serverless@npm:11.28.0"
+"@sentry/aws-serverless@npm:^11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/aws-serverless@npm:11.29.0"
   dependencies:
     "@sentry/conventions": "npm:^0.38.0"
-    "@sentry/core": "npm:11.28.0"
-    "@sentry/node": "npm:11.28.0"
-    "@sentry/server-runtime-injection": "npm:11.28.0"
-    "@sentry/server-utils": "npm:11.28.0"
+    "@sentry/core": "npm:11.29.0"
+    "@sentry/node": "npm:11.29.0"
+    "@sentry/server-runtime-injection": "npm:11.29.0"
+    "@sentry/server-utils": "npm:11.29.0"
     "@types/aws-lambda": "npm:^8.10.164"
   bin:
     sentry-aws-serverless: bin/cli.mjs
-  checksum: 10/60ae5b0eb453fde65d87c207a22a88672678ba70bda34494633e02d097ab80b992bb7c0c81920570b3bdd61d3b225d9aab927971918cc804a087e622d687f302
+  checksum: 10/9d15d9c4281a6a35f4c0ce194f909f4a6a81791cc614466d6be33d100e73b4d76f4e79e06d572caa5ad3cd2287f4efa71f04daad93b0b7e0a3c7003872c44f30
   languageName: node
   linkType: hard
 
@@ -5733,11 +5733,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/bundler-plugins@npm:11.28.0":
-  version: 11.28.0
-  resolution: "@sentry/bundler-plugins@npm:11.28.0"
+"@sentry/bundler-plugins@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/bundler-plugins@npm:11.29.0"
   dependencies:
-    "@sentry/core": "npm:11.28.0"
+    "@sentry/core": "npm:11.29.0"
     glob: "npm:^14.0.6"
     magic-string: "npm:~0.30.8 || ^1.0.0"
     oxc-parser: "npm:^0.152.0"
@@ -5750,7 +5750,7 @@ __metadata:
       optional: true
     webpack:
       optional: true
-  checksum: 10/489612b957cb6e73465ccf31a33d1213418c5d1f8ca0265d78ddf3a37bab8bd0796c1ac224a38843eefbdb3397499ac564bcf84286a11027348b874bd29b2568
+  checksum: 10/a589faaf8179be16d823c66bead05811954f1142a234fc9aa3c3c98e298b871c68eff31351e107ecf4a97b99ec80c5e9c333f577ec2493ac5d7e93d2a85ec1a4
   languageName: node
   linkType: hard
 
@@ -5977,18 +5977,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/core@npm:11.28.0":
-  version: 11.28.0
-  resolution: "@sentry/core@npm:11.28.0"
+"@sentry/core@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/core@npm:11.29.0"
   dependencies:
     "@sentry/conventions": "npm:^0.38.0"
-  checksum: 10/047d7214aafe0b9693d5f9d8e64239b71e659b34c40258d2c927a3f11247bb7fd4de8fd223b5c5e0ab951cd21058f377082f4cefe8835806e757f818b96e7de3
+  checksum: 10/c7d8dd92697b7059825cf17effb86f96530c964c1153a479fcf6ec20fdeaafa17d03dbdd8280c9ffcc5450210f4dbd4952aaf1b628ed2a2277d9d0d123b620ee
   languageName: node
   linkType: hard
 
-"@sentry/expo-upload-sourcemaps@npm:8.40.1":
-  version: 8.40.1
-  resolution: "@sentry/expo-upload-sourcemaps@npm:8.40.1"
+"@sentry/expo-upload-sourcemaps@npm:8.40.2":
+  version: 8.40.2
+  resolution: "@sentry/expo-upload-sourcemaps@npm:8.40.2"
   dependencies:
     "@sentry/cli": "npm:3.8.2"
     sentry: "npm:^4.8.0"
@@ -6005,7 +6005,7 @@ __metadata:
       optional: true
   bin:
     expo-upload-sourcemaps: cli.js
-  checksum: 10/537c112e1166d159930a6c1471371ef0bc776f00fefc7706ac6a976f71cc990a5028fd8ebcc8b610b58a40211ac3a3610238d299124f0985a1f4698c92668c7c
+  checksum: 10/cbde1e90f785d36fb02aae332ffe3e752ffe33d3b9edcd6ff4952b03d3e6e72d1c634cee68348c3f81a95a3b3b0300a114ca545c52417a8286cd6ff88cd51739
   languageName: node
   linkType: hard
 
@@ -6018,42 +6018,42 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/node@npm:11.28.0":
-  version: 11.28.0
-  resolution: "@sentry/node@npm:11.28.0"
+"@sentry/node@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/node@npm:11.29.0"
   dependencies:
     "@opentelemetry/api": "npm:^1.9.1"
-    "@sentry/bundler-plugins": "npm:11.28.0"
+    "@sentry/bundler-plugins": "npm:11.29.0"
     "@sentry/conventions": "npm:^0.38.0"
-    "@sentry/core": "npm:11.28.0"
-    "@sentry/opentelemetry": "npm:11.28.0"
-    "@sentry/server-runtime-injection": "npm:11.28.0"
-    "@sentry/server-utils": "npm:11.28.0"
-  checksum: 10/a6d622104b935ff3d9ed455020c92ec3e38d4a8179e9c35ddd66a760a06bf55f348b82de620ad113c10316ac2182f90bf8e3ce93e80535396bed21acf227b804
+    "@sentry/core": "npm:11.29.0"
+    "@sentry/opentelemetry": "npm:11.29.0"
+    "@sentry/server-runtime-injection": "npm:11.29.0"
+    "@sentry/server-utils": "npm:11.29.0"
+  checksum: 10/8e3e9f19a44dc308d3adb4caa37e6049d24b8aa7d18250c682d700e68e21ad1e3b533e0ef66973dba7d9cde23ec33a29a5ee0ed8a5f28de32181520f5e68920f
   languageName: node
   linkType: hard
 
-"@sentry/opentelemetry@npm:11.28.0":
-  version: 11.28.0
-  resolution: "@sentry/opentelemetry@npm:11.28.0"
+"@sentry/opentelemetry@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/opentelemetry@npm:11.29.0"
   dependencies:
     "@sentry/conventions": "npm:^0.38.0"
-    "@sentry/core": "npm:11.28.0"
+    "@sentry/core": "npm:11.29.0"
   peerDependencies:
     "@opentelemetry/api": ^1.9.0
-  checksum: 10/5b775e8c537f73629f16e59d16b5fcfebba880a015561135f571beeab184e62f123441f5b69cd21c987fbfacababe99d903188b20e7cfac9947c6921a51a4a6d
+  checksum: 10/1afceceab998ee56d1a576fe60df8a473c25dade2f867e8516c4c1f21e0052c47b0036352ee660a2a7fb498f2ce541edbe794be86b5aec10d97595fbaa5c303f
   languageName: node
   linkType: hard
 
-"@sentry/react-native@npm:^8.40.1":
-  version: 8.40.1
-  resolution: "@sentry/react-native@npm:8.40.1"
+"@sentry/react-native@npm:^8.40.2":
+  version: 8.40.2
+  resolution: "@sentry/react-native@npm:8.40.2"
   dependencies:
     "@sentry/browser": "npm:10.78.2"
     "@sentry/bundler-plugins": "npm:10.78.2"
     "@sentry/cli": "npm:3.8.2"
     "@sentry/core": "npm:10.78.2"
-    "@sentry/expo-upload-sourcemaps": "npm:8.40.1"
+    "@sentry/expo-upload-sourcemaps": "npm:8.40.2"
     "@sentry/react": "npm:10.78.2"
     sentry: "npm:^4.8.0"
   peerDependencies:
@@ -6110,7 +6110,7 @@ __metadata:
     sentry-eas-build-on-error: scripts/eas-build-hook.js
     sentry-eas-build-on-success: scripts/eas-build-hook.js
     sentry-expo-upload-sourcemaps: scripts/expo-upload-sourcemaps.js
-  checksum: 10/b0aa9358a958b9aa249241fe333f335d60c50b4ecef41d44cac918bdae618a6cf440ab02e5c803758081375e4d2416b9640c24d3ed718a21af7552f61c59811c
+  checksum: 10/90ff6990df7d50ddfea98cc0844a5ad3a532203b97a7315e5454d9c3985ea9ff7ec96da533558f32ec3e657ed5ff1fa0199de5e1e0d8a38ac0c506894157b8cb
   languageName: node
   linkType: hard
 
@@ -6147,24 +6147,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/server-runtime-injection@npm:11.28.0":
-  version: 11.28.0
-  resolution: "@sentry/server-runtime-injection@npm:11.28.0"
+"@sentry/server-runtime-injection@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/server-runtime-injection@npm:11.29.0"
   dependencies:
-    "@sentry/core": "npm:11.28.0"
-    "@sentry/server-utils": "npm:11.28.0"
-  checksum: 10/abb3c2f45a11b10b5e3ca6425180473d5e923d9e78b16ad69013278f7360a2b91361766a19f0ce222a225874de41884558f84f48904d33faf0d3bc7873dab128
+    "@sentry/core": "npm:11.29.0"
+    "@sentry/server-utils": "npm:11.29.0"
+  checksum: 10/4a63666f7098f05e71c7b526ce34feb9e22401f7561c51d088a78a4ba5368e245fd5a0eb617c07f65c8023bd119747ffebb76a225a2acec02cde0652c0fa0aac
   languageName: node
   linkType: hard
 
-"@sentry/server-utils@npm:11.28.0":
-  version: 11.28.0
-  resolution: "@sentry/server-utils@npm:11.28.0"
+"@sentry/server-utils@npm:11.29.0":
+  version: 11.29.0
+  resolution: "@sentry/server-utils@npm:11.29.0"
   dependencies:
     "@opentelemetry/api": "npm:^1.9.1"
     "@sentry/conventions": "npm:^0.38.0"
-    "@sentry/core": "npm:11.28.0"
-  checksum: 10/b5d01f29fe04c8ce6beb2169f50b95bec02ba2a489b494e79bcd74f72983e40d36cbcc436bbb77e4a74792ff4c7491856b97967a67b4c104e3204ab6da208335
+    "@sentry/core": "npm:11.29.0"
+  checksum: 10/6af72733e9b40f8a91ad497b1b4efa63547080ee7d1e385f5a116d134b6834630073c25bd55b0e35312a3fc069357b895f0b84e5b1ee1ca69a94f34ade98f572
   languageName: node
   linkType: hard
 
@@ -7595,16 +7595,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"astro@npm:^7.5.2":
-  version: 7.5.2
-  resolution: "astro@npm:7.5.2"
+"astro@npm:^7.5.3":
+  version: 7.5.3
+  resolution: "astro@npm:7.5.3"
   dependencies:
     "@astrojs/compiler-rs": "npm:^0.6.0"
-    "@astrojs/internal-helpers": "npm:^0.14.0"
-    "@astrojs/markdown-satteri": "npm:^0.5.0"
-    "@astrojs/runtime": "npm:^0.1.4"
+    "@astrojs/internal-helpers": "npm:^0.14.1"
+    "@astrojs/markdown-satteri": "npm:^0.5.1"
+    "@astrojs/runtime": "npm:^0.1.5"
     "@astrojs/telemetry": "npm:^3.4.2"
-    "@astrojs/vite-plugin-astro": "npm:^0.1.6"
+    "@astrojs/vite-plugin-astro": "npm:^0.1.8"
     "@capsizecss/unpack": "npm:^4.0.1"
     "@clack/prompts": "npm:^1.9.0"
     "@oslojs/encoding": "npm:^1.1.0"
@@ -7662,7 +7662,7 @@ __metadata:
       optional: true
   bin:
     astro: ./bin/astro.mjs
-  checksum: 10/c4e88fca759ae47a4236c47b92e89cbb85782c40678bc6e228992c97324e0b476235e79589d46f8428a1c9c6d43edc661a0e33ce6e2e46940f6580315b1eee65
+  checksum: 10/76fc7b984e8e7da7c9cb7b56426e667ad915b595b7afa597992ba469dea1c5d7da070b648b169bd02306ddf321a122b8154ec90a880e82234840d999631a3b1f
   languageName: node
   linkType: hard
 
@@ -17538,7 +17538,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"shiki@npm:^4.6.0, shiki@npm:^4.6.1":
+"shiki@npm:^4.6.1":
   version: 4.6.1
   resolution: "shiki@npm:4.6.1"
   dependencies:
