@@ -10702,7 +10702,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"expo-quick-actions@npm:^6.0.2":
+"expo-quick-actions@npm:6.0.2":
   version: 6.0.2
   resolution: "expo-quick-actions@npm:6.0.2"
   dependencies:
@@ -10712,6 +10712,19 @@ __metadata:
   peerDependencies:
     expo: "*"
   checksum: 10/292c40a6cd93ef159665bf72aa8f15cf139a66c1cb0c91bac4c64de81b38557eb0ad75da16d8a08329c7a7a0e6193005c4e747247a7abf8fa000e81420b91e7b
+  languageName: node
+  linkType: hard
+
+"expo-quick-actions@patch:expo-quick-actions@npm%3A6.0.2#~/.yarn/patches/expo-quick-actions-npm-6.0.2-33ff8359b1.patch":
+  version: 6.0.2
+  resolution: "expo-quick-actions@patch:expo-quick-actions@npm%3A6.0.2#~/.yarn/patches/expo-quick-actions-npm-6.0.2-33ff8359b1.patch::version=6.0.2&hash=21ea92"
+  dependencies:
+    "@expo/image-utils": "npm:^0.8.7"
+    schema-utils: "npm:^4.3.2"
+    sf-symbols-typescript: "npm:^2.1.0"
+  peerDependencies:
+    expo: "*"
+  checksum: 10/b418b1fd7bf70daa2b67fa67531d18f3eb3c6092c13d147851d2098fcb6b370899d9fcbdf3ec246a57b592f0e8c67d1f89038cefe3a3e268d3bd3e4964fdd930
   languageName: node
   linkType: hard
 

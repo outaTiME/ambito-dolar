@@ -53,6 +53,7 @@
     "node": "22"
   },
   "resolutions": {
+    "expo-quick-actions": "patch:expo-quick-actions@npm%3A6.0.2#~/.yarn/patches/expo-quick-actions-npm-6.0.2-33ff8359b1.patch",
     "react-native-screens": "patch:react-native-screens@npm%3A4.31.0#~/.yarn/patches/react-native-screens-npm-4.31.0-c66881c383.patch"
   }
 }

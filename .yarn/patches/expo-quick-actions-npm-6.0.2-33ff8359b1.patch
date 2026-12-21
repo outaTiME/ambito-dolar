@@ -1,0 +1,53 @@
+diff --git a/ios/AppDelegate.swift b/ios/AppDelegate.swift
+index 37558e006b606eae26e2e5be6e44afee93590547..1441d3abe7e4ca1cd1136703ab2248d6c0d0ec1a 100644
+--- a/ios/AppDelegate.swift
++++ b/ios/AppDelegate.swift
+@@ -17,7 +17,13 @@ public class ExpoQuickActionsAppDelegate: ExpoAppDelegateSubscriber {
+   }
+ 
+   public func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+-    NotificationCenter.default.post(name: Notification.Name(onQuickAction), object: shortcutItem)
++    if isObservingQuickActions {
++      NotificationCenter.default.post(name: Notification.Name(onQuickAction), object: shortcutItem)
++    } else if shortcutItem.type != initialAction?.type {
++      // JS isn't listening yet; the module emits this once observing starts.
++      // A cold launch also calls this with the launch item, which JS already gets as `initial`.
++      pendingAction = shortcutItem
++    }
+     completionHandler(true)
+   }
+ }
+diff --git a/ios/ExpoQuickActionsModule.swift b/ios/ExpoQuickActionsModule.swift
+index 252da492ce374eef886d574a2c38af242de6d6c3..70d7e2b2bdddde47b9de55ae8b03840541766202 100644
+--- a/ios/ExpoQuickActionsModule.swift
++++ b/ios/ExpoQuickActionsModule.swift
+@@ -72,6 +72,9 @@ func toActionObject(item: UIApplicationShortcutItem?) -> ActionObject? {
+ }
+ 
+ var initialAction: UIApplicationShortcutItem?
++// Latest action received while JS was not observing; emitted once observing starts.
++var pendingAction: UIApplicationShortcutItem?
++var isObservingQuickActions = false
+ 
+ public class ExpoQuickActionsModule: Module {
+     
+@@ -109,9 +112,19 @@ public class ExpoQuickActionsModule: Module {
+                 name: Notification.Name(onQuickAction),
+                 object: nil
+             )
++            isObservingQuickActions = true
++            // Actions are received on the main thread, so flush there.
++            DispatchQueue.main.async {
++                guard isObservingQuickActions, let item = pendingAction else { return }
++                pendingAction = nil
++                if let action = toActionObject(item: item) {
++                    self.sendEvent(onQuickAction, action.toDictionary())
++                }
++            }
+         }
+         
+         OnStopObserving {
++            isObservingQuickActions = false
+             NotificationCenter.default.removeObserver(
+                 self,
+                 name: Notification.Name(onQuickAction),
