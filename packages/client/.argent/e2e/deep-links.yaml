@@ -19,6 +19,54 @@ steps:
   - assert:
       visible:
         text: filtro
+  - echo: a link to the donation modal leaves the user on the rates, only the app decides when to ask
+  - tool: open-url
+    args:
+      url: ambito-dolar://donate
+  - await:
+      idle: true
+  - assert:
+      hidden:
+        text: acompañá
+  - assert:
+      visible:
+        text: filtro
+  - echo: a link to the order screen opens the customize modal, its Done closes it
+  - tool: open-url
+    args:
+      url: ambito-dolar://customize-rates/order
+  - await:
+      visible:
+        text: Listo
+      timeout: 10000
+  - tap:
+      text: Listo
+  - await:
+      visible:
+        text: filtro
+  - echo: a link to another detail with a query replaces the open one, a single back reaches the list
+  - tool: open-url
+    args:
+      url: ambito-dolar://rates/informal
+  - await:
+      visible:
+        id: BackButton
+      timeout: 10000
+  - tool: open-url
+    args:
+      url: ambito-dolar://rates/oficial?x=1
+  - await:
+      visible:
+        role: heading
+        text: Oficial
+      timeout: 10000
+  - await:
+      idle: true
+  - tap:
+      id: BackButton
+  - await:
+      visible:
+        text: filtro
   - echo: an unknown notification type opens the notifications list with back to the settings
   - tool: open-url
     args:

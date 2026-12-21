@@ -29,6 +29,9 @@ bypass.
   only decides when, and waits for valid rates: the initial screen mounts no navigator, `navigate`
   would spend `donationShownDay` on a route that never mounts. The route owns the purchase and the
   dismiss accounting. Native, so it follows a fold or a resize and Android back closes it.
+- A link to `donate` goes to the root in `packages/client/app/+native-intent.ts`, the modal opens
+  from `withAppDonation` only: a link would skip its checks and its close would count as a dismiss.
+  `settings/donate`, the Donar screen, passes.
 - The forced open is a one shot trigger and it is spent where the modal is shown, never where it is
   dismissed: on mount in the route. A trigger left armed reopens the modal on the next dependency
   change, which reads as the modal reopening at random.

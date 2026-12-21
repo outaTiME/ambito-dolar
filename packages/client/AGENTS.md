@@ -64,6 +64,17 @@ Store description and the "What's New" entry follow `packages/client/docs/store-
 store screenshot flows in `packages/screenshots/flows/` reach screens by tab and row names, a
 rename breaks them, see `docs/store-screenshots.md`.
 
+## Store submit
+
+`yarn client:build --platform all --auto-submit` submits each build with the submit profile of the
+same name in `eas.json`, only `production` exists: iOS to TestFlight, Android as a draft on the
+production track, rollout by hand. On the production track a submit profile without `releaseStatus`
+defaults to `completed`, a full rollout. The App Store Connect key and the Play service account stay
+on EAS servers, never commit them. The script runs `--non-interactive` so the build takes the
+credentials stored on EAS and never logs in to Apple, whose login fails at random
+(expo/eas-cli#2651) and asks for the team. `--non-interactive` needs `--platform`. Renewing a
+certificate or profile is `yarn workspace @ambito-dolar/client exec eas credentials`.
+
 ## Adaptive layout
 
 Read `packages/client/docs/adaptive-layout.md` before touching `ContentView`, `useContentLayout`,
@@ -170,6 +181,10 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
   stack a second `(tabs)`, and redirects to `/rates` when nothing is below (launch, rates
   cleared). Both run with `animation: 'none'` in `RootLayout.tsx`, a slide shows a blank
   screen. `+not-found` is never tracked, `useNavigationTrackingRouter` skips its dev warn.
+- **A link never opens a modal it cannot close.** `packages/client/app/+native-intent.ts`
+  redirects `donate`, a cold start `customize-` modal and `customize-rates/order`, the reason
+  next to each rule. `(modals)` has no anchor on purpose, one would put the rates list under
+  `customize-markets`.
 - **`SplashScreen` comes from `expo-splash-screen`, never from `expo-router`.** The router ships its own wrapper marked `@hidden`.
 - Helpers: `goToX` (nav), `dismissToX` (pops to a route already open), `goBack` (guarded).
 - **A new route goes into `SCREENS` in `packages/client/hooks/app/useNavigationTrackingRouter.ts`**,
