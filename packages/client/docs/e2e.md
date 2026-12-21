@@ -32,5 +32,8 @@ touching the unattended build, `Settings.UNATTENDED` included.
   from the app icon in the App Library, `scripts/terminate-app.mjs` closes the app first for the
   cold start. Springboard steps go after a `launch-app` of `com.apple.springboard`, and a home
   press before the swipe to the library, the home button alone can land on the library already.
+- `deep-links` opens `ambito-dolar://` links with the app running: an unknown one, a notification
+  type that does not exist, the root and the converter over the customize modal. It runs on iOS
+  only until it is tried on Android.
 - The donate flow checks the four mock amounts and the lowest and highest price only, a purchase
   needs a store account. Appearance only switches the theme, the colors are checked by eye.

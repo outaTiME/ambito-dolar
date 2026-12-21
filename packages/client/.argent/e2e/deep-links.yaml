@@ -1,0 +1,81 @@
+version: 3
+requires:
+  platform: ios
+steps:
+  - echo: links with the app open, never the router error screen nor a second tab stack
+  - launch: im.outa.AmbitoDolar
+  - await:
+      visible:
+        text: Oficial
+      timeout: 30000
+  - await:
+      idle: true
+  - echo: an unknown link leaves the user on the rates
+  - tool: open-url
+    args:
+      url: ambito-dolar://donation
+  - await:
+      idle: true
+  - assert:
+      visible:
+        text: filtro
+  - echo: an unknown notification type opens the notifications list with back to the settings
+  - tool: open-url
+    args:
+      url: ambito-dolar://settings/notifications/foo
+  - await:
+      visible:
+        text: Cierre de jornada
+      timeout: 10000
+  - await:
+      idle: true
+  - tap:
+      id: BackButton
+  - await:
+      visible:
+        text: Fechas relativas
+  - echo: a link to the root keeps the screen open
+  - tool: open-url
+    args:
+      url: ambito-dolar://
+  - await:
+      idle: true
+  - assert:
+      visible:
+        text: Fechas relativas
+  - echo: a link over the customize modal closes it, no keyboard and no back button under the converter
+  - tap:
+      text: Cotizaciones
+      role: button
+  - await:
+      visible:
+        text: filtro
+  - tap:
+      text: filtro
+  - await:
+      visible:
+        text: Listo
+  - tool: open-url
+    args:
+      url: ambito-dolar://conversion
+  - await:
+      visible:
+        text: PROMEDIO
+      timeout: 10000
+  - await:
+      idle: true
+  - assert:
+      hidden:
+        text: Listo
+  - assert:
+      hidden:
+        text: Done
+  - tap:
+      text: Cotizaciones
+      role: button
+  - await:
+      visible:
+        text: filtro
+  - assert:
+      hidden:
+        id: BackButton
