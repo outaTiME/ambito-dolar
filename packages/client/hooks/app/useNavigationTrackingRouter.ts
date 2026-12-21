@@ -50,7 +50,8 @@ export default function useNavigationTrackingRouter() {
   const previousRouteNameRef = React.useRef(null);
   React.useEffect(() => {
     const currentRouteName = SCREENS[pattern];
-    if (__DEV__ && pattern && !currentRouteName) {
+    // the not found route only goes back or redirects, it is never tracked
+    if (__DEV__ && pattern && !currentRouteName && pattern !== '+not-found') {
       console.warn('Untracked screen', pattern);
     }
     if (

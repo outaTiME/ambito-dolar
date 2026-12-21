@@ -124,6 +124,9 @@ const ThemedLayout = () => {
                   animation: 'none',
                 }}
               />
+              {/* a link pushes them only to go back, a slide would show a blank screen */}
+              <Stack.Screen name="index" options={{ animation: 'none' }} />
+              <Stack.Screen name="+not-found" options={{ animation: 'none' }} />
               <Stack.Screen
                 name="(modals)"
                 options={{
