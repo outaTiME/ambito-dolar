@@ -14,6 +14,11 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` once a file h
   patch on the new one and check it with `yarn screenshots ipad`. Drop the patch once
   software-mansion/react-native-screens#5274 ships in 4.x and expo-router `NativeTabs` passes it.
   `rates-bottom-inset` checks the android tab inset (#5145).
+- **`expo-quick-actions` is pinned by the root `resolutions` to a `yarn patch`** with the ios hunks
+  of EvanBacon/expo-quick-actions#64: a quick action that arrives before JS observes (a cold start
+  under the scene life cycle) is held and emitted once it observes, instead of lost. A bump of its
+  range still installs the pinned version, so redo the patch on the new one. Drop the patch once
+  #64 ships.
 - **A local release build uploads to the production Sentry project** when `SENTRY_AUTH_TOKEN` is in
   the environment, source maps and debug symbols on both platforms plus the R8 mapping on android.
   Set `SENTRY_DISABLE_AUTO_UPLOAD=true` for a local one.
@@ -143,7 +148,7 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
 
 ## Navigation centralization
 
-- **All `router.X` calls in `packages/client/utilities/Navigation.ts`.** Never import `router` from `expo-router` elsewhere. Screens/components import only `Stack`, `Slot`, `Redirect`, `useNavigation` (setOptions, isFocused, getId, getParent, a POP_TO_TOP targeted at its own stack), `useLocalSearchParams`, `useFocusEffect`, `useSegments`, `ThemeProvider`, `DarkTheme`, `DefaultTheme`, plus `NativeTabs` from `expo-router/native-tabs` and `HeaderButton` from `expo-router/react-navigation`.
+- **All `router.X` calls in `packages/client/utilities/Navigation.ts`.** Never import `router` from `expo-router` elsewhere. Screens/components import only `Stack`, `Slot`, `Redirect`, `useNavigation` (setOptions, isFocused, getId, getParent, a POP_TO_TOP targeted at its own stack), `useLocalSearchParams`, `useFocusEffect`, `useCanGoBack`, `useSegments`, `ThemeProvider`, `DarkTheme`, `DefaultTheme`, plus `NativeTabs` from `expo-router/native-tabs` and `HeaderButton` from `expo-router/react-navigation`.
 - **`(tabs)` in `packages/client/components/RootLayout.tsx` has `animation: 'none'`.** The Stack
   mounts on `packages/client/app/index.tsx`, at launch and again when `AppContainer` brings it
   back (rates cleared, locale reload), and its redirect runs after the first commit since router
@@ -158,15 +163,19 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
   is mounted `donationModal.open` drops every link there, and every push tap and quick action in
   `goToRatesWithPopToTop` and `goToConversionWithFocus`, see
   `docs/donation-modal.md`.
-- **An unknown link redirects home.** `packages/client/app/+not-found.tsx` replaces the router
+- **An unknown link or a link to the root leaves the user where they were.**
+  `packages/client/app/+not-found.tsx` re-exports `app/index.tsx` and replaces the router
   "Unmatched Route" screen, its Sitemap link crashes a release build (`window.location` is
-  undefined on native).
+  undefined on native). `index` goes back when there is a screen below, a `Redirect` there would
+  stack a second `(tabs)`, and redirects to `/rates` when nothing is below (launch, rates
+  cleared). Both run with `animation: 'none'` in `RootLayout.tsx`, a slide shows a blank
+  screen. `+not-found` is never tracked, `useNavigationTrackingRouter` skips its dev warn.
 - **`SplashScreen` comes from `expo-splash-screen`, never from `expo-router`.** The router ships its own wrapper marked `@hidden`.
-- Helpers: `goToX` (nav), `goBack` (guarded), `dismissToTop` (guarded pop), `clearRouteParam(name)`.
+- Helpers: `goToX` (nav), `dismissToX` (pops to a route already open), `goBack` (guarded).
 - **A new route goes into `SCREENS` in `packages/client/hooks/app/useNavigationTrackingRouter.ts`**,
   development warns `Untracked screen` otherwise.
-- New route to a `goToX` helper. Modal variant = separate helper (`goToDonate` settings tab vs `goToDonateModal` root modal). Use `router.navigate` not `push` (dedupes, prevents double-tap stacks).
-- Clear a consumed deeplink/intent param (`focus=true`, `popToTop=true`) via `clearRouteParam('focus')`, not inline `router.setParams({focus: undefined})`.
+- New route to a `goToX` helper. Modal variant = separate helper (`goToDonate` settings tab vs `goToDonateModal` root modal). Use `router.navigate` not `push` (dedupes, prevents double-tap stacks). A push tap or quick action helper uses `router.dismissTo`, `navigate` from a modal stacks a second `(tabs)`.
+- A one shot intent param carries a newer timestamp per request (`goToConversionWithFocus`), the screen acts only on a newer one: `dismissTo` into a stack not mounted yet passes it nested and the router brings it back after clearing it.
 
 ## Tests
 

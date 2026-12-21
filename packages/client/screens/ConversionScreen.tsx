@@ -1,6 +1,6 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import {
   Platform,
@@ -23,7 +23,6 @@ import withContainer from '@/components/withContainer';
 import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
-import { clearRouteParam } from '@/utilities/Navigation';
 
 const CURRENCY_TYPES = [I18n.t('currency'), I18n.t('peso')];
 const CONVERSION_TYPES = [I18n.t('buy'), I18n.t('average'), I18n.t('sell')];
@@ -109,18 +108,19 @@ const ConversionScreen = ({ backgroundColor }) => {
       />
     );
   };
-  useFocusEffect(
-    React.useCallback(() => {
-      if (params?.focus !== 'true') {
-        return;
-      }
-      const timeoutId = setTimeout(() => {
-        inputTextRef.current?.focus();
-        clearRouteParam('focus');
-      }, 0);
-      return () => clearTimeout(timeoutId);
-    }, [params?.focus]),
-  );
+  // each quick action sends a newer timestamp, the router can bring back an older one
+  const focusRequest = Number(params?.focus) || 0;
+  const focusedRequestRef = React.useRef(0);
+  React.useEffect(() => {
+    if (focusRequest <= focusedRequestRef.current) {
+      return;
+    }
+    const timeoutId = setTimeout(() => {
+      focusedRequestRef.current = focusRequest;
+      inputTextRef.current?.focus();
+    }, 0);
+    return () => clearTimeout(timeoutId);
+  }, [focusRequest]);
   return (
     <SafeAreaView
       // ios needs the transparent header inset, android header is solid

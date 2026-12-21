@@ -12,26 +12,13 @@ export const goBack = () => {
   }
 };
 
-export const dismissToTop = () => {
-  if (router.canGoBack()) {
-    router.dismissAll();
-  }
-};
-
-export const clearRouteParam = (name) => {
-  router.setParams({ [name]: undefined });
-};
-
 export const goToRatesWithPopToTop = () => {
   if (donationModal.open) {
     return;
   }
-  router.navigate({
-    pathname: '/rates',
-    params: {
-      popToTop: 'true',
-    },
-  });
+  // dismissTo closes a modal over the tabs, navigate would stack a second (tabs)
+  // it also pops the rates stack to its list
+  router.dismissTo('/rates');
 };
 
 export const goToRateDetail = (type) => {
@@ -82,16 +69,22 @@ export const goToConversionWithFocus = () => {
   if (donationModal.open) {
     return;
   }
-  router.navigate({
+  // dismissTo closes a modal over the tabs, navigate would stack a second (tabs)
+  router.dismissTo({
     pathname: '/conversion',
     params: {
-      focus: 'true',
+      focus: String(Date.now()),
     },
   });
 };
 
 export const goToNotifications = () => {
   router.navigate('/settings/notifications');
+};
+
+// a link with an unknown type pops to the open list instead of stacking a second one
+export const dismissToNotifications = () => {
+  router.dismissTo('/settings/notifications');
 };
 
 export const goToAdvancedNotifications = (type) => {

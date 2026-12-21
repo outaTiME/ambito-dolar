@@ -1,6 +1,7 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React from 'react';
 import { useSelector, useDispatch, shallowEqual } from 'react-redux';
 
 import * as actions from '@/actions';
@@ -10,6 +11,7 @@ import FixedScrollView from '@/components/FixedScrollView';
 import withContainer from '@/components/withContainer';
 import I18n from '@/config/I18n';
 import Helper from '@/utilities/Helper';
+import { dismissToNotifications } from '@/utilities/Navigation';
 
 const AdvancedNotificationsScreen = () => {
   // the types alone, a rates update that keeps them does not re-render the switches
@@ -40,6 +42,15 @@ const AdvancedNotificationsScreen = () => {
     }
     dispatch(actions.updateNotificationSettings(settings));
   };
+  // a deep link can name a type with no rates, the list owns it
+  const unknownType = !notification_settings[paramType]?.rates;
+  useFocusEffect(
+    React.useCallback(() => {
+      if (unknownType) {
+        dismissToNotifications();
+      }
+    }, [unknownType]),
+  );
   const getItemView = (type) => {
     const value = AmbitoDolar.isNotificationRateEnabled(
       notification_settings[paramType],
@@ -56,9 +67,8 @@ const AdvancedNotificationsScreen = () => {
       />
     );
   };
-  // a deep link can name a type with no rates, the list owns it
-  if (!notification_settings[paramType]?.rates) {
-    return <Redirect href="/settings/notifications" />;
+  if (unknownType) {
+    return null;
   }
   return (
     <FixedScrollView>
