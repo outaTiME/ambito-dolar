@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>es-419</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>es-419</string>
+	</array>
+	<key>HistoricalRatesUri</key>
+	<string>$(HISTORICAL_RATES_URI)</string>
+	<key>RatesUri</key>
+	<string>$(RATES_URI)</string>
+	<key>RevenueCatApiKey</key>
+	<string>$(REVENUECAT_IOS_API_KEY)</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>FiraGO-Regular.otf</string>
+	</array>
+</dict>
+</plist>

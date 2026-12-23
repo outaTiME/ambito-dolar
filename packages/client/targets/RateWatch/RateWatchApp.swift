@@ -10,79 +10,12 @@ import WatchKit
 
 // the /fetch TTL on cloudfront, asking again before it ends brings the same rates
 private let ratesCacheWindow: TimeInterval = 300
-// same key as the app setting, a comma separated list since AppStorage takes no arrays
-private let excludedRatesKey = "excluded_rates"
 // the end shown for a buy and sell pair, the Mostrar parameter of the widgets
 private let valueTypeKey = "value_type"
-// same keys and values as the app order settings
-private let rateOrderKey = "rate_order"
-private let rateOrderDirectionKey = "rate_order_direction"
-private let rateTypesKey = "rate_types"
-// same keys as the app markets customization, hidden and manual order only
-private let excludedMarketsKey = "excluded_markets"
-private let marketTypesKey = "market_types"
-
-// the orders of the app, with its texts
-enum RateOrder: String, CaseIterable {
-  case `default`, name, price, change, update, custom
-
-  var displayName: String {
-    switch self {
-    case .default: "Predeterminado"
-    case .name: "Nombre"
-    case .price: "Valor"
-    case .change: "Variación"
-    case .update: "Actualización"
-    case .custom: "Manual"
-    }
-  }
-}
-
-enum OrderDirection: String {
-  case asc, desc
-}
 
 // FiraGO at the size of a system text style, the rows need it for the arrows and the amounts match them
 private func firaFont(_ style: UIFont.TextStyle) -> Font {
   Font.custom(fontName, fixedSize: UIFont.preferredFont(forTextStyle: style).pointSize)
-}
-
-// every catalog item excluded, left by a payload that drops the only one on, reads as none
-private func excludedSet(_ raw: String, _ catalog: [RateType]) -> Set<String> {
-  let excluded = Set(raw.split(separator: ",").map(String.init))
-  return catalog.allSatisfy { excluded.contains($0.id) } ? [] : excluded
-}
-
-// the position in the manual order, a rate missing from it goes last
-private func manualIndex(_ id: String, _ rateTypes: String) -> Int {
-  let manual = rateTypes.split(separator: ",").map(String.init)
-  return manual.firstIndex(of: id) ?? manual.count
-}
-
-// getSortedRates of the app, descending flips the comparison so ties keep their place like orderBy
-private func sortedRates(_ rates: [RateValue], order: RateOrder, direction: OrderDirection, rateTypes: String) -> [RateValue] {
-  func by<T: Comparable>(_ key: (RateValue) -> T) -> [RateValue] {
-    rates.sorted { direction == .desc ? key($0) > key($1) : key($0) < key($1) }
-  }
-  return switch order {
-  case .default: direction == .desc ? rates.reversed() : rates
-  case .name: by(\.name)
-  case .price: by(\.priceValue)
-  case .change: by(\.changeValue)
-  case .update: by(\.dateValue)
-  case .custom: by { manualIndex($0.id, rateTypes) }
-  }
-}
-
-// the types the payload carries, the only ones the app offers to customize
-private func available(_ types: [RateType], _ rates: [String: Any]?) -> [RateType] {
-  types.filter { rates?[$0.id] != nil }
-}
-
-private func visibleRates(_ catalog: [RateType], _ rates: [String: Any]?, excludedRates: String, valueType: ValueType, order: RateOrder, direction: OrderDirection, rateTypes: String) -> [RateValue] {
-  let excluded = excludedSet(excludedRates, catalog)
-  let values = lookupRateValues(rates: rates, rateTypes: catalog.filter { !excluded.contains($0.id) }, valueType: valueType)
-  return sortedRates(values, order: order, direction: direction, rateTypes: rateTypes)
 }
 
 @MainActor
@@ -268,12 +201,11 @@ struct MarketsView: View {
   @State private var showSettings = false
 
   var body: some View {
-    let excluded = excludedSet(excludedMarkets, catalog)
-    let rows = lookupRateValues(rates: rates, rateTypes: catalog.filter { !excluded.contains($0.id) })
+    // without a saved order the manual one falls back to the core order, like the app
+    let rows = visibleRates(catalog, rates, excludedRates: excludedMarkets, order: .custom, direction: .asc, rateTypes: marketTypes)
     List {
       Section {
-        // without a saved order the manual one falls back to the core order, like the app
-        ForEach(sortedRates(rows, order: .custom, direction: .asc, rateTypes: marketTypes)) { market in
+        ForEach(rows) { market in
           // a market carries its own decimals, so it never drops them
           RateRow(rate: market, cents: true)
         }
@@ -434,12 +366,12 @@ private struct CustomizeSection: View {
 
   var body: some View {
     // the manual order whatever the order shown
-    let sorted = catalog.sorted { manualIndex($0.id, types) < manualIndex($1.id, types) }
+    let sorted = ordered(catalog, types)
     let hidden = excludedSet(excluded, catalog)
     let on = catalog.filter { !hidden.contains($0.id) }.map(\.id)
     Section {
       ForEach(sorted) { type in
-        Toggle(isOn: visible(type.id, hidden)) {
+        Toggle(isOn: visibility(type.id, hidden, $excluded)) {
           Text(type.displayString)
             .lineLimit(1)
         }
@@ -462,16 +394,6 @@ private struct CustomizeSection: View {
     } footer: {
       Text(hint)
     }
-  }
-
-  private func visible(_ id: String, _ hidden: Set<String>) -> Binding<Bool> {
-    Binding(
-      get: { !hidden.contains(id) },
-      set: { isVisible in
-        let next = isVisible ? hidden.subtracting([id]) : hidden.union([id])
-        excluded = next.sorted().joined(separator: ",")
-      }
-    )
   }
 }
 
@@ -499,8 +421,9 @@ struct OrderView: View {
       }
       .labelsHidden()
       Picker("Dirección", selection: $direction) {
-        Text("Ascendente").tag(OrderDirection.asc)
-        Text("Descendente").tag(OrderDirection.desc)
+        ForEach(OrderDirection.allCases, id: \.self) { direction in
+          Text(direction.displayName)
+        }
       }
     }
     .pickerStyle(.inline)

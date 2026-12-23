@@ -7,11 +7,12 @@ Read before touching `packages/client/targets/`, `expo-target.config.js`, or the
 
 ```
 packages/client/targets/
-  _shared/                             every target: app, widget, watch app and complications
+  _shared/                             every target: app, widget, watch app, complications and tv app
     LaunchAppIntent.swift              the Control Center control, one intent per platform
     Intents.swift                      AppEntity, AppEnum, RateTypesIntent and its five intents
     Helper.swift                       the rate and market lists, mirrored by Format.kt on android
     Rates.swift                        getRates, RateValue and lookupRateValues, the formatting
+    Settings.swift                     the app settings keys, order and visibleRates, watch and tv
   RateWidgets/
     expo-target.config.js              everything the pbxproj used to hold by hand
     Info.plist                         hand managed, the plugin never rewrites it
@@ -29,6 +30,13 @@ packages/client/targets/
     Info.plist                         widgetkit extension point only
     RateWatchComplications.swift       the launcher complication and control, @main WidgetBundle
     Assets.xcassets/                   symbolset of file symlinks to the widget one
+  RateTV/
+    Assets.xcassets/                   hand made brandassets, layered icon and top shelf images, Logo of the Ajustes layout
+    expo-target.config.js              type tv, the bundle id of the iPhone app
+    Info.plist                         hand managed, RatesUri, HistoricalRatesUri, RevenueCatApiKey, UIAppFonts
+    RateTVApp.swift                    Cotizaciones and Indicadores card grids, Ajustes, @main App
+    pods.rb                            RevenueCat and the tvOS pod minimum
+    FiraGO-Regular.otf                 symlink, same as the widget
 ```
 
 The complications symbolset is one symlink per file. A symlink on the symbolset folder compiles no
@@ -158,7 +166,7 @@ measured. Android has no hole here, `RatesApi.fetch` is `@Synchronized` on a sin
 **`@bacons/apple-targets` is in `expo.autolinking.exclude`** so its `ExtensionStorageModule`, the
 App Group bridge that would let a widget render without its own request, stays unlinked. Three
 things block it: the app holds `{type: {stats: [...]}}` while both widgets parse
-`{type: [ts, value, change]}`; an injected payload and the fallback render from different sources,
+`{type: [ts, value, change, close]}`; an injected payload and the fallback render from different sources,
 so a rate gated in one corrupts a widget with no build error; and it would have to pass
 `usableRates` here and `parse` on android, the choke point that keeps a malformed payload off a
 widget. Taking the package out of that list also retires `packages/client/modules/widgetkit/`,
@@ -236,10 +244,10 @@ SwiftUI only, nothing from the JS side reaches it, so its rows are the widget `R
   requesting under always on. No background refresh and no data complications, both would request
   all day with nobody looking.
 - **The watch call waits for connectivity, the widgets fail fast.** `ratesSession` in
-  `_shared/Rates.swift`: on watchOS `waitsForConnectivity` bounded at 15s, the timeout of the app
-  fetcher in core. Away from the phone the watch brings its own wifi up after launch, a fail fast
-  call kept the stored payload with no error shown. The next activation asks again. The widgets
-  keep 4s request and resource, an extension that waits gets killed.
+  `packages/client/targets/_shared/Rates.swift`: on watchOS `waitsForConnectivity` bounded at 15s,
+  the timeout of the app fetcher in core. Away from the phone the watch brings its own wifi up
+  after launch, a fail fast call kept the stored payload with no error shown. The next activation
+  asks again. The widgets keep 4s request and resource, an extension that waits gets killed.
 - **The model is observed in `RootView`, never in the `App` body.** A change seen at the `Scene`
   level reaches the views without the `withAnimation` transaction of `refresh()`, so the
   `numericText` rows jump instead of rolling.
@@ -279,14 +287,15 @@ SwiftUI only, nothing from the JS side reaches it, so its rows are the widget `R
   `CustomizeRatesScreen`. The last one on cannot be turned off. Every catalog item excluded, left by
   a payload that drops the only one on, reads as none excluded in the list and in settings, so the
   watch has no empty view.
-- **Order follows the app**, the `rate_order`, `rate_order_direction` and `rate_types` keys with
-  the app values and texts and `getSortedRates` ported to the watch file, the widgets have no order.
-  Personalizar keeps Mostrar, an Orden row that pushes the criteria and the direction as inline
-  pickers, and the rate toggles in the manual order whatever the order shown, like the app customize
-  screen: a tap toggles, a long press drags (`.onMove`) and leaves the order manual and ascending.
-  Valor sorts by the value shown, the Mostrar end, the app by the higher end of the pair. No drawn
-  grip, it crowds the names on 40mm, and watchOS has no `editMode`. No rate detail, it added little
-  on the wrist.
+- **Order follows the app**, the `rate_order`, `rate_order_direction` and `rate_types` keys with the
+  app values and texts and `getSortedRates` ported to
+  `packages/client/targets/_shared/Settings.swift`, shared with the tv app, the widgets have no
+  order. Personalizar keeps Mostrar, an Orden row that pushes the criteria and the direction as
+  inline pickers, and the rate toggles in the manual order whatever the order shown, like the app
+  customize screen: a tap toggles, a long press drags (`.onMove`) and leaves the order manual and
+  ascending. Valor sorts by the value shown, the Mostrar end, the app by the higher end of the pair.
+  No drawn grip, it crowds the names on 40mm, and watchOS has no `editMode`. No rate detail, it
+  added little on the wrist.
 - **The converter is the last page**, after Indicadores when it shows, one stack around every page
   for the titles. Horizontal on purpose: the HIG prefers vertical pages, but those go before a
   scrolling one, putting the converter ahead of the rates, and a toolbar button brings back the
@@ -323,3 +332,82 @@ SwiftUI only, nothing from the JS side reaches it, so its rows are the widget `R
 - **`simctl spawn <watch> defaults write` lands outside the app container**, in the device
   `data/Library/Preferences`, the app reads it and `simctl uninstall` keeps it. Set state from the
   app and clear it with uninstall.
+
+## Apple TV app
+
+`packages/client/targets/RateTV/`, `type: 'tv'`, a type added by the `yarn patch` of
+`@bacons/apple-targets`. A tvOS app with the bundle id of the iPhone app, so it joins its App Store
+record; never embedded in the iPhone app and never registered with EAS.
+
+- **A work in progress behind `APPLE_TV=true`**: without it the `match` of `@bacons/apple-targets`
+  in `app.config.ts` leaves `RateTV` out of the prebuild, so a store build, EAS or local, never
+  carries it. `packages/client/targets/RateTV/pods.rb` reads the generated project and turns its
+  block abstract when the target is missing, apple-targets loads every `pods.rb` and a block with
+  no target fails `pod install`. Work on it with `APPLE_TV=true yarn client:prebuild -p ios`.
+- **It reads the payloads of the app, not `/fetch`**: `RATES_URI` for the cards and their week
+  chart, `HISTORICAL_RATES_URI` for the longer ranges of the detail, the build env vars of the same
+  name. The last stat of each type goes through `usableRates` in the `/fetch` shape, so the cards
+  share the widget formatting.
+- **`_shared` compiles for tvOS too.** tvOS has no WidgetKit: `LaunchAppIntent.swift` and the
+  `RateTypesIntent` block of `Intents.swift` sit under `#if !os(tvOS)`. A new `_shared` file that
+  imports WidgetKit or uses an API marked unavailable on tvOS needs the same guard or the tv build
+  breaks.
+- **Requests every 300s while in front, five times slower with `is_open` false**, the 5 minute run
+  of the backend, on `.active` and in a loop that stops when the scene leaves it; whether the
+  screensaver takes it out of `.active` is not measured. A tv stays on for hours, the watch rule of
+  asking only on activation would leave it stale. The app redraws only on a new `updated_at` or
+  `is_open`. The history is asked when a detail first leaves its payload range (6D, 6M for a monthly
+  market), and again on a longer range after any new `updated_at`, where the app refetches only a
+  type that changed. A longer range draws the history alone, like the app.
+- **Market units like the app**: `pb`, `pts` and `US$` on the value, the ones the widgets leave out,
+  repeated from `MARKETS` of `packages/client/config/kinds.ts`. `monthlyMarkets` repeats its
+  `dated: 'month'` markets, a new monthly market moves there too.
+- **A type the payload drops or the settings hide closes its detail**, like the app.
+- **FiraGO everywhere like the app**, set once on the root with the tvOS text style sizes; list
+  headers and footers keep their own font, so each one sets it, and the navigation title and the tab
+  bar take it from the UIKit appearance in the App init, SwiftUI gives them no font.
+- **Every card fits one screen**, four columns, for a tv left on the rates with no one scrolling;
+  the tile of the tvOS market apps, the name with the week small in its corner, the buy and sell
+  pair, the date and the change. The cards are navigation links with the card style, tvOS scrolls
+  by focus.
+- **The detail is the chart on the leading side and the app sections in a list on the other**:
+  Resumen de jornada (Resumen for a market), Máximo histórico, Brechas and Fuente, with `max`,
+  `max_date` and `provider` of `RATES_URI`. The spread rows are buttons with no action, like the app
+  rows they do not navigate, they only take the focus so the list scrolls; with nothing focusable it
+  would never reach Fuente.
+- **Ajustes is the layout of the tvOS settings**, the app icon on the leading half and a grouped
+  list on the other, every screen of it.
+- **A new payload animates**: `withAnimation` on the refresh and `numericText` on the value, change
+  and fixed date, like the watch.
+- **Ajustes follows the app groups**: General with Cotizaciones and Indicadores, each a customize
+  screen with one list in the manual order like the watch and Restablecer, Cotizaciones also Orden,
+  and Fechas relativas (`use_relative_dates`, on by default, the `shortRelative` of the app ticking
+  every minute), a row that switches it, and Soporte y difusión with Donar and Versión. It keeps the
+  keys and values of the app and the watch: `excluded_rates`, `excluded_markets`, `rate_order`,
+  `rate_order_direction`, `rate_types`, `market_types`. The markets take the manual order only, like
+  the app. Each row has two buttons like the Infuse reorder: the item shows or hides it, and the
+  grip picks it up, up and down move it through `onMoveCommand` while the other rows and Restablecer
+  are disabled and the focus stays on it, and a click or Menu drops it. A list row merges its
+  buttons into one focus item, so they take a button style with the focused look and the corner
+  radius of a native settings row. A tvOS list has no drag, and a long press does not open a context
+  menu in the simulator. A move leaves the order manual and ascending, like the app. The lists are
+  clipped to their frame, tvOS draws them past the frame for the focus and the rows would pass under
+  the title.
+- **The icon is the `App Icon & Top Shelf Image.brandassets` of
+  `packages/client/targets/RateTV/Assets.xcassets`**, committed, the name the patch sets as
+  `ASSETCATALOG_COMPILER_APPICON_NAME`. tvOS wants a layered icon for its parallax, so its two
+  layers are the background and the foreground of the android adaptive icon; a change to the app
+  icon redraws them by hand.
+- **RevenueCat comes from `packages/client/targets/RateTV/pods.rb`**, the hook apple-targets loads
+  into the Podfile, with no version so it resolves to the one `react-native-purchases` pins. Its
+  `post_integrate` raises the tvOS pods to the target minimum, a podspec minimum below what Xcode
+  builds fails the build. CocoaPods takes one hook of each kind: the app owns `post_install`, and
+  a second `pods.rb` with `post_integrate` breaks `pod install`.
+- **EAS does not build it**: in a CNG project eas-cli builds the scheme of the app name only. Build
+  it locally after the `APPLE_TV=true` prebuild, with the env vars of `packages/client/.env`
+  exported:
+
+  ```bash
+  xcodebuild -workspace packages/client/ios/AmbitoDolar.xcworkspace -scheme RateTV \
+    -destination 'generic/platform=tvOS Simulator' build
+  ```

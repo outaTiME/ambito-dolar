@@ -38,7 +38,11 @@ export default {
   },
   plugins: [
     'expo-router',
-    '@bacons/apple-targets',
+    [
+      '@bacons/apple-targets',
+      // the apple tv app is a work in progress, only a local build with APPLE_TV makes its target
+      { match: process.env.APPLE_TV === 'true' ? '*' : '!(RateTV)' },
+    ],
     'expo-localization',
     './plugins/withAndroidBottomNavDimens',
     // native os translucent scrim behind the 3-button nav bar

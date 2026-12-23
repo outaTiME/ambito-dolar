@@ -87,3 +87,8 @@ bypass.
 - Clearing the rates removes the navigator rendered inside `AppContainer`, so an open donation route
   unmounts and records a dismiss unless it was forced, a purchase is in flight or a purchase
   succeeded. A locale reload does the same.
+- The Apple TV app (`packages/client/targets/RateTV/`) lists the same current offering through the
+  RevenueCat iOS SDK with the iOS key, from Ajustes only: no automatic ask, no cooldown and no
+  score. Its App User ID is the anonymous one RevenueCat mints on the tv, so it is one more install
+  on the store account: a tv donation transfers the history to the tv id and the phone reads zero
+  until it buys again, the turn taking described above.

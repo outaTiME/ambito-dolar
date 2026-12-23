@@ -1,0 +1,159 @@
+diff --git a/build/configuration-list.js b/build/configuration-list.js
+index 3a2a4c124ca58cae8813640dffe0667a98b69e39..16e04fa651945f7813d844cb43cf9e23c731bcf4 100644
+--- a/build/configuration-list.js
++++ b/build/configuration-list.js
+@@ -320,6 +320,49 @@ function createWatchAppConfigurationList(project, { name, displayName, cwd, bund
+         },
+     };
+ }
++function createTvAppConfigurationList({ name, displayName, cwd, bundleId, deploymentTarget, currentProjectVersion, }) {
++    const common = {
++        // the layered icon and the top shelf image of the target Assets.xcassets
++        ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image",
++        CLANG_ANALYZER_NONNULL: "YES",
++        CLANG_CXX_LANGUAGE_STANDARD: "gnu++20",
++        CLANG_ENABLE_OBJC_WEAK: "YES",
++        CLANG_WARN_UNGUARDED_AVAILABILITY: "YES_AGGRESSIVE",
++        CODE_SIGN_STYLE: "Automatic",
++        CURRENT_PROJECT_VERSION: currentProjectVersion,
++        GCC_C_LANGUAGE_STANDARD: "gnu11",
++        INFOPLIST_FILE: cwd + "/Info.plist",
++        GENERATE_INFOPLIST_FILE: "YES",
++        INFOPLIST_KEY_CFBundleDisplayName: displayName !== null && displayName !== void 0 ? displayName : name,
++        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks"],
++        MARKETING_VERSION: "1.0",
++        PRODUCT_BUNDLE_IDENTIFIER: bundleId,
++        PRODUCT_NAME: "$(TARGET_NAME)",
++        SDKROOT: "appletvos",
++        SUPPORTED_PLATFORMS: "appletvos appletvsimulator",
++        // a standalone app, an archive without it is empty
++        SKIP_INSTALL: "NO",
++        SWIFT_EMIT_LOC_STRINGS: "YES",
++        SWIFT_OPTIMIZATION_LEVEL: "-Onone",
++        SWIFT_VERSION: "5.0",
++        TARGETED_DEVICE_FAMILY: "3",
++        TVOS_DEPLOYMENT_TARGET: deploymentTarget,
++    };
++    return {
++        debug: {
++            ...common,
++            SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG",
++            DEBUG_INFORMATION_FORMAT: "dwarf",
++        },
++        release: {
++            ...common,
++            SWIFT_COMPILATION_MODE: "wholemodule",
++            SWIFT_OPTIMIZATION_LEVEL: "-O",
++            COPY_PHASE_STRIP: "NO",
++            DEBUG_INFORMATION_FORMAT: "dwarf-with-dsym",
++        },
++    };
++}
+ function createWatchWidgetConfigurationList(project, { name, displayName, cwd, bundleId, deploymentTarget, currentProjectVersion, icon, }) {
+     const common = {
+         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: "$accent",
+@@ -663,6 +706,8 @@ function getConfigurationListBuildSettingsForType(project, props) {
+             return createAppClipConfigurationList(props);
+         case "watch":
+             return createWatchAppConfigurationList(project, props);
++        case "tv":
++            return createTvAppConfigurationList(props);
+         case "watch-widget":
+             return createWatchWidgetConfigurationList(project, props);
+         case "app-intent":
+diff --git a/build/target.js b/build/target.js
+index e968aaac9cd40dfe0231d33906b415dfeb81d74b..40b840993c66320802104176dcefb7a0b0dad84b 100644
+--- a/build/target.js
++++ b/build/target.js
+@@ -75,6 +75,11 @@ exports.TARGET_REGISTRY = {
+         needsEmbeddedSwift: true,
+         displayName: "Watch",
+     },
++    // tvOS app, shipped on its own under the same App Store record, never embedded in the iOS app
++    tv: {
++        productType: "com.apple.product-type.application",
++        displayName: "TV",
++    },
+     "watch-widget": {
+         // extensionPointIdentifier intentionally omitted to avoid collision
+         // with "widget" in KNOWN_EXTENSION_POINT_IDENTIFIERS. The Info.plist
+@@ -308,6 +313,7 @@ function getTargetInfoPlistForType(type) {
+     const NSExtensionPointIdentifier = getEntry(type).extensionPointIdentifier;
+     switch (type) {
+         case "watch":
++        case "tv":
+             return {};
+         case "watch-widget":
+             return {
+@@ -705,6 +711,11 @@ function isNativeTargetOfType(target, type) {
+         return ("WATCHOS_DEPLOYMENT_TARGET" in
+             target.getDefaultConfiguration().props.buildSettings);
+     }
++    if (type === "tv" &&
++        target.props.productType === "com.apple.product-type.application") {
++        return ("TVOS_DEPLOYMENT_TARGET" in
++            target.getDefaultConfiguration().props.buildSettings);
++    }
+     if (type === "clip" &&
+         target.props.productType ===
+             "com.apple.product-type.application.on-demand-install-capable") {
+diff --git a/build/with-widget.js b/build/with-widget.js
+index 7434985a73a9f39b36682f126140ec7468edfbc4..67cf89cdd6c032b636587df662d7b237def4bdb6 100644
+--- a/build/with-widget.js
++++ b/build/with-widget.js
+@@ -260,11 +260,14 @@ const withWidget = (config, props) => {
+         // Assume App Clips are used for React Native.
+         props.type === "clip",
+     });
+-    config = (0, with_eas_credentials_1.withEASTargets)(config, {
+-        targetName: productName,
+-        bundleIdentifier: bundleId,
+-        entitlements: entitlementsJson,
+-    });
++    // a tvOS app is not an iOS extension, EAS must not sign it with the iOS build
++    if (props.type !== "tv") {
++        config = (0, with_eas_credentials_1.withEASTargets)(config, {
++            targetName: productName,
++            bundleIdentifier: bundleId,
++            entitlements: entitlementsJson,
++        });
++    }
+     if (props.images) {
+         Object.entries(props.images).forEach(([name, image]) => {
+             if (typeof image === "string" && image.endsWith(".svg")) {
+diff --git a/build/with-xcode-changes.js b/build/with-xcode-changes.js
+index 96ded68c694a0eaae6e4068f09a55c50b119bc0c..f4216b722a21fc66ad3498ee209ed2296c1e64f2 100644
+--- a/build/with-xcode-changes.js
++++ b/build/with-xcode-changes.js
+@@ -273,7 +273,10 @@ async function applyXcodeChanges(config, project, props) {
+         });
+         // For watchOS extensions (like watch-widget), embed in the watchOS app target
+         // instead of the main iOS app target.
+-        if (isWatchOSExtensionTarget(targetToUpdate)) {
++        if (props.type === "tv") {
++            // a tvOS app ships on its own, nothing to embed in the iOS app
++        }
++        else if (isWatchOSExtensionTarget(targetToUpdate)) {
+             const watchTarget = project.rootObject.props.targets.find((t) => xcode_1.PBXNativeTarget.is(t) && t.isWatchOSTarget());
+             if (watchTarget) {
+                 const existingPhase = watchTarget.props.buildPhases.find((phase) => xcode_1.PBXCopyFilesBuildPhase.is(phase) &&
+@@ -318,7 +321,9 @@ async function applyXcodeChanges(config, project, props) {
+     const dependencyParent = isWatchOSExtensionTarget(targetToUpdate)
+         ? (_b = project.rootObject.props.targets.find((t) => xcode_1.PBXNativeTarget.is(t) && t.isWatchOSTarget())) !== null && _b !== void 0 ? _b : mainAppTarget
+         : mainAppTarget;
+-    dependencyParent.addDependency(targetToUpdate);
++    if (props.type !== "tv") {
++        dependencyParent.addDependency(targetToUpdate);
++    }
+     const assetsDir = path_1.default.join(magicCwd, "assets");
+     // TODO: Maybe just limit this to Safari extensions?
+     const explicitFolders = !fs_1.default.existsSync(assetsDir)
+@@ -349,6 +354,8 @@ async function applyXcodeChanges(config, project, props) {
+                     membershipExceptions: [
+                         // TODO: What other files belong here, why is this here?
+                         "Info.plist",
++                        // the Podfile hook of the target, never a resource of the app
++                        "pods.rb",
+                         // Exclude the config path
+                         path_1.default.relative(magicCwd, props.configPath),
+                     ].sort(),

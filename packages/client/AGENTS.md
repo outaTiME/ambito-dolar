@@ -5,9 +5,9 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` once a file h
 ## Native code
 
 - **Both platforms CNG**: `packages/client/android/` and `packages/client/ios/` are regen by `expo prebuild`. Build output, gitignored, no hand-edit. Modify via `packages/client/app.config.ts` or a config plugin.
-- **iOS widgets live in `packages/client/targets/`**, generated into the Xcode project by the `@bacons/apple-targets` plugin. Source, committed. `packages/client/targets/RateWidgets/` is the widget extension. `packages/client/targets/RateWatch/` is the Apple Watch app, `packages/client/targets/RateWatchComplications/` its launcher complication. `packages/client/targets/_shared/` is the code they share. Read `packages/client/docs/ios-widgets.md` before touching it.
+- **iOS widgets live in `packages/client/targets/`**, generated into the Xcode project by the `@bacons/apple-targets` plugin. Source, committed. `packages/client/targets/RateWidgets/` is the widget extension. `packages/client/targets/RateWatch/` is the Apple Watch app, `packages/client/targets/RateWatchComplications/` its launcher complication, `packages/client/targets/RateTV/` the Apple TV app. `packages/client/targets/_shared/` is the code they share. Read `packages/client/docs/ios-widgets.md` before touching it.
 - **App name is `name` in `app.config.ts`**, accents included, `Settings.APP_NAME` reads it. `packages/client/targets/RateWatch/expo-target.config.js`, `packages/client/targets/RateWatchComplications/expo-target.config.js`, `packages/client/targets/RateWatchComplications/RateWatchComplications.swift` and `packages/client/targets/_shared/LaunchAppIntent.swift` repeat it by hand.
-- **After a version, dep or SDK bump**: `yarn run client:prebuild -p ios`, nothing else. It regenerates `packages/client/ios/` and runs `pod install`, there is nothing left in there to preserve. Xcode project settings live in `packages/client/app.config.ts` and each `packages/client/targets/*/expo-target.config.js`. Never `--no-clean`, see `packages/client/docs/ios-widgets.md`. Build output that looks like a code bug after a prebuild or a target rename: delete `DerivedData` before touching the source, same doc.
+- **After a version, dep or SDK bump**: `yarn run client:prebuild -p ios`, nothing else, with `APPLE_TV=true` in front to keep the Apple TV target. It regenerates `packages/client/ios/` and runs `pod install`, there is nothing left in there to preserve. Xcode project settings live in `packages/client/app.config.ts` and each `packages/client/targets/*/expo-target.config.js`. Never `--no-clean`, see `packages/client/docs/ios-widgets.md`. Build output that looks like a code bug after a prebuild or a target rename: delete `DerivedData` before touching the source, same doc.
 - **`react-native-reanimated` and `react-native-worklets` move together**: the worklets range comes from the reanimated `peerDependencies`. Both sit in `expo.install.exclude`, so `expo install` skips them.
 - **`react-native-screens` is pinned by the root `resolutions` to a `yarn patch`** that keeps the
   iPad tab bar at the bottom: a bump of its range still installs the pinned version, so redo the
@@ -19,6 +19,11 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` once a file h
   under the scene life cycle) is held and emitted once it observes, instead of lost. A bump of its
   range still installs the pinned version, so redo the patch on the new one. Drop the patch once
   #64 ships.
+- **`@bacons/apple-targets` is pinned by the root `resolutions` to a `yarn patch`** that adds the
+  `tv` target type: an Apple TV app with `SDKROOT appletvos` and the brandassets icon, never
+  embedded in the iPhone app nor registered with EAS. A bump of its range still installs the pinned version, so redo the patch on
+  the new one. Drop the patch once the library ships a tvOS app type. EAS never builds `RateTV`, and no
+  prebuild makes it without `APPLE_TV=true`, see `packages/client/docs/ios-widgets.md`.
 - **A local release build uploads to the production Sentry project** when `SENTRY_AUTH_TOKEN` is in
   the environment, source maps and debug symbols on both platforms plus the R8 mapping on android.
   Set `SENTRY_DISABLE_AUTO_UPLOAD=true` for a local one.

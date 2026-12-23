@@ -105,6 +105,8 @@ enum ValueType: String, AppEnum {
   ]
 }
 
+// WidgetConfigurationIntent is unavailable on tvOS
+#if !os(tvOS)
 // what a provider reads from its intent, so one provider serves every widget
 @available(iOS 17.0, *)
 protocol RateTypesIntent: WidgetConfigurationIntent {
@@ -181,3 +183,4 @@ struct SelectMarketTypesIntent: RateTypesIntent {
   var types: [RateType] { marketTypes.isEmpty ? Self.defaultTypes : marketTypes }
   static var defaultTypes: [RateType] { Array(Helper.getMarketTypes().prefix(3)) }
 }
+#endif

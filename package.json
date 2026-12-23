@@ -53,6 +53,7 @@
     "node": "22"
   },
   "resolutions": {
+    "@bacons/apple-targets": "patch:@bacons/apple-targets@npm%3A5.0.0#~/.yarn/patches/@bacons-apple-targets-npm-5.0.0-af799f3786.patch",
     "expo-quick-actions": "patch:expo-quick-actions@npm%3A6.0.2#~/.yarn/patches/expo-quick-actions-npm-6.0.2-33ff8359b1.patch",
     "react-native-screens": "patch:react-native-screens@npm%3A4.31.0#~/.yarn/patches/react-native-screens-npm-4.31.0-c66881c383.patch"
   }

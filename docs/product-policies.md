@@ -1,5 +1,8 @@
 # Product policies
 
+Read before gating a new rate, touching the rates polling, its payload or the update toast and
+haptic, or changing the push body or the social caption.
+
 ## Rate rollout gating
 
 New rate in development before stores approve client release:
@@ -24,10 +27,10 @@ interval from `getPollInterval` in `packages/client/utilities/Polling.ts`.
   next close.
 - **`cadence` in the payload slows that polling, clamped so it can only slow, never speed up.** It
   carries the open market value, the client derives the closed one, so never send an already
-  resolved value. It does not reach the widgets or the watch app, which keep their own.
+  resolved value. It does not reach the widgets, the watch app or the tv app, which keep their own.
 - **An answer that yields nothing renderable is a failure**, not an empty screen. `fetchRates`
   throws before the dispatch so a bad payload cannot replace working rates, the same rule the
-  widgets and the watch app apply before replacing their stored payload.
+  widgets, the watch app and the tv app apply before replacing their stored payload.
 - **The effective interval is the cadence minus `SLACK`**, half the tick, flat across cadences
   (30 seconds with the current tick). It absorbs tick drift and lets a foreground entry refresh
   early. A backend sending a cadence to shed load must count on the client asking that much sooner.

@@ -5,6 +5,8 @@
 //  Created by Ariel Falduto on 14/07/2025.
 //
 
+// a control is WidgetKit, which tvOS does not have
+#if !os(tvOS)
 import AppIntents
 import SwiftUI
 import WidgetKit
@@ -46,4 +48,5 @@ struct LaunchAppIntent: AppIntent {
     .result()
   }
 }
+#endif
 #endif

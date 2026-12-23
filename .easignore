@@ -81,6 +81,7 @@ packages/backend/*
 !packages/client
 packages/client/test.js
 packages/client/scripts/
+packages/client/targets/RateTV/
 !packages/core
 packages/core/*
 !packages/core/index.js

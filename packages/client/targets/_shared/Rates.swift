@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// the /fetch payload, its validation and formatting, shared by the ios widgets and the watch app
+// the /fetch payload of the ios widgets and the watch app, its validation and formatting, the tv app reuses the last two
 
 // postscript name
 let fontName = "FiraGO-Regular"
@@ -59,7 +59,7 @@ private func wellFormed(_ value: Any) -> Bool {
 }
 
 // drops what does not parse like android, a persisted malformed rate would crash every later read
-private func usableRates(_ rates: [String: Any]) -> [String: Any] {
+func usableRates(_ rates: [String: Any]) -> [String: Any] {
   var kept: [String: Any] = [:]
   for type in Helper.getRateTypes() + Helper.getMarketTypes() {
     if let rate = rates[type.id], wellFormed(rate) {
@@ -169,6 +169,11 @@ private func currencyFormatter(_ digits: Int) -> NumberFormatter {
 }
 private let centsFormatter = currencyFormatter(2)
 private let wholeFormatter = currencyFormatter(0)
+
+// formatMarketChange of the app in its diff mode, the change at the market digits with no unit nor arrow
+func formatMarketDiff(_ id: String, _ diff: Double) -> String {
+  (diff > 0 ? "+" : "") + formatRateCurrency(num: diff, cents: (marketFormats[id]?.decimals ?? 2) > 0)
+}
 
 // a day keeps the date the payload carries
 private func formatMarketDay(_ timestamp: String) -> String {

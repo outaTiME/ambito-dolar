@@ -115,7 +115,11 @@ Written twice: native android in `packages/client/modules/widgets/`, SwiftUI on 
 `packages/client/targets/RateWidgets/` and `packages/client/targets/_shared/`. A rate, market,
 label, font size or `/fetch` schema change moves on both sides. The Apple Watch app in
 `packages/client/targets/RateWatch/` shares the rate and market lists and the `/fetch` reading with
-the ios widget through `packages/client/targets/_shared/`.
+the ios widget through `packages/client/targets/_shared/`. The Apple TV app in
+`packages/client/targets/RateTV/` shares the lists and the formatting, reads the `RATES_URI` and
+`HISTORICAL_RATES_URI` payloads of the app, and no CI or EAS build compiles it. It is a work in
+progress, only an `APPLE_TV=true` prebuild makes its target: a `_shared` change builds it by hand
+that way, see `packages/client/docs/ios-widgets.md`.
 
 Four things outside the widget files break them when moved:
 `packages/client/assets/fonts/FiraGO-Regular.otf`, the build `API_URL` env var (the CloudFront
