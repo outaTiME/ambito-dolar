@@ -1,5 +1,5 @@
 # depcheck reads the nearest config walking up, and a workspace one would replace this file
-# instead of adding to it, so every ignore in the monorepo lives here.
+# instead of adding to it, so every ignore in the monorepo lives here
 ignores:
   # sst-env.d.ts is generated in every workspace and sst is a root devDependency
   - sst

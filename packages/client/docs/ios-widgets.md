@@ -403,9 +403,10 @@ record; never embedded in the iPhone app and never registered with EAS.
   `post_integrate` raises the tvOS pods to the target minimum, a podspec minimum below what Xcode
   builds fails the build. CocoaPods takes one hook of each kind: the app owns `post_install`, and
   a second `pods.rb` with `post_integrate` breaks `pod install`.
-- **EAS does not build it**: in a CNG project eas-cli builds the scheme of the app name only. Build
-  it locally after the `APPLE_TV=true` prebuild, with the env vars of `packages/client/.env`
-  exported:
+- **EAS does not build it**: in a CNG project eas-cli builds the scheme of the app name only, and
+  `.easignore` keeps the folder out of the upload. The day EAS builds it drop that line first, a
+  missing folder makes no target and no error. Build it locally
+  after the `APPLE_TV=true` prebuild, with the env vars of `packages/client/.env` exported:
 
   ```bash
   xcodebuild -workspace packages/client/ios/AmbitoDolar.xcworkspace -scheme RateTV \

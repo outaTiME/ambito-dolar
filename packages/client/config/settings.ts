@@ -5,9 +5,9 @@ import { Platform } from 'react-native';
 
 const PADDING = 16;
 const SMALL_PADDING = PADDING / 4;
-// inner cell air inside items/rows (fixed; minimum breathing room)
+// inner cell air inside items and rows, fixed, the minimum breathing room
 const CARD_PADDING = 10;
-// outer container margin around content/cards; pair sums PADDING (Apple layout standard)
+// outer container margin around content and cards, a pair sums PADDING like the apple layout
 const CONTENT_MARGIN = Platform.OS === 'web' ? CARD_PADDING : PADDING / 2;
 
 // apple text styles as [fontSize, lineHeight], title is its title3, largeTitle title1, extraLargeTitle largeTitle
@@ -31,7 +31,6 @@ const BORDER_WIDTH = 1;
 const MAX_FONT_SIZE_MULTIPLIER = 1.2;
 const DASH_SEPARATOR = '‒';
 const MAX_DAYS_FOR_REVIEW = 5;
-// TODO: leave 6 days like the source website?
 const MAX_NUMBER_OF_STATS = 6; // 1 week
 // an update landing this close to an open, before or after, belongs to it and the toast announces it
 const FOREGROUND_TOAST_WINDOW = 10 * 1000;

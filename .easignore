@@ -81,6 +81,7 @@ packages/backend/*
 !packages/client
 packages/client/test.js
 packages/client/scripts/
+# heavy images no EAS build uses yet, drop this line the day EAS builds the apple tv app
 packages/client/targets/RateTV/
 !packages/core
 packages/core/*

@@ -28,7 +28,7 @@ const GAP = PHONE_WIDTH * (57 / 325);
 const MARGIN = (WIDTH - 3 * PHONE_WIDTH - 2 * GAP) / 2;
 const TOP = PHONE_WIDTH * 0.42;
 
-// one drawImage from 1236 px down to 219 px skips most source pixels and aliases the text,
+// one drawImage from 1280 px down to 219 px skips most source pixels and aliases the text,
 // halving step by step averages them all
 const shrink = (image: any, width: number) => {
   let src = image;

@@ -9,8 +9,8 @@ import java.net.URL
 import org.json.JSONArray
 import org.json.JSONObject
 
-// [timestamp, value, change, previous] as the service sends it, value a number or a [buy, sell] pair
-// only the markets read the previous value
+// [timestamp, value, change, close] as the service sends it, value a number or a [buy, sell] pair
+// only the markets read the close
 data class Rate(
   val timestamp: String,
   val buy: Double?,

@@ -48,8 +48,8 @@ export default {
   humanize(date, style) {
     date = this.get(date);
     if (style === 'card') {
-      // rate view with relative dates off, and the android widget card. Padded hour so
-      // every row keeps the same width, same as the ios widget dd/MM HH:mm
+      // rate view with relative dates off, and the android widget card
+      // padded hour so every row keeps the same width, same as the ios widget dd/MM HH:mm
       return date.format('DD/MM HH:mm');
     } else if (style === 'chart') {
       // timestamp on web, rate chart

@@ -104,7 +104,7 @@ func getRates(cacheWindow: TimeInterval) async -> [String: Any]? {
     }
     return kept
   }
-  // a failed call keeps the last payload whatever its age, like android skipping updateAppWidget
+  // a failed call keeps the last payload whatever its age, like RatesApi.fetch on android
   return storedRates()
 }
 

@@ -1,4 +1,4 @@
-// Generates the previewImage PNG for an android widget from a live device render.
+// generates the previewImage PNG for an android widget from a live device render
 //
 //   node scripts/widget-preview.js assets/widgets/android-rate-2x2.png
 //   node scripts/widget-preview.js assets/widgets/android-rate-2x2.png --size 716 --index 1
@@ -6,13 +6,11 @@
 //
 // --index is the position in the printed card list, the order follows the layout
 //
-// Place the widget on the home screen, leave it visible, then run this with a device
-// connected. It screencaps, finds the card, cuts it out with transparent rounded
-// corners and writes the asset. The widgets module copies it from here at build time,
-// so there is nothing to run afterwards.
+// it needs the widget visible on the home screen of a connected device
+// it screencaps, finds the card, cuts it out with transparent rounded corners and writes the asset
+// the widgets module copies the asset at build time, nothing runs afterwards
 //
-// Corners are neutralized to the card color BEFORE scaling. Scaling first would bleed
-// the wallpaper into the rounded edge and no mask can take it back out.
+// corners take the card color before scaling, scaling first bleeds the wallpaper into the rounded edge
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -97,9 +95,8 @@ const findCards = (img) => {
       }
     }
     for (const row of runs(band, height)) {
-      // and split that row back by columns. Two widgets sitting side by side share one column
-      // band, and the first pass hands back the pair as a single card twice as wide as it is
-      // tall. Scanning inside the row separates them because the gap between them is wallpaper
+      // split that row back by columns, two widgets side by side share one column band
+      // the gap between them is wallpaper, so scanning inside the row separates them
       const strip = new Uint8Array(width);
       for (let x = column.start; x < column.start + column.size; x++) {
         for (let y = row.start; y < row.start + row.size; y++) {

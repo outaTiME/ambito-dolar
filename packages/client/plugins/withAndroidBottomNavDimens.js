@@ -2,9 +2,8 @@ const { withDangerousMod } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
-// force Material 3 NavigationBar min-height to 64dp (M3 Expressive baseline,
-// base M3 is 80dp). app resources win over library at name resolution so
-// rn-screens hardcoded M3 theme picks our value
+// forces the material 3 navigation bar min height to 64dp, the expressive baseline, base m3 is 80dp
+// app resources win over library ones by name, so the m3 theme rn-screens hardcodes picks this value
 // ref https://github.com/material-components/material-components-android/blob/master/docs/components/BottomNavigation.md
 const M3_EXPRESSIVE_NAV_BAR_HEIGHT_DP = 64;
 
