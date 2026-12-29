@@ -9,6 +9,7 @@ import FixedScrollView from '@/components/FixedScrollView';
 import HeaderButton from '@/components/HeaderButton';
 import RateView from '@/components/RateView';
 import withContainer from '@/components/withContainer';
+import I18n from '@/config/I18n';
 import { getKind, useKindItems } from '@/config/kinds';
 import Settings from '@/config/settings';
 
@@ -49,7 +50,11 @@ const MainScreen = ({ kind, backgroundColor }) => {
     }
     navigation.setOptions({
       headerRight: () => (
-        <HeaderButton.Icon iconName="filter-list" onPress={goToCustomize} />
+        <HeaderButton.Icon
+          iconName="filter-list"
+          label={I18n.t('customize')}
+          onPress={goToCustomize}
+        />
       ),
     });
   }, [navigation, goToCustomize]);
@@ -59,6 +64,7 @@ const MainScreen = ({ kind, backgroundColor }) => {
         <Stack.Toolbar placement="right">
           <Stack.Toolbar.Button
             icon="line.3.horizontal.decrease"
+            accessibilityLabel={I18n.t('customize')}
             onPress={goToCustomize}
           />
         </Stack.Toolbar>

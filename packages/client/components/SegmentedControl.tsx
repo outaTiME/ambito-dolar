@@ -19,15 +19,11 @@ const SegmentedControl = ({
     textTransform: 'uppercase',
   };
   return (
-    <View
-      style={[
-        { margin: Settings.CONTENT_MARGIN },
-        enabled === false && { pointerEvents: 'none' },
-      ]}
-    >
+    <View style={{ margin: Settings.CONTENT_MARGIN }}>
       <ReanimatedSegmentedControl
         segments={values}
         onChange={onTabPress}
+        enabled={enabled}
         currentIndex={selectedIndex}
         segmentedControlWrapper={{
           borderRadius: Settings.BORDER_RADIUS,

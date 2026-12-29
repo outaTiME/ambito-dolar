@@ -53,6 +53,7 @@ const ActionButton = ({
   if (borderless) {
     return (
       <Pressable
+        accessibilityRole="button"
         onPress={handleOnPress}
         disabled={loading}
         style={({ pressed }) => [
@@ -83,6 +84,9 @@ const ActionButton = ({
       ]}
     >
       <Touchable
+        accessible
+        accessibilityRole="button"
+        accessibilityState={{ disabled: loading }}
         onPress={handleOnPress}
         {...Settings.getPressFeedback(theme)}
         // on the light gray fill the soft underlay barely shows, the stroke color does

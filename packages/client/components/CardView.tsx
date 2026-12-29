@@ -84,6 +84,8 @@ const CardView = ({
       >
         {onPress ? (
           <Touchable
+            accessible
+            accessibilityRole="button"
             style={[
               styles.container,
               plain && styles.container_plain,

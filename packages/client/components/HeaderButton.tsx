@@ -2,14 +2,16 @@ import MaterialIcons from '@react-native-vector-icons/material-icons';
 import { HeaderButton } from 'expo-router/react-navigation';
 import { Text } from 'react-native';
 
+import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
 import Helper from '@/utilities/Helper';
 import { goBack } from '@/utilities/Navigation';
 
-const ButtonBase = ({ onPress, children }) => {
+const ButtonBase = ({ onPress, label, children }) => {
   const { theme } = Helper.useTheme();
   return (
     <HeaderButton
+      accessibilityLabel={label}
       onPress={onPress}
       pressColor={Settings.getRippleColor(theme)}
       style={{
@@ -22,10 +24,10 @@ const ButtonBase = ({ onPress, children }) => {
   );
 };
 
-const IconButton = ({ iconName, onPress }) => {
+const IconButton = ({ iconName, label, onPress }) => {
   const { theme } = Helper.useTheme();
   return (
-    <ButtonBase onPress={onPress}>
+    <ButtonBase label={label} onPress={onPress}>
       <MaterialIcons
         name={iconName}
         size={Settings.ICON_SIZE}
@@ -38,7 +40,7 @@ const IconButton = ({ iconName, onPress }) => {
 const TextButton = ({ title, onPress }) => {
   const { theme, fonts } = Helper.useTheme();
   return (
-    <ButtonBase onPress={onPress}>
+    <ButtonBase label={title} onPress={onPress}>
       <Text
         style={{
           ...fonts.body,
@@ -58,7 +60,11 @@ export const customHeaderBackOptions = Settings.IS_LIQUID_GLASS
       headerBackVisible: false,
       headerLeft: ({ canGoBack }) =>
         canGoBack ? (
-          <IconButton iconName="arrow-back" onPress={goBack} />
+          <IconButton
+            iconName="arrow-back"
+            label={I18n.t('back')}
+            onPress={goBack}
+          />
         ) : null,
     };
 

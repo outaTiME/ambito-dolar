@@ -9,6 +9,7 @@ const i18n = new I18n({
     // general
     accept: 'Aceptar',
     done: 'Listo',
+    back: 'Atrás',
     not_now: 'Ahora no',
     customize: 'Personalizar',
     website: 'Sitio web',
@@ -49,6 +50,7 @@ const i18n = new I18n({
     markets: 'Indicadores',
     // conversion
     conversion: 'Conversor',
+    amount: 'Monto',
     currency: 'Divisa',
     peso: 'Peso',
     buy: 'Compra',

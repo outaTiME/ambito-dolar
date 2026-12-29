@@ -16,6 +16,7 @@ export default function AnimatedSegmentedControl({
   segments,
   currentIndex,
   onChange,
+  enabled = true,
   segmentedControlWrapper,
   pressableWrapper,
   tileStyle,
@@ -74,6 +75,9 @@ export default function AnimatedSegmentedControl({
   const renderSegment = (label, i) => (
     <Pressable
       key={i}
+      accessibilityRole="button"
+      accessibilityState={{ selected: i === currentIndex }}
+      disabled={!enabled}
       onPress={() => onChange(i)}
       style={[styles.segmentFlex, pressableWrapper]}
     >
@@ -97,7 +101,9 @@ export default function AnimatedSegmentedControl({
         </Animated.View>
         {arrowMode && (
           <Animated.View style={[styles.arrowWrapper, arrowAnimatedStyle]}>
-            <Text style={[styles.arrowText, textStyle]}>{arrowChar}</Text>
+            <Text aria-hidden style={[styles.arrowText, textStyle]}>
+              {arrowChar}
+            </Text>
           </Animated.View>
         )}
         {segments.map(renderSegment)}

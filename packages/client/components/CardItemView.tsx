@@ -29,8 +29,8 @@ const CardItemView = ({
   const isModal = React.useContext(ModalContext);
   // a row with a value handler is a switch row
   const hasSwitch = !!onValueChange;
-  const CardContainer =
-    !hasSwitch && !!onAction && loading === false ? Touchable : View;
+  const pressable = !hasSwitch && !!onAction && loading === false;
+  const CardContainer = pressable ? Touchable : View;
   const addSpacer = (onAction && (chevron || check)) || hasSwitch || !!value;
   return (
     <>
@@ -43,8 +43,13 @@ const CardItemView = ({
           },
           extra.containerStyle,
         ]}
-        onPress={onAction}
-        {...Settings.getPressFeedback(theme, isModal)}
+        {...(pressable && {
+          accessible: true,
+          accessibilityRole: 'button',
+          accessibilityState: { selected: check },
+          onPress: onAction,
+          ...Settings.getPressFeedback(theme, isModal),
+        })}
       >
         <>
           {draggable && (
@@ -159,6 +164,10 @@ const CardItemView = ({
         <Collapsible collapsed={value !== true}>
           <Separator />
           <Touchable
+            accessible
+            accessibilityRole="button"
+            // the row title too, sibling rows repeat the same button
+            accessibilityLabel={`${I18n.t('customize')} ${title}`}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
