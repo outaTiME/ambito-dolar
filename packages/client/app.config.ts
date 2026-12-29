@@ -45,6 +45,7 @@ export default {
     ],
     'expo-localization',
     './plugins/withAndroidBottomNavDimens',
+    './plugins/withAndroidLaunchIntent',
     // native os translucent scrim behind the 3-button nav bar
     ['expo-navigation-bar', { enforceContrast: true }],
     [
@@ -69,9 +70,16 @@ export default {
           {
             id: 'Conversion',
             title: 'Conversor',
-            icon: 'compose',
+            icon: 'symbol:arrow.left.arrow.right',
           },
         ],
+        // the plugin has no static android actions, useQuickActionsRouter sets this one
+        androidIcons: {
+          conversion: {
+            foregroundImage: './assets/icon.android.conversion.png',
+            backgroundColor: '#F5F5F5',
+          },
+        },
       },
     ],
     [
@@ -89,7 +97,7 @@ export default {
       'expo-notifications',
       {
         icon: './assets/icon.notification.png',
-        color: '#00AE6B',
+        color: '#00A062',
       },
     ],
     'expo-mail-composer',

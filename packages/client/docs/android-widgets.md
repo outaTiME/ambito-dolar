@@ -51,10 +51,9 @@ Written twice, Swift and Kotlin, so these move together.
 - **A rate added or retired**: `packages/client/targets/_shared/Helper.swift`
   `getRateTypes()` and `Format.kt` `RATE_TYPES`, both mirroring `getAvailableRateTypes()` in
   `packages/core`, which owns the order. `getRateTitle` there is a third copy of the labels that has
-  to agree, `packages/client/test.js` checks the three. Retired ones stay commented on the ios
-  list, absent from the kotlin one which doubles as the picker, and an android widget still on a
-  retired type goes back to the default of its slot unless another slot holds it, then it stays and
-  draws nothing.
+  to agree, `packages/client/test.js` checks the three. Retired ones leave both
+  lists, the kotlin one doubles as the picker, and an android widget still on a retired type goes
+  back to the default of its slot unless another slot holds it, then it stays and draws nothing.
 - **A market added or retired**: `getMarketTypes()` in `Helper.swift` and `Format.kt`
   `MARKET_TYPES`, mirroring core `getAvailableMarketTypes()`, checked by `packages/client/test.js`,
   plus its entry in `marketFormats` (`Rates.swift`) and `Format.MARKETS`, which no test checks.
@@ -75,8 +74,9 @@ Written twice, Swift and Kotlin, so these move together.
   `getAvailableRateTypes` and `getAvailableMarketTypes`, a core test fails otherwise. `updated_at`
   sits beside them for the watch footer, both parsers skip a key that is not a type. The market
   display rules are ported twice, `marketFormats` in `Rates.swift` and `Format.MARKETS`, from
-  `MARKETS` in `packages/client/config/kinds.ts`: a change there moves all three. The native ones
-  drop the units on purpose, like the tickers, MSCI Merval `84.093`, Riesgo país `1.684`, Reservas
+  `MARKETS` in `packages/client/config/kinds.ts`: a change there moves all three, a unit or a
+  monthly market also `packages/client/targets/RateTV/RateTVApp.swift`. The native ones drop the
+  units on purpose, like the tickers, MSCI Merval `84.093`, Riesgo país `1.684`, Reservas
   `50.043 M`; the app keeps `pts`, `pb` and `US$`. A day keeps the date the payload carries,
   inflation on the last day of its month like the BCRA, a time (MSCI Merval, Riesgo país) in the
   device zone like the rates.
@@ -92,8 +92,8 @@ Written twice, Swift and Kotlin, so these move together.
 
 - **iOS**: a `struct X: Widget` with its `kind`, added to the `RateWidgets` bundle, plus a
   `RateTypesIntent` with its parameters in
-  `packages/client/targets/_shared/Intents.swift`, which compiles into every target, the app, the
-  widget, the watch app and its complication.
+  `packages/client/targets/_shared/Intents.swift`, inside its `#if !os(tvOS)` block, the
+  file compiles into every target, the TV app included.
 - **Android**: a `WidgetProvider` subclass, one line in `Widgets.ALL`, a `<receiver>`, an
   `packages/client/modules/widgets/android/src/main/res/xml/widget_<name>_info.xml`, label and description in `strings.xml`, the preview png in
   `packages/client/assets/widgets/` named `android-<name>-2x2.png`, which the module `build.gradle` copies as `widget_<name>_preview` with `-` turned into `_`. Four are static
@@ -106,7 +106,7 @@ Written twice, Swift and Kotlin, so these move together.
 The root `AGENTS.md` lists the four things outside the widgets that break them when moved. Two of
 them are only documented here:
 
-- **The deep link**, the `ambito-dolar` scheme and the `/rates[/type]` or `/markets[/type]` route, the provider `path`, built in `WidgetProvider.openApp`. Changing the scheme in `app.config.ts` leaves the tap doing nothing, silently.
+- **The deep link**, the `ambito-dolar` scheme and the `/rates[/type]` or `/markets[/type]` route, the provider `path`, built in `WidgetProvider.openApp`. Changing the scheme in `app.config.ts` leaves the tap doing nothing, silently. A tap over a killed app reaches the router only through `packages/client/plugins/withAndroidLaunchIntent.js`: android restores the activity with its first intent, so the tap opened the previous detail.
 - **The theme.** `Theme.Widget.Config` and the app `AppTheme` are siblings under `Theme.AppCompat.DayNight.NoActionBar`, not parent and child, so nothing set on the app theme reaches the config screen, which inherits appcompat's own accent instead. Two consequences: the screen follows the system light or dark and not the in-app Tema setting, because that one is applied by react native and the launcher usually starts this activity in a process where it never ran; and moving it under `AppTheme` is the change to make if the two are ever meant to agree.
 
 Going the other way there is a single line: `withRateUpdates` calls `reloadWidgets()` next to the ios `WidgetKit.reloadAllTimelines()`. Both cost a `/fetch` only when a widget is placed, the app payload and the service one are not the same shape.

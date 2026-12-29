@@ -7,23 +7,27 @@ Rules for `packages/client`, loaded on top of the root `AGENTS.md` once a file h
 - **Both platforms CNG**: `packages/client/android/` and `packages/client/ios/` are regen by `expo prebuild`. Build output, gitignored, no hand-edit. Modify via `packages/client/app.config.ts` or a config plugin.
 - **iOS widgets live in `packages/client/targets/`**, generated into the Xcode project by the `@bacons/apple-targets` plugin. Source, committed. `packages/client/targets/RateWidgets/` is the widget extension. `packages/client/targets/RateWatch/` is the Apple Watch app, `packages/client/targets/RateWatchComplications/` its launcher complication, `packages/client/targets/RateTV/` the Apple TV app. `packages/client/targets/_shared/` is the code they share. Read `packages/client/docs/ios-widgets.md` before touching it.
 - **App name is `name` in `app.config.ts`**, accents included, `Settings.APP_NAME` reads it. `packages/client/targets/RateWatch/expo-target.config.js`, `packages/client/targets/RateWatchComplications/expo-target.config.js`, `packages/client/targets/RateWatchComplications/RateWatchComplications.swift` and `packages/client/targets/_shared/LaunchAppIntent.swift` repeat it by hand.
-- **After a version, dep or SDK bump**: `yarn run client:prebuild -p ios`, nothing else, with `APPLE_TV=true` in front to keep the Apple TV target. It regenerates `packages/client/ios/` and runs `pod install`, there is nothing left in there to preserve. Xcode project settings live in `packages/client/app.config.ts` and each `packages/client/targets/*/expo-target.config.js`. Never `--no-clean`, see `packages/client/docs/ios-widgets.md`. Build output that looks like a code bug after a prebuild or a target rename: delete `DerivedData` before touching the source, same doc.
-- **`react-native-reanimated` and `react-native-worklets` move together**: the worklets range comes from the reanimated `peerDependencies`. Both sit in `expo.install.exclude`, so `expo install` skips them.
+- **After a version, dep or SDK bump**: `yarn run client:prebuild -p ios`, nothing else, with `APPLE_TV=true` in front to keep the Apple TV target. It regenerates `packages/client/ios/` and runs `pod install`, there is nothing left in there to preserve. A failed `pod install` only prints a warning and the prebuild exits 0: look for `Installed CocoaPods`. Xcode project settings live in `packages/client/app.config.ts` and each `packages/client/targets/*/expo-target.config.js`. Never `--no-clean`, see `packages/client/docs/ios-widgets.md`. Build output that looks like a code bug after a prebuild or a target rename: delete `DerivedData` before touching the source, same doc.
+- **`react-native-reanimated` and `react-native-worklets` move together**: the worklets range comes from the reanimated `peerDependencies`. Both sit in `expo.install.exclude`, so `expo install` skips them. Reanimated takes a tilde, a caret lets in a minor whose worklets may ask for a newer Expo SDK and fail the ios build: read its release notes before raising it. `yarn up <package>` ignores the range, use `yarn up -R`.
 - **`react-native-screens` is pinned by the root `resolutions` to a `yarn patch`** that keeps the
   iPad tab bar at the bottom: a bump of its range still installs the pinned version, so redo the
   patch on the new one and check it with `yarn screenshots ipad`. Drop the patch once
   software-mansion/react-native-screens#5274 ships in 4.x and expo-router `NativeTabs` passes it.
   `rates-bottom-inset` checks the android tab inset (#5145).
-- **`expo-quick-actions` is pinned by the root `resolutions` to a `yarn patch`** with the ios hunks
-  of EvanBacon/expo-quick-actions#64: a quick action that arrives before JS observes (a cold start
-  under the scene life cycle) is held and emitted once it observes, instead of lost. A bump of its
-  range still installs the pinned version, so redo the patch on the new one. Drop the patch once
-  #64 ships.
+- **`expo-quick-actions` is pinned by the root `resolutions` to a `yarn patch`**: ios holds an action
+  that arrives before JS observes (EvanBacon/expo-quick-actions#64), android hands the launch action
+  to JS once, the JS outlives the activity. A bump of its range still installs the pinned version, so
+  redo the patch on the new one. Drop the ios hunks once #64 ships, the android ones are not upstream.
+  `quick-action` checks both, the widget and a font size change go by hand.
+- **`packages/client/plugins/withAndroidLaunchIntent.js` patches `MainActivity`**, the reason in the
+  file. It throws when the Expo template changes `onCreate`. Check recents by hand, it opens the rates.
+- **The converter quick action is declared twice**: `iosActions` in `packages/client/app.config.ts`,
+  and `setItems` on android only in `packages/client/hooks/app/useQuickActionsRouter.ts`, the plugin
+  has no static android actions. Called on ios it would list the action twice.
 - **`@bacons/apple-targets` is pinned by the root `resolutions` to a `yarn patch`** that adds the
-  `tv` target type: an Apple TV app with `SDKROOT appletvos` and the brandassets icon, never
-  embedded in the iPhone app nor registered with EAS. A bump of its range still installs the pinned version, so redo the patch on
-  the new one. Drop the patch once the library ships a tvOS app type. EAS never builds `RateTV`, and no
-  prebuild makes it without `APPLE_TV=true`, see `packages/client/docs/ios-widgets.md`.
+  `tv` target type of `RateTV`. A bump of its range still installs the pinned version, so redo the
+  patch on the new one. Drop the patch once the library ships a tvOS app type, see
+  `packages/client/docs/ios-widgets.md`.
 - **A local release build uploads to the production Sentry project** when `SENTRY_AUTH_TOKEN` is in
   the environment, source maps and debug symbols on both platforms plus the R8 mapping on android.
   Set `SENTRY_DISABLE_AUTO_UPLOAD=true` for a local one.
@@ -110,7 +114,8 @@ Everything that keeps the rates in sync is in
   counter which would then count polls.
 - **The open mark is taken on the native `AppState` event, the window check in `announceUpdate`
   only.** It stamps the landing, waits for `active` when the app is not there yet (a push tap answer
-  lands first), then compares both; only the mount and the `active` event stamp the open.
+  lands first), then compares both; only the mount and the `active` event stamp the open. The unmount
+  clears it: the JS outlives the android activity and a late landing would announce on the next open.
 - **Do not remove the seeding `setNow` in `useTickProvider`** to stop the tick effect firing twice
   on mount. Without it the swr cache stays empty and the effect fires on every render for a minute.
 - **The `enabled` argument of `useTickProvider` has to keep mirroring what `AppContainer` renders.**
@@ -153,6 +158,9 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
 - Preserve iOS/Android behavior and the web social captures. Date/time + formatting via `@ambito-dolar/core` helpers.
 - **Android modal bottom inset**: native-stack modals lack the bottom safe-area inset, content slips under the transparent nav bar. `FixedScrollView` pads it when `ModalContext` is true.
 - `isModal` computed once in `withContainer` from the navigator id (`/(modals)`, the layout path) and published as `ModalContext`. Components read the context, never a prop: a forgotten prop hid the ios dark press underlay on the modal card. The tab check reads the parent id (`/(tabs)`), router 58 tab state has no `type` on first render. Renaming a group breaks its check, the ids are compared as literals.
+- **Every `Touchable` of gesture handler carries `accessible` and `accessibilityRole="button"`**, it
+  sets neither on native, unlike `Pressable`. The row then reads as one label with its texts joined
+  by a space on iOS and `, ` on Android, the e2e flows match on it.
 - **Every haptic goes through `Helper`**, the android system one, never the raw vibrator of
   the `expo-haptics` ios calls, harsh on some phones. Silent below the constant's api level, only
   `Helper.notificationHaptic` falls back to the vibrator, see `docs/product-policies.md`.
@@ -175,14 +183,13 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
   `packages/client/utilities/Navigation.ts` holds another type for that list,
   `packages/client/app/+native-intent.ts` calls `goToDetailFromLink`, which runs `dismissTo` to the
   list, then `navigate` to the detail, and drops the link. No detail or the same one passes the link
-  through, redirecting it re-pushes the open detail and resets its range. While `app/donate.tsx`
+  through, redirecting it re-pushes the open detail and resets its range. While `packages/client/app/donate.tsx`
   is mounted `donationModal.open` drops every link there, and every push tap and quick action in
   `goToRatesWithPopToTop` and `goToConversionWithFocus`, see
-  `docs/donation-modal.md`.
+  `packages/client/docs/donation-modal.md`.
 - **An unknown link or a link to the root leaves the user where they were.**
-  `packages/client/app/+not-found.tsx` re-exports `app/index.tsx` and replaces the router
-  "Unmatched Route" screen, its Sitemap link crashes a release build (`window.location` is
-  undefined on native). `index` goes back when there is a screen below, a `Redirect` there would
+  `packages/client/app/+not-found.tsx` re-exports `packages/client/app/index.tsx` and replaces the router
+  "Unmatched Route" screen. `index` goes back when there is a screen below, a `Redirect` there would
   stack a second `(tabs)`, and redirects to `/rates` when nothing is below (launch, rates
   cleared). Both run with `animation: 'none'` in `RootLayout.tsx`, a slide shows a blank
   screen. `+not-found` is never tracked, `useNavigationTrackingRouter` skips its dev warn.
@@ -195,7 +202,7 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
 - **A new route goes into `SCREENS` in `packages/client/hooks/app/useNavigationTrackingRouter.ts`**,
   development warns `Untracked screen` otherwise.
 - New route to a `goToX` helper. Modal variant = separate helper (`goToDonate` settings tab vs `goToDonateModal` root modal). Use `router.navigate` not `push` (dedupes, prevents double-tap stacks). A push tap or quick action helper uses `router.dismissTo`, `navigate` from a modal stacks a second `(tabs)`.
-- A one shot intent param carries a newer timestamp per request (`goToConversionWithFocus`), the screen acts only on a newer one: `dismissTo` into a stack not mounted yet passes it nested and the router brings it back after clearing it.
+- A one shot intent param carries a newer timestamp per request (`goToConversionWithFocus`), the screen acts only on a newer one: `dismissTo` into a stack not mounted yet passes it nested and the router brings it back after clearing it, on ios with `navigation.setParams` too.
 
 ## Tests
 
