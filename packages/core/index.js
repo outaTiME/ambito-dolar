@@ -224,55 +224,34 @@ const getAvailableRates = (rates) => {
   return _.isEmpty(rates) ? false : rates;
 };
 
-const getRateTitle = (type) => {
-  if (type === OFFICIAL_TYPE) {
-    return 'Oficial';
-  } else if (type === BNA_TYPE) {
-    return 'BNA';
-  } else if (type === INFORMAL_TYPE) {
-    return 'Blue';
-  } else if (type === TOURIST_TYPE) {
-    return 'Tarjeta';
-  } else if (type === QATAR_TYPE) {
-    return 'Qatar';
-  } else if (type === SAVING_TYPE) {
-    return 'Ahorro';
-  } else if (type === CCL_TYPE) {
-    return 'CCL';
-  } else if (type === MEP_TYPE) {
-    return 'MEP';
-  } else if (type === CCB_TYPE) {
-    return 'Cripto';
-  } else if (type === WHOLESALE_TYPE) {
-    return 'Mayorista';
-  } else if (type === EURO_TYPE) {
-    return 'Euro';
-  } else if (type === EURO_INFORMAL_TYPE) {
-    return 'Euro Blue';
-  } else if (type === REAL_TYPE) {
-    return 'Real';
-  } else if (type === FUTURE_TYPE) {
-    return 'Futuro';
-  }
-};
+const RATE_TITLES = new Map([
+  [OFFICIAL_TYPE, 'Oficial'],
+  [BNA_TYPE, 'BNA'],
+  [INFORMAL_TYPE, 'Blue'],
+  [TOURIST_TYPE, 'Tarjeta'],
+  [QATAR_TYPE, 'Qatar'],
+  [SAVING_TYPE, 'Ahorro'],
+  [CCL_TYPE, 'CCL'],
+  [MEP_TYPE, 'MEP'],
+  [CCB_TYPE, 'Cripto'],
+  [WHOLESALE_TYPE, 'Mayorista'],
+  [EURO_TYPE, 'Euro'],
+  [EURO_INFORMAL_TYPE, 'Euro Blue'],
+  [REAL_TYPE, 'Real'],
+  [FUTURE_TYPE, 'Futuro'],
+]);
+const getRateTitle = (type) => RATE_TITLES.get(type);
 
-const getMarketTitle = (type) => {
-  if (type === INFLATION_TYPE) {
-    return 'Inflación';
-  } else if (type === INFLATION_ANNUAL_TYPE) {
-    return 'Inflación interanual';
-  } else if (type === TERM_DEPOSIT_TYPE) {
-    return 'Plazo fijo';
-  } else if (type === UVA_TYPE) {
-    return 'UVA';
-  } else if (type === COUNTRY_RISK_TYPE) {
-    return 'Riesgo país';
-  } else if (type === MERVAL_TYPE) {
-    return 'MSCI Merval';
-  } else if (type === RESERVES_TYPE) {
-    return 'Reservas';
-  }
-};
+const MARKET_TITLES = new Map([
+  [INFLATION_TYPE, 'Inflación'],
+  [INFLATION_ANNUAL_TYPE, 'Inflación interanual'],
+  [TERM_DEPOSIT_TYPE, 'Plazo fijo'],
+  [UVA_TYPE, 'UVA'],
+  [COUNTRY_RISK_TYPE, 'Riesgo país'],
+  [MERVAL_TYPE, 'MSCI Merval'],
+  [RESERVES_TYPE, 'Reservas'],
+]);
+const getMarketTitle = (type) => MARKET_TITLES.get(type);
 
 const getNotificationTitle = (type) => {
   if (type === NOTIFICATION_OPEN_TYPE) {

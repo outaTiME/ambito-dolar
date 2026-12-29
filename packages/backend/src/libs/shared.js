@@ -9,7 +9,7 @@ import { SNSClient, PublishCommand } from '@aws-sdk/client-sns';
 import { init, tx } from '@instantdb/admin';
 import * as Sentry from '@sentry/aws-serverless';
 import { parallelScan } from '@shelf/dynamodb-parallel-scan';
-// eslint-disable-next-line import/namespace -- expo-server-sdk v7 ships json import attributes universe parser cannot read
+// eslint-disable-next-line import/namespace -- expo-server-sdk ships json import attributes universe parser cannot read
 import { Expo } from 'expo-server-sdk';
 import { JWT } from 'google-auth-library';
 import _ from 'lodash';
@@ -227,26 +227,17 @@ const getVariationThreshold = (type, prev_rate, rate) => {
   return 0.05;
 };
 
-// https://transang.me/modern-fetch-and-how-to-get-buffer-output-from-aws-sdk-v3-getobjectcommand/
-const streamToBuffer = (stream) =>
-  new Promise((resolve, reject) => {
-    const chunks = [];
-    stream.on('data', (chunk) => chunks.push(chunk));
-    stream.on('error', reject);
-    stream.on('end', () => resolve(Buffer.concat(chunks)));
-  });
-
 // https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/s3-example-creating-buckets.html#s3-example-creating-buckets-get-object
 const getJsonObject = (key) => {
   const command = new GetObjectCommand({
     Bucket: Resource.Bucket.name,
     Key: `${key}.json`,
   });
-  return s3Client.send(command).then(async (data) => {
-    const bodyContents = await streamToBuffer(data.Body);
-    const uncompressed = zlib.gunzipSync(bodyContents);
-    return JSON.parse(uncompressed);
-  });
+  return s3Client
+    .send(command)
+    .then(async ({ Body }) =>
+      JSON.parse(zlib.gunzipSync(await Body.transformToByteArray())),
+    );
 };
 
 const getTickets = (date, type) =>
@@ -295,6 +286,7 @@ const storeTickets = (date, type, json) =>
 
 // rates and markets share the flat keys of /fetch, core keeps their ids apart
 // the widgets and the watch app read the date, value, change and close, never the notified value or the hash
+// the close stays on the rates too, the ios widgets up to 14.0.0 crash without it
 const getFetchStats = (quotes) => {
   const stats = _.mapValues(
     getLastStats({ ...quotes.markets, ...quotes.rates }),
@@ -411,32 +403,20 @@ const BCRA_MARKET_IDS = {
 const getDataProviderForMarket = (type) =>
   type in BCRA_MARKET_IDS ? 'BCRA' : getDataProviderForRate();
 
-const getPathForRate = (type) => {
-  if (type === AmbitoDolar.TOURIST_TYPE) {
-    return 'dolarturista';
-  } else if (type === AmbitoDolar.SAVING_TYPE) {
-    return 'dolarahorro';
-  } else if (type === AmbitoDolar.CCL_TYPE) {
-    return 'dolarrava/cl';
-  } else if (type === AmbitoDolar.MEP_TYPE) {
-    return 'dolarrava/mep';
-  } else if (type === AmbitoDolar.CCB_TYPE) {
-    return 'dolarcripto';
-  } else if (type === AmbitoDolar.QATAR_TYPE) {
-    return 'dolarqatar';
-  } else if (type === AmbitoDolar.BNA_TYPE) {
-    return 'dolarnacion';
-  } else if (type === AmbitoDolar.EURO_TYPE) {
-    return 'euro';
-  } else if (type === AmbitoDolar.EURO_INFORMAL_TYPE) {
-    return 'euro/informal';
-  } else if (type === AmbitoDolar.REAL_TYPE) {
-    return 'real';
-  } else if (type === AmbitoDolar.FUTURE_TYPE) {
-    return 'dolarfuturo';
-  }
-  return `dolar/${type}`;
-};
+const RATE_PATHS = new Map([
+  [AmbitoDolar.TOURIST_TYPE, 'dolarturista'],
+  [AmbitoDolar.SAVING_TYPE, 'dolarahorro'],
+  [AmbitoDolar.CCL_TYPE, 'dolarrava/cl'],
+  [AmbitoDolar.MEP_TYPE, 'dolarrava/mep'],
+  [AmbitoDolar.CCB_TYPE, 'dolarcripto'],
+  [AmbitoDolar.QATAR_TYPE, 'dolarqatar'],
+  [AmbitoDolar.BNA_TYPE, 'dolarnacion'],
+  [AmbitoDolar.EURO_TYPE, 'euro'],
+  [AmbitoDolar.EURO_INFORMAL_TYPE, 'euro/informal'],
+  [AmbitoDolar.REAL_TYPE, 'real'],
+  [AmbitoDolar.FUTURE_TYPE, 'dolarfuturo'],
+]);
+const getPathForRate = (type) => RATE_PATHS.get(type) ?? `dolar/${type}`;
 
 const getRateUrl = (type) => {
   const path = getPathForRate(type);

@@ -1,5 +1,4 @@
 import * as d3Shape from 'd3-shape';
-import * as Haptics from 'expo-haptics';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -16,23 +15,11 @@ import { parse as parsePath, getYForX, clamp } from 'react-native-redash';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import Settings from '@/config/settings';
-import Helper from '@/utilities/Helper';
+import { startHaptic, endHaptic } from '@/utilities/Helper';
 
 const CURSOR_SIZE = 10;
 const CURSOR_CONTAINER_SIZE = Settings.PADDING * 2;
 const EXTRA_OFFSET = Settings.PADDING;
-
-// js functions, the gesture worklet reaches them through scheduleOnRN
-const startHaptic = () =>
-  Helper.haptic(
-    () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium),
-    Haptics.AndroidHaptics.Gesture_Start,
-  );
-const endHaptic = () =>
-  Helper.haptic(
-    () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
-    Haptics.AndroidHaptics.Gesture_End,
-  );
 
 const springDefaultConfig = {
   damping: 15,

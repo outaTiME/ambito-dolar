@@ -17,6 +17,25 @@ import Settings from '@/config/settings';
 import useAppState from '@/hooks/useAppState';
 import { getSortedRates } from '@/utilities/Customize';
 
+// android plays the system haptic matching the ios one, silent below its api level
+// the vibrator waveform expo plays for the ios calls on android is harsh on some phones
+const haptic = (ios, android) =>
+  Platform.OS === 'android'
+    ? Haptics.performAndroidHapticsAsync(android).catch(() => {})
+    : ios();
+
+// js functions, a worklet reaches them through scheduleOnRN
+export const startHaptic = () =>
+  haptic(
+    () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium),
+    Haptics.AndroidHaptics.Gesture_Start,
+  );
+export const endHaptic = () =>
+  haptic(
+    () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
+    Haptics.AndroidHaptics.Gesture_End,
+  );
+
 const getNotificationSettings = (notification_settings, value, type) => {
   notification_settings = AmbitoDolar.getNotificationSettings(
     notification_settings,
@@ -398,12 +417,7 @@ export default {
     const { theme } = this.useTheme();
     return theme === 'light' ? 'black' : 'white';
   },
-  // android plays the system haptic matching the ios one, silent below its api level
-  // the vibrator waveform expo plays for the ios calls on android is harsh on some phones
-  haptic: (ios, android) =>
-    Platform.OS === 'android'
-      ? Haptics.performAndroidHapticsAsync(android).catch(() => {})
-      : ios(),
+  haptic,
   // the fresh rates and copy feedback must not get lost
   // below android 11 the vibrator plays it
   notificationHaptic: () =>

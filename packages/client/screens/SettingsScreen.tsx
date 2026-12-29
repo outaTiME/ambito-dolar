@@ -144,29 +144,21 @@ const SettingsScreen = () => {
       <CardView title={I18n.t('opts_general')} note={<GeneralNote />} plain>
         <CardItemView
           title={I18n.t('notifications')}
-          onAction={() => {
-            goToNotifications();
-          }}
+          onAction={goToNotifications}
         />
         <CardItemView
           title={I18n.t('appearance')}
           value={Helper.getAppearanceString(appearance)}
-          onAction={() => {
-            goToAppearance();
-          }}
+          onAction={goToAppearance}
         />
         <CardItemView
           title={I18n.t('customize_rates')}
-          onAction={() => {
-            goToCustomizeRates();
-          }}
+          onAction={goToCustomizeRates}
         />
         {marketsEnabled && (
           <CardItemView
             title={I18n.t('markets')}
-            onAction={() => {
-              goToCustomizeMarkets();
-            }}
+            onAction={goToCustomizeMarkets}
           />
         )}
         <CardItemView
@@ -185,19 +177,9 @@ const SettingsScreen = () => {
         />
       </CardView>
       <CardView plain>
-        <CardItemView
-          title={I18n.t('statistics')}
-          onAction={() => {
-            goToStatistics();
-          }}
-        />
+        <CardItemView title={I18n.t('statistics')} onAction={goToStatistics} />
         {(__DEV__ || Settings.UNATTENDED) && (
-          <CardItemView
-            title={I18n.t('developer')}
-            onAction={() => {
-              goToDeveloper();
-            }}
-          />
+          <CardItemView title={I18n.t('developer')} onAction={goToDeveloper} />
         )}
       </CardView>
       <CardView
@@ -239,12 +221,7 @@ const SettingsScreen = () => {
         />
       </CardView>
       <CardView plain>
-        <CardItemView
-          title={I18n.t('about')}
-          onAction={() => {
-            goToAbout();
-          }}
-        />
+        <CardItemView title={I18n.t('about')} onAction={goToAbout} />
       </CardView>
       {installationId && (
         <TextCardView
