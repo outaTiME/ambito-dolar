@@ -1,15 +1,23 @@
+version: 3
 steps:
-  - echo: the theme follows light and dark and goes back to system
-  - launch: im.outa.AmbitoDolar
-  - await: { visible: { text: Oficial }, timeout: 30000 }
-  - await: { idle: true }
-  - tap: { text: Ajustes }
-  - await: { visible: { text: Fechas relativas }, timeout: 15000 }
+  - echo: the theme follows light and dark and goes back to system, a failed run included
+  - run: fragments/settings.yaml
   - tap: { text: Apariencia }
-  - await: { visible: { text: Tema } }
+  - echo: the whole text, Sistema holds it
+  - await: { visible: { text: { equals: Tema } } }
   - await: { idle: true }
-  - tap: { text: Oscuro }
   - tap: { text: Claro }
+  - tap: { text: Oscuro }
+  - echo: the settings show the theme in use
+  - tap: { text: { equals: Atrás } }
+  - await: { hidden: { text: { equals: Tema } } }
+  - await: { visible: { text: Oscuro } }
+shutdown:
+  - echo: a failed run can be on either screen
+  - when: { hidden: { text: { equals: Tema } } }
+    steps:
+      - tap: { text: Apariencia }
   - tap: { text: Sistema }
-  - await: { idle: true }
-  - assert: { visible: { text: Tema } }
+  - tap: { text: { equals: Atrás } }
+  - await: { hidden: { text: { equals: Tema } } }
+  - await: { visible: { text: Sistema } }

@@ -1,0 +1,64 @@
+version: 3
+steps:
+  - echo: a link on a closed app opens its detail over the list, the way a widget does
+  - launch:
+      {
+        native:
+          { app: im.outa.AmbitoDolar, url: 'ambito-dolar://rates/informal' },
+      }
+  - echo: the title above the summary, the detail of a rate lists the other ones below
+  - await:
+      {
+        visible:
+          { text: Resumen de jornada, after: { text: { equals: Blue } } },
+        timeout: 30000,
+      }
+  - await: { idle: true }
+  - tap: { text: { equals: Atrás } }
+  - await: { hidden: { text: Resumen de jornada } }
+  - await: { visible: { text: Tarjeta } }
+  - when: { platform: android }
+    steps:
+      - echo: an app the system killed opens the link just tapped, not the one that first started it
+      - tool: button
+        args: { button: home }
+      - await: { visible: { id: hotseat } }
+      - script: { path: scripts/terminate-app.mjs, env: { KEEP_TASK: '1' } }
+      - tool: open-url
+        args: { url: 'ambito-dolar://rates/oficial' }
+      - await:
+          {
+            visible:
+              {
+                text: Resumen de jornada,
+                after: { text: { equals: Oficial } },
+              },
+            timeout: 30000,
+          }
+      - await: { idle: true }
+      - echo: killed again, its icon opens the rates
+      - tool: button
+        args: { button: home }
+      - await: { visible: { id: hotseat } }
+      - script: { path: scripts/terminate-app.mjs, env: { KEEP_TASK: '1' } }
+      - run: fragments/open-from-icon.yaml
+      - assert: { hidden: { text: Resumen de jornada } }
+  - echo: a link to the customize modal lands on the rates, as the root its Done would close nothing
+  - launch:
+      {
+        native:
+          { app: im.outa.AmbitoDolar, url: 'ambito-dolar://customize-rates' },
+      }
+  - await: { visible: { text: Tarjeta }, timeout: 30000 }
+  - await: { idle: true }
+  - assert: { hidden: { text: Orden y visualización } }
+  - echo: a link to the donation modal lands on the rates
+  - launch:
+      { native: { app: im.outa.AmbitoDolar, url: 'ambito-dolar://donate' } }
+  - await: { visible: { text: Tarjeta }, timeout: 30000 }
+  - await: { idle: true }
+  - assert: { hidden: { text: acompañá } }
+  - echo: an unknown link lands on the rates
+  - launch:
+      { native: { app: im.outa.AmbitoDolar, url: 'ambito-dolar://donation' } }
+  - await: { visible: { text: Tarjeta }, timeout: 30000 }

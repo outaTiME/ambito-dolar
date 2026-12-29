@@ -14,7 +14,7 @@ apk=$out/app-release.apk
 
 changed=$([ ! -d "$app" ] || find "$client" "$repo/packages/core" "$repo/yarn.lock" -newer "$app" \
   -type f -not -path '*/node_modules/*' \
-  -not -path '*/build/*' -not -path "$client/ios/*" -not -path "$client/android/*" \
+  -not -path '*/build/*' -not -path "$client/targets/RateTV/*.swift" -not -path "$client/ios/*" -not -path "$client/android/*" \
   -not -path '*.xcassets/*.colorset/*' -not -path '*.xcassets/*.appiconset/*' \
   -not -path '*/.expo/*' -not -path '*/.argent/*' -not -path '*/docs/*' -not -path '*/scripts/*' \
   -not -path "$client/dist/*" -not -path "$client/web-build/*" -not -name test.js -not -name '*.md' -not -name sst-env.d.ts \
@@ -24,6 +24,12 @@ if [ "${1:-}" != --force ] && [ -d "$app" ] && [ -f "$apk" ] && [ -z "$changed" 
   exit 0
 fi
 [ "${1:-}" != --check ] || exit 1
+# a missing tool fails here, before the last builds go
+# a pod that does not start counts as missing, the expo cli would install its own through Homebrew
+pod --version >/dev/null 2>&1 || { echo "pod is missing or does not start, run pod --version" >&2 && exit 1; }
+# macOS ships a java stub, java_home answers only with a JDK installed
+/usr/libexec/java_home >/dev/null 2>&1 || { echo "missing a JDK" >&2 && exit 1; }
+: "${ANDROID_HOME:?missing ANDROID_HOME}"
 
 # a failed build leaves nothing behind, the next run builds again
 command rm -rf "$out"
@@ -37,17 +43,19 @@ export SENTRY_DSN= AMPLITUDE_KEY= UNATTENDED=true
 yarn run client:prebuild --platform ios
 # generic builds for the simulator and only copies the .app, the expo cli loads .env
 # a Release build embeds its bundle, no Metro and no question about a busy port
-yarn run client:run:ios --configuration Release --device generic --no-bundler --output "$out"
+# the simulators run arm64 only, a generic build compiles x86_64 too
+EXCLUDED_ARCHS=x86_64 yarn run client:run:ios --configuration Release --device generic --no-bundler --output "$out"
 [ -d "$app" ] || { echo "the build left no $app" >&2 && exit 1; }
 
 yarn run client:prebuild --platform android
 # expo run:android always installs on a device, so gradle alone with the env files loaded the way
 # the expo cli loads them, API_URL among them
 # a fresh daemon each time, one reused across builds ran out of metaspace in r8
+# the emulators run arm64 only
 cd "$client"
 node -e '
   require("@expo/env").loadProjectEnv(".", { mode: "production" });
-  const { status } = require("child_process").spawnSync("./gradlew", ["--no-daemon", "app:assembleRelease"],
+  const { status } = require("child_process").spawnSync("./gradlew", ["--no-daemon", "-PreactNativeArchitectures=arm64-v8a", "app:assembleRelease"],
     { cwd: "android", stdio: "inherit" });
   process.exit(status ?? 1);
 '

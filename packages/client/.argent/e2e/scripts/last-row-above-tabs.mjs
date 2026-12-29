@@ -39,9 +39,9 @@ const tabTop = Math.min(
     .filter(({ role, label }) => role === 'FrameLayout' && tabs.includes(label))
     .map(({ y }) => y),
 );
-// a rate row reads as name / value / date / change
+// a rate row reads as name, value, date, change
 const rows = frames.filter(
-  ({ role, label }) => role === 'ViewGroup' && label.includes(' / '),
+  ({ role, label }) => role === 'Button' && label.includes(', '),
 );
 if (!Number.isFinite(tabTop) || rows.length < 2) {
   throw new Error(`no tab bar or rate rows in the tree (${rows.length} rows)`);

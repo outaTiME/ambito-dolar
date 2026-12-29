@@ -1,0 +1,61 @@
+version: 3
+executionPrerequisite: the app was opened once, on ios its icon is in the App Library
+steps:
+  - when: { platform: ios }
+    steps:
+      - tool: launch-app
+        args: { bundleId: com.apple.springboard }
+      - tool: button
+        args: { button: home }
+      - await: { visible: { id: spotlight-pill } }
+      - await: { idle: true }
+      - swipe: left
+      - await: { idle: true }
+      - echo: a new simulator has a second home page before the App Library
+      - when: { hidden: { id: dewey-search-field } }
+        steps:
+          - swipe: left
+      - await: { visible: { id: dewey-search-field } }
+      - long-press: { on: { id: Ámbito Dólar }, duration: 1200 }
+      - tap: { id: Conversion }
+      - tool: launch-app
+        args: { bundleId: im.outa.AmbitoDolar }
+      - echo: the keyboard is open, the input has the focus
+      - await: { visible: { text: Done }, timeout: 15000 }
+      - assert: { hidden: { text: Listo } }
+      - echo: the focus is for that request only, coming back to the converter leaves the keyboard closed
+      - tap: { text: Done }
+      - await: { hidden: { text: Done } }
+      - tap: { text: Ajustes }
+      - await: { visible: { text: Fechas relativas } }
+      - tap: { text: Conversor, role: button }
+      - await: { visible: { text: PROMEDIO } }
+      - await: { idle: true }
+      - assert: { hidden: { text: Done } }
+  - when: { platform: android }
+    steps:
+      - await: { visible: { id: hotseat } }
+      - await: { idle: true }
+      - swipe: up
+      - await: { visible: { id: apps_list_view } }
+      - await: { idle: true }
+      - long-press: { on: { text: { equals: Ámbito Dólar } }, duration: 1200 }
+      - tap: { text: { equals: Conversor } }
+      - await: { visible: { text: PROMEDIO }, timeout: 15000 }
+      - await: { idle: true }
+      - assert: { hidden: { text: Orden y visualización } }
+      - echo: the input has the focus, it empties the amount
+      - await: { hidden: { text: { equals: '1' } } }
+      - echo: enter leaves the input, with the keyboard on screen or a hardware one
+      - tool: keyboard
+        args: { key: enter }
+      - await: { visible: { text: { equals: '1' } } }
+      - await: { idle: true }
+      - echo: the focus is for that request only, coming back to the converter keeps the amount
+      - tap: { text: Ajustes }
+      - await: { visible: { text: Fechas relativas } }
+      - tap: { text: Conversor }
+      - await: { visible: { text: PROMEDIO } }
+      - echo: longer than the 300 ms the focus waits on android
+      - wait: 1000
+      - assert: { visible: { text: { equals: '1' } } }

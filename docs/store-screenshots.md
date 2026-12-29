@@ -9,18 +9,18 @@ Apple Watch set, the website phone or the social header. All of it comes from
 - `config.ts`: devices, frames, theme and scenes (headline, layout, flow, placement per device).
   The device keys are the device types and output folders.
 - `packages/screenshots/flows/`: one argent e2e test per screen, a scene names it in `flow`, `flows`
-  overrides it per platform. They reach each screen through the tab and row names, a rename in the
-  app breaks them. A deep link from outside the app raises "¿Abrir en Ámbito Dólar?", which a flow
-  cannot tap.
+  overrides it per platform, `packages/screenshots/flows/fragments/launch.yaml` opens them all. They
+  reach each screen through the tab and row names, a rename in the app breaks them.
 - `capture.sh <device>`: one device's raw captures into `packages/screenshots/out/raw/<device>/`.
   Boots it, pins the locale, appearance and status bar, installs over the app, runs each flow with
   `argent e2e run` and captures with `simctl io screenshot`, argent's `screenshot` on the folded Duo
   (simctl hands its cover display over unturned) or `adb screencap`, checking every capture against
-  `native`. The flow runner restores the status bar after every run (Android: demo mode off), so it
-  is pinned per capture. A failed flow runs once more. An Android capture where the app left the
-  screen (`dumpsys window` focus) is shot again once with the emulator's logcat in the log, the
-  widgets scene excluded since it ends on the launcher. A capture equal to the scene before fails,
-  a screen that never moved. The watch has no flows, see Layout.
+  `native`. The iOS status bar is pinned once per device, the flow runner keeps an override that is
+  not its own. It turns the Android demo mode off after every run, so there it is pinned per
+  capture. A failed flow runs once more. An Android capture where the app left the screen
+  (`dumpsys window` focus) is shot again once with the emulator's logcat in the log, the widgets
+  scene excluded since it ends on the launcher. A capture equal to the scene before fails, a screen
+  that never moved. The watch has no flows, see Layout.
 - `compose.ts`: the raw captures into the store tiles, the marble, the headline and the capture
   in its bezel, and the watch pages as they are. Three layouts, `classic`, `tilt` and `copy-below`,
   the math from goldie 0.5 (MIT, Copyright (c) 2026 Kacper Kapuściak). It writes RGB PNGs itself,
@@ -47,10 +47,9 @@ Apple Watch set, the website phone or the social header. All of it comes from
 ## Setup, once per machine
 
 - Installed: Xcode 27 with the iOS 27.2 and watchOS 27 runtimes, CocoaPods, the Android SDK in
-  `ANDROID_HOME` with `adb` and `emulator` on the `PATH`, a JDK for Gradle, the Node of the root
-  `engines`. `yarn install` brings argent and `@napi-rs/canvas`. Optional, `oxipng`
-  (`brew install oxipng`): about a sixth less weight, lossless, a run without it uploads the same
-  pixels.
+  `ANDROID_HOME` with `adb` on the `PATH`, a JDK for Gradle, the Node of the root `engines`.
+  `yarn install` brings argent and `@napi-rs/canvas`. Optional, `oxipng` (`brew install oxipng`):
+  about a sixth less weight, lossless, a run without it uploads the same pixels.
 - `packages/client/.env` with `RATES_URI`, `HISTORICAL_RATES_URI` and `API_URL` of the deployed
   backend, `API_URL` the CloudFront alias, the builds read them and the run checks them first.
 - One simulator per name, the run takes the last one `simctl` lists, the newest runtime, and the
@@ -77,15 +76,15 @@ every device shows the same values and the rows read yesterday next to the iOS 9
 yarn screenshots
 ```
 
-- The Release builds run only on a change, see `packages/client/docs/e2e.md`.
-  `--build` forces them after an Xcode bump or a deleted source file, the change check of `packages/client/scripts/unattended-build.sh` sees neither.
+- The Release builds run only on a change, `--build` forces them, when to in
+  `packages/client/docs/e2e.md`.
 - Every step's output goes to `packages/screenshots/out/run.log`, `--verbose` shows it live.
   Everything shut down, argent not driven by hand while it runs. Not in parallel: an iOS boot
   restarts argent's tool server and drops a capture on another device.
-- The captures share the iPhone and the Pixel with `yarn client:e2e` and keep the app's data. A failed
-  or interrupted e2e run can leave the appearance or relative dates changed, run it green before.
-  No flow checks the rate order or the notification switches, a hand change on a capture device
-  ships in the captures: leave both on their defaults.
+- The captures share the iPhone and the Pixel with `yarn client:e2e` and keep the app's data. A
+  failed or interrupted e2e run can leave relative dates changed, an interrupted one the appearance
+  too, run it green before. No flow checks the rate order or the notification switches, a hand
+  change on a capture device ships in the captures: leave both on their defaults.
 - `yarn screenshots android-phone` captures only the devices named, the rest compose from their last
   raw captures. Its rates are from another moment than theirs, capture it close to the full run.
 - Upload `packages/screenshots/release/app-store/<device>/es-AR/` and
@@ -111,9 +110,8 @@ The android widget gallery previews are separate, only when a widget changes, se
   below between them. Four, without the indicator, two by two on the Play phone (its 4x5 grid
   fits four 2x2) and the iPad (6 slots per landscape row, only an even count centers).
 - Pages: iPhone, Duo and iPad their only one, the rest hidden (Edit Pages); Play phone and tablet
-  the second. The flows press home twice, the Android one then swipes with `tool: gesture-swipe`,
-  a `swipe:` step waits out its timeout reading the app in the background. Nothing checks the home
-  screen: a page without widgets, or a swipe lost right after a cold boot, captures without error.
+  the second. Nothing checks the home screen: a page without widgets, or a swipe lost right after a
+  cold boot, captures without error.
 - The iPad simulator does not drag widgets: after placing the four,
   `node packages/screenshots/ipad-widgets.ts <udid>` from the root, the udid of the
   `iPad Pro 11-inch (M5)` in `xcrun simctl list devices`, rewrites `IconState.plist` with them 2 by
@@ -173,11 +171,8 @@ check the clock, the widgets, the wallpaper and the bezel fit.
   `device` and `placements`, `headline`) and its flow. Store order is array order, the marble
   follows `SCENES.length`. `feature-graphic.ts` reads the `rates`, `markets` and `conversion`
   captures, `website-phone.ts` `rates` and `dark`. Play takes 8 screenshots.
-- argent bump: `@swmansion/argent` in the package; the flows use `tool:` and `await` steps,
-  `capture.sh` calls `e2e run`, `server start`, `run launch-app`, `await-screen-idle`, `fold`,
-  `rotate`, `screenshot` and `gesture-swipe`, `run.sh` `server stop`, the client `e2e.sh`
-  `server start`, `e2e check`, `e2e run` on the folder and `run system-settings`,
-  `last-row-above-tabs.mjs` `run describe --raw`, check them all.
+- argent bump: `@swmansion/argent` in the package. Run `yarn client:e2e` and `yarn screenshots`,
+  `git grep -n argent -- '*.sh' '*.mjs'` lists the commands they call.
 - `@napi-rs/canvas` bump: a new skia moves the antialiasing of every edge. Recompose the last raw
   captures before and after and look at both sets.
 - Expo or Xcode bump: `packages/client/scripts/unattended-build.sh` and the check lean on

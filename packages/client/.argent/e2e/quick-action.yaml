@@ -1,192 +1,48 @@
 version: 3
-requires:
-  platform: ios
 steps:
-  - echo: the converter quick action over the customize modal, converter never opened, closes the modal and focuses the input
-  - launch: im.outa.AmbitoDolar
-  - await:
-      visible:
-        text: Oficial
-      timeout: 30000
-  - tap:
-      text: filtro
-  - await:
-      visible:
-        text: Listo
+  - echo: over the customize modal and the converter never opened, it closes the modal and focuses the input
+  - run: fragments/launch.yaml
+  - tap: { text: Personalizar }
+  - await: { visible: { text: Orden y visualización } }
   - tool: button
-    args:
-      button: home
-  - tool: launch-app
-    args:
-      bundleId: com.apple.springboard
-  - tool: button
-    args:
-      button: home
-  - await:
-      visible:
-        id: spotlight-pill
-  - await:
-      idle: true
-  - swipe: left
-  - await:
-      visible:
-        id: dewey-search-field
-  - long-press:
-      on:
-        id: Ámbito Dólar
-      duration: 1200
-  - tap:
-      id: Conversion
-  - tool: launch-app
-    args:
-      bundleId: im.outa.AmbitoDolar
-  - await:
-      visible:
-        text: Done
-      timeout: 15000
-  - assert:
-      hidden:
-        text: Listo
-  - echo: the focus is for that request only, coming back to the converter leaves the keyboard closed
-  - tap:
-      text: Done
-  - await:
-      hidden:
-        text: Done
-  - tap:
-      text: Ajustes
-  - await:
-      visible:
-        text: Fechas relativas
-  - tap:
-      text: Conversor
-      role: button
-  - await:
-      visible:
-        text: PROMEDIO
-  - await:
-      idle: true
-  - assert:
-      hidden:
-        text: Done
+    args: { button: home }
+  - run: fragments/converter-quick-action.yaml
   - echo: no second tab stack under the converter
-  - tap:
-      text: Cotizaciones
-      role: button
-  - await:
-      visible:
-        text: filtro
-  - assert:
-      hidden:
-        id: BackButton
-  - echo: a second quick action with the converter open focuses the input again
-  - tap:
-      text: Conversor
-      role: button
-  - await:
-      visible:
-        text: PROMEDIO
+  - tap: { text: Cotizaciones }
+  - await: { hidden: { text: PROMEDIO } }
+  - await: { visible: { text: Personalizar } }
+  - assert: { hidden: { text: { equals: Atrás } } }
+  - echo: with the converter open it focuses the input again
+  - tap: { text: Conversor }
+  - await: { visible: { text: PROMEDIO } }
   - tool: button
-    args:
-      button: home
-  - tool: launch-app
-    args:
-      bundleId: com.apple.springboard
-  - tool: button
-    args:
-      button: home
-  - await:
-      visible:
-        id: spotlight-pill
-  - await:
-      idle: true
-  - swipe: left
-  - await:
-      visible:
-        id: dewey-search-field
-  - long-press:
-      on:
-        id: Ámbito Dólar
-      duration: 1200
-  - tap:
-      id: Conversion
-  - tool: launch-app
-    args:
-      bundleId: im.outa.AmbitoDolar
-  - await:
-      visible:
-        text: Done
-      timeout: 15000
-  - tap:
-      text: Done
-  - await:
-      hidden:
-        text: Done
-  - tap:
-      text: Ajustes
-  - await:
-      visible:
-        text: Fechas relativas
-  - tap:
-      text: Conversor
-      role: button
-  - await:
-      visible:
-        text: PROMEDIO
-  - await:
-      idle: true
-  - assert:
-      hidden:
-        text: Done
-  - echo: the converter quick action on a closed app opens the converter with the input focused
-  - script:
-      path: scripts/terminate-app.mjs
-  - tool: launch-app
-    args:
-      bundleId: com.apple.springboard
-  - tool: button
-    args:
-      button: home
-  - await:
-      visible:
-        id: spotlight-pill
-  - await:
-      idle: true
-  - swipe: left
-  - await:
-      visible:
-        id: dewey-search-field
-  - long-press:
-      on:
-        id: Ámbito Dólar
-      duration: 1200
-  - tap:
-      id: Conversion
-  - tool: launch-app
-    args:
-      bundleId: im.outa.AmbitoDolar
-  - await:
-      visible:
-        text: Done
-      timeout: 15000
-  - tap:
-      text: Done
-  - await:
-      hidden:
-        text: Done
-  - tap:
-      text: Ajustes
-  - await:
-      visible:
-        text: Fechas relativas
-  - tap:
-      text: Conversor
-      role: button
-  - await:
-      visible:
-        text: PROMEDIO
-  - await:
-      idle: true
-  - assert:
-      hidden:
-        text: Done
+    args: { button: home }
+  - run: fragments/converter-quick-action.yaml
+  - echo: on a closed app it opens the converter with the input focused
+  - script: { path: scripts/terminate-app.mjs }
+  - echo: android goes back to the open app drawer, a second home press on ios opens the app switcher
+  - when: { platform: android }
+    steps:
+      - tool: button
+        args: { button: home }
+  - run: fragments/converter-quick-action.yaml
+  - when: { platform: android }
+    steps:
+      - echo: back leaves the app and the next start from its icon opens the rates
+      - tool: button
+        args: { button: back }
+      - await: { hidden: { text: PROMEDIO } }
+      - await: { visible: { text: Personalizar } }
+      - tool: button
+        args: { button: back }
+      - await: { hidden: { text: Personalizar } }
+      - tool: button
+        args: { button: home }
+      - run: fragments/open-from-icon.yaml
+      - assert: { hidden: { text: PROMEDIO } }
+      - echo: over an app the system killed it opens the converter with the input focused
+      - tool: button
+        args: { button: home }
+      - await: { visible: { id: hotseat } }
+      - script: { path: scripts/terminate-app.mjs, env: { KEEP_TASK: '1' } }
+      - run: fragments/converter-quick-action.yaml

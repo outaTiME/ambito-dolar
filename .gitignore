@@ -25,6 +25,7 @@ build/
 skills-lock.json
 
 # argent recordings and secrets are per machine
+!**/.argent/
 **/.argent/*
 !**/.argent/e2e/
 

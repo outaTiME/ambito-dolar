@@ -1,0 +1,6 @@
+version: 3
+steps:
+  - run: settings.yaml
+  - tap: { text: Desarrollador }
+  - await: { visible: { text: Limpiar cotizaciones } }
+  - await: { idle: true }

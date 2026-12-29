@@ -1,0 +1,5 @@
+version: 3
+steps:
+  - run: launch.yaml
+  - tap: { text: Ajustes }
+  - await: { visible: { text: Fechas relativas }, timeout: 15000 }

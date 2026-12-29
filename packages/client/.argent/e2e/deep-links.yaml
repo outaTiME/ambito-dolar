@@ -1,129 +1,81 @@
 version: 3
-requires:
-  platform: ios
 steps:
   - echo: links with the app open, never the router error screen nor a second tab stack
-  - launch: im.outa.AmbitoDolar
-  - await:
-      visible:
-        text: Oficial
-      timeout: 30000
-  - await:
-      idle: true
+  - run: fragments/launch.yaml
   - echo: an unknown link leaves the user on the rates
   - tool: open-url
-    args:
-      url: ambito-dolar://donation
-  - await:
-      idle: true
-  - assert:
-      visible:
-        text: filtro
+    args: { url: 'ambito-dolar://donation' }
+  - await: { idle: true }
+  - assert: { visible: { text: Tarjeta } }
   - echo: a link to the donation modal leaves the user on the rates, only the app decides when to ask
   - tool: open-url
-    args:
-      url: ambito-dolar://donate
-  - await:
-      idle: true
-  - assert:
-      hidden:
-        text: acompañá
-  - assert:
-      visible:
-        text: filtro
-  - echo: a link to the order screen opens the customize modal, its Done closes it
+    args: { url: 'ambito-dolar://donate' }
+  - await: { idle: true }
+  - assert: { hidden: { text: acompañá } }
+  - assert: { visible: { text: Tarjeta } }
+  - echo: a link to the order screen opens the customize modal, its own way out closes it
   - tool: open-url
-    args:
-      url: ambito-dolar://customize-rates/order
-  - await:
-      visible:
-        text: Listo
-      timeout: 10000
-  - tap:
-      text: Listo
-  - await:
-      visible:
-        text: filtro
+    args: { url: 'ambito-dolar://customize-rates/order' }
+  - await: { visible: { text: Orden y visualización }, timeout: 10000 }
+  - await: { idle: true }
+  - when: { platform: ios }
+    steps:
+      - tap: { text: Listo }
+  - when: { platform: android }
+    steps:
+      - tap: { text: { equals: Atrás } }
+  - await: { hidden: { text: Orden y visualización } }
+  - await: { visible: { text: Tarjeta } }
   - echo: a link to another detail with a query replaces the open one, a single back reaches the list
   - tool: open-url
-    args:
-      url: ambito-dolar://rates/informal
+    args: { url: 'ambito-dolar://rates/informal' }
+  - echo: the title above the summary, the detail of a rate lists the other ones below
   - await:
-      visible:
-        id: BackButton
-      timeout: 10000
+      {
+        visible:
+          { text: Resumen de jornada, after: { text: { equals: Blue } } },
+        timeout: 10000,
+      }
   - tool: open-url
-    args:
-      url: ambito-dolar://rates/oficial?x=1
+    args: { url: 'ambito-dolar://rates/oficial?x=1' }
   - await:
-      visible:
-        role: heading
-        text: Oficial
-      timeout: 10000
-  - await:
-      idle: true
-  - tap:
-      id: BackButton
-  - await:
-      visible:
-        text: filtro
+      {
+        visible:
+          { text: Resumen de jornada, after: { text: { equals: Oficial } } },
+        timeout: 10000,
+      }
+  - await: { idle: true }
+  - tap: { text: { equals: Atrás } }
+  - await: { hidden: { text: Resumen de jornada } }
+  - await: { visible: { text: Tarjeta } }
   - echo: an unknown notification type opens the notifications list with back to the settings
   - tool: open-url
-    args:
-      url: ambito-dolar://settings/notifications/foo
-  - await:
-      visible:
-        text: Cierre de jornada
-      timeout: 10000
-  - await:
-      idle: true
-  - tap:
-      id: BackButton
-  - await:
-      visible:
-        text: Fechas relativas
+    args: { url: 'ambito-dolar://settings/notifications/foo' }
+  - await: { visible: { text: Cierre de jornada }, timeout: 10000 }
+  - await: { idle: true }
+  - tap: { text: { equals: Atrás } }
+  - await: { visible: { text: Fechas relativas } }
   - echo: a link to the root keeps the screen open
   - tool: open-url
-    args:
-      url: ambito-dolar://
-  - await:
-      idle: true
-  - assert:
-      visible:
-        text: Fechas relativas
+    args: { url: 'ambito-dolar://' }
+  - await: { idle: true }
+  - assert: { visible: { text: Fechas relativas } }
   - echo: a link over the customize modal closes it, no keyboard and no back button under the converter
-  - tap:
-      text: Cotizaciones
-      role: button
-  - await:
-      visible:
-        text: filtro
-  - tap:
-      text: filtro
-  - await:
-      visible:
-        text: Listo
   - tool: open-url
-    args:
-      url: ambito-dolar://conversion
-  - await:
-      visible:
-        text: PROMEDIO
-      timeout: 10000
-  - await:
-      idle: true
-  - assert:
-      hidden:
-        text: Listo
-  - assert:
-      hidden:
-        text: Done
-  - tap:
-      text: Cotizaciones
-      role: button
-  - await:
-      visible:
-        text: filtro
-  - assert:
-      hidden:
-        id: BackButton
+    args: { url: 'ambito-dolar://customize-rates' }
+  - await: { visible: { text: Orden y visualización }, timeout: 10000 }
+  - tool: open-url
+    args: { url: 'ambito-dolar://conversion' }
+  - await: { visible: { text: PROMEDIO }, timeout: 10000 }
+  - await: { idle: true }
+  - assert: { hidden: { text: Orden y visualización } }
+  - echo: only ios has the Done of the keyboard
+  - when: { platform: ios }
+    steps:
+      - assert: { hidden: { text: Done } }
+  - tap: { text: Cotizaciones }
+  - echo: the converter lists the rates too
+  - await: { hidden: { text: PROMEDIO } }
+  - await: { visible: { text: Tarjeta } }
+  - await: { idle: true }
+  - assert: { hidden: { text: { equals: Atrás } } }

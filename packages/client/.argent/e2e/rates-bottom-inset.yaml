@@ -1,11 +1,9 @@
-version: 2
+version: 3
 requires:
   platform: android
 steps:
   - echo: the rates list scrolled to its end leaves its last row whole above the native tab bar
-  - launch: im.outa.AmbitoDolar
-  - await: { visible: { text: Oficial }, timeout: 30000 }
-  - await: { idle: true }
+  - run: fragments/launch.yaml
   - echo: the end of the list and not a row, scroll-to stops as soon as a row shows
   - swipe: up
   - swipe: up

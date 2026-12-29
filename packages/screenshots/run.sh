@@ -161,13 +161,8 @@ devices=$(node -e '
     missing.push(...["RATES_URI", "HISTORICAL_RATES_URI", "API_URL"]
       .filter((k) => !(process.env[k] || env[k])).map((k) => `${k} in packages/client/.env`));
     if (!process.env.ANDROID_HOME) missing.push("ANDROID_HOME");
-    // macOS ships a java stub, java_home answers only with a JDK installed
-    try { execSync("/usr/libexec/java_home", { stdio: "ignore" }); }
-    catch { missing.push("a JDK"); }
-    for (const c of ["adb", "emulator", "pod"]) {
-      try { execSync(`command -v ${c}`, { stdio: "ignore" }); }
-      catch { missing.push(`${c} on the PATH`); }
-    }
+    try { execSync("command -v adb", { stdio: "ignore" }); }
+    catch { missing.push("adb on the PATH"); }
     if (missing.length) {
       console.error(`missing ${missing.join(", ")}, see docs/store-screenshots.md`);
       process.exit(1);

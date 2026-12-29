@@ -44,7 +44,7 @@ yarn workspace @ambito-dolar/website run build|preview
 ### Tests
 
 - Root `yarn test` lints every workspace and runs the AVA tests of `packages/core`, `packages/backend` and `packages/client` through lerna. CI runs it after `yarn client:typecheck` on every push and pull request. Website and screenshots have no test script. Details in each package `AGENTS.md`.
-- `yarn client:e2e` builds when needed and runs the client argent e2e tests on the iPhone 18 Pro Max simulator, then an emulator, local only, never in CI. See `packages/client/docs/e2e.md`.
+- `yarn client:e2e` builds when needed and runs the client argent e2e tests on the iPhone 18 Pro Max simulator and an emulator at the same time, local only, never in CI. See `packages/client/docs/e2e.md`.
 
 ## Code Style
 
@@ -60,7 +60,7 @@ yarn workspace @ambito-dolar/website run build|preview
 
 - Persisted keys, analytics events, API fields may be `snake_case`, keep stable.
 - File naming mixed, match neighbors, no forced renames. New code in existing file when it fits, new file only when no natural home.
-- JS-first (`.js`). Many config files CommonJS. No module-system conversions unless asked.
+- `.js` in core and backend, `.ts`/`.tsx` in client, infra, screenshots and website. Many config files CommonJS. No module-system conversions unless asked.
 
 ### Validation
 

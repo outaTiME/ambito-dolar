@@ -1,8 +1,6 @@
+version: 3
 steps:
-  - launch: im.outa.AmbitoDolar
-  - echo: the app fetches the rates first, the widgets reload from the same data
-  - await: { visible: { text: Oficial }, timeout: 30000 }
-  - await: { idle: true, timeout: 20000 }
+  - run: fragments/launch.yaml
   - echo: the iOS widgets are alone on the only page, no swipe
   - tool: button
     args: { button: home }

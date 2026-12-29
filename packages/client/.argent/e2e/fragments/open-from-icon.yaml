@@ -1,0 +1,11 @@
+version: 3
+executionPrerequisite: android, on the home screen
+steps:
+  - await: { visible: { id: hotseat } }
+  - await: { idle: true }
+  - swipe: up
+  - await: { visible: { id: apps_list_view } }
+  - await: { idle: true }
+  - tap: { text: { equals: Ámbito Dólar } }
+  - await: { visible: { text: Personalizar }, timeout: 15000 }
+  - await: { idle: true }

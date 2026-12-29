@@ -1,0 +1,11 @@
+version: 3
+executionPrerequisite: the rates list is open
+steps:
+  - tap: { text: Ajustes }
+  - await: { visible: { text: Fechas relativas }, timeout: 15000 }
+  - await: { idle: true }
+  - tap: { text: Fechas relativas, role: Switch }
+  - echo: the settings list holds a rates row too, the tab is the one below the developer row
+  - tap: { text: Cotizaciones, after: { text: Desarrollador } }
+  - await: { visible: { text: Oficial } }
+  - await: { idle: true }

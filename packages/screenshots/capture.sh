@@ -111,13 +111,11 @@ if [ "$platform" = ios ]; then
   sim_boot pin_locale
   # over the installed app, a reinstall would drop the widgets placed by hand
   xcrun simctl install "$udid" "$build/AmbitoDolar.app"
-  appearance() { xcrun simctl ui "$udid" appearance "$1"; }
   # "charged" draws the charging bolt, a cellular data type a faint label next to the wifi glyph
-  status_bar() {
-    xcrun simctl status_bar "$udid" override --time 9:41 --batteryState discharging \
-      --batteryLevel 100 --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 \
-      --dataNetwork wifi
-  }
+  # it lasts until the shutdown, the flow runner keeps an override that is not its own
+  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState discharging \
+    --batteryLevel 100 --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 \
+    --dataNetwork wifi
   screenshot() {
     if [ -z "$posture" ]; then
       sim_shot "$1"
@@ -133,16 +131,8 @@ else
   # the AVD by its hardware profile
   ini=$(grep -lx "hw.device.name=$name" ~/.android/avd/*.avd/config.ini 2>/dev/null | sed -n 1p)
   : "${ini:?no AVD with the $name profile}"
-  emulator -avd "$(basename "$(dirname "$ini")" .avd)" -no-boot-anim -no-audio >/dev/null 2>&1 &
-  pid=$!
-  tries=0
-  until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
-    kill -0 "$pid" 2>/dev/null && [ "$tries" -lt 150 ] ||
-      { echo "$device: the emulator never booted" >&2; exit 1; }
-    sleep 2
-    tries=$((tries + 1))
-  done
-  udid=$(adb devices | awk '/^emulator-/ { print $1; exit }')
+  udid=$(argent run boot-device --avdName "$(basename "$(dirname "$ini")" .avd)" --json |
+    jq -er .serial)
   # a cold emulator can raise "Process system isn't responding" over the app, SystemUI paints
   # its rounded corners into every capture and the bezel art draws its own
   adb -s "$udid" shell \
@@ -151,11 +141,9 @@ else
   adb -s "$udid" install -r "$build/app-release.apk" >/dev/null
   # the per app language, the emulator itself stays in en-US
   adb -s "$udid" shell cmd locale set-app-locales "$bundle" --locales es-AR
-  appearance() {
-    adb -s "$udid" shell cmd uimode night "$([ "$1" = dark ] && echo yes || echo no)" >/dev/null
-  }
-  # SystemUI demo mode at 12:30, the flow runner turns it off after each run
-  status_bar() {
+  # SystemUI demo mode at 12:30, the flow runner turns it off after a run so every capture pins it
+  # once the cleared bar landed after the pin, the cause was never seen, a second pin covers it
+  demo_mode() {
     adb -s "$udid" shell settings put global sysui_demo_allowed 1
     for args in "enter" "clock -e hhmm 1230" "battery -e level 100 -e plugged false" \
       "network -e wifi show -e level 4 -e fully true" "network -e mobile hide" \
@@ -163,9 +151,14 @@ else
       # shellcheck disable=SC2086
       adb -s "$udid" shell am broadcast -a com.android.systemui.demo -e command $args >/dev/null
     done
+    sleep 0.4
   }
   # argent's emulator screenshot paints the skin's rounded corners in, screencap has none
-  screenshot() { adb -s "$udid" exec-out screencap -p >"$1"; }
+  screenshot() {
+    demo_mode
+    demo_mode
+    adb -s "$udid" exec-out screencap -p >"$1"
+  }
   in_front() { adb -s "$udid" shell dumpsys window | grep -q "mCurrentFocus=.*$bundle/"; }
 fi
 
@@ -183,19 +176,13 @@ shoot() {
   # a launch can still race the devtools handshake, the runner's own fix is a second run
   argent e2e run "flows/$flow.yaml" --device "$udid" >/dev/null ||
     { sleep 5 && argent e2e run "flows/$flow.yaml" --device "$udid"; }
-  # the flow runner pins and restores the bar around a run, so it is pinned per capture
-  status_bar
-  sleep 0.4
-  # once the cleared bar landed after the pin, the cause was never seen, a second pin covers it
-  status_bar
-  sleep 0.4
   screenshot "$out/$id.png"
 }
 
 # on fd 3, adb and argent read stdin and would eat the scene list
 before=
 while read -r id flow look <&3; do
-  appearance "$look"
+  argent run system-settings --udid "$udid" --settings-json "{\"appearance\":\"$look\"}" >/dev/null
   shoot
   # a flow once passed with the launcher in the capture, the widgets flow ends there on purpose
   if [ "$flow" != widgets-android ] && ! in_front; then

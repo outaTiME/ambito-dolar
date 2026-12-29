@@ -1,0 +1,5 @@
+version: 3
+steps:
+  - launch: im.outa.AmbitoDolar
+  - await: { visible: { text: Oficial }, timeout: 30000 }
+  - await: { idle: true }
