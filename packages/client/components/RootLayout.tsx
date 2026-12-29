@@ -10,7 +10,7 @@ import {
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import React from 'react';
-import { Appearance, Dimensions, Platform, View } from 'react-native';
+import { Appearance, AppState, Dimensions, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Provider, useSelector } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -50,8 +50,10 @@ if (Platform.OS === 'android') {
       : ScreenOrientation.unlockAsync()
     ).catch(console.warn);
   };
-  lockToScreen();
+  // the js runtime outlives the activity, the next one starts unlocked and exists once it resumes
+  AppState.addEventListener('change', lockToScreen);
   Dimensions.addEventListener('change', lockToScreen);
+  lockToScreen();
 }
 
 const ThemedLayout = () => {

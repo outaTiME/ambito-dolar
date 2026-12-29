@@ -75,12 +75,14 @@ resizable iPad windows and Android tablets.
 - **Android phones lock portrait in `RootLayout`, tablets rotate like the iPad.** The lock follows
   the current display, `Dimensions.get('screen')`, below 600dp on its shorter side, never the device
   type taken at launch. Not the window, the lock letterboxes it below 600dp on Android before 16 and
-  it never unlocked. The lock runs on import, behind the splash, and again on every `Dimensions`
-  change. A foldable launched open never locked its cover display, one launched folded kept the
-  lock open on Android before 16. Android 16 with target SDK 36 ignores the lock from 600dp
-  anyway, so `dumpsys` keeps showing PORTRAIT there after the unlock. The unlock after an unfold
-  and the lock after a fold land a js round trip late: Android before 16 briefly letterboxes the
-  inner display, an app left in landscape briefly shows landscape on the cover display.
+  it never unlocked. The lock runs on import, behind the splash, on every `Dimensions` change and on
+  every `AppState` change: leaving with back can end the activity but not the JS, and the next
+  activity starts unlocked. Not on mount, it can come before the activity resumes and the lock needs
+  a resumed one. A foldable launched open never locked its cover display, one launched folded kept
+  the lock open on Android before 16. Android 16 with target SDK 36 ignores the lock from 600dp
+  anyway, so `dumpsys` keeps showing PORTRAIT there after the unlock. The unlock after an unfold and
+  the lock after a fold land a js round trip late: Android before 16 briefly letterboxes the inner
+  display, an app left in landscape briefly shows landscape on the cover display.
 
 ## Narrow window
 
@@ -108,9 +110,8 @@ resizable iPad windows and Android tablets.
   `headerRight`.
 - **Still a frame late on a live resize**: the detail chart, Victory draws an svg at a measured
   size, and the rates list in Personalizar, `Sortable.Grid` sets each row width from its measured
-  container. `Sortable.Flex` does not pass `itemStyle` to its cells, so it cannot take a native
-  width either. The mini chart shows or hides from the js width, the change text rewraps after the
-  column.
+  container. `Sortable.Flex` takes a native width through `itemStyle`, untried here. The mini chart
+  shows or hides from the js width, the change text rewraps after the column.
 - **The donate route is a native `formSheet` with `fitToContents`**, it follows a fold natively.
   iOS adds the sheet bottom inset below the content, 34 on an iPhone and the Duo, about 10 on an
   iPad window docked at the bottom, none on the centered iPad card. Outside the iPad the card pads its top by
