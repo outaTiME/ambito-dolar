@@ -162,7 +162,11 @@ const withRateUpdates = (Component) => (props) => {
         openedAt.current = Date.now();
       }
     });
-    return () => subscription.remove();
+    return () => {
+      subscription.remove();
+      // the js runtime outlives the android activity, a late landing must not announce on the next open
+      openedAt.current = 0;
+    };
   }, []);
   React.useEffect(() => {
     // a push brings rates the screen may not show yet, received with the app open or tapped
