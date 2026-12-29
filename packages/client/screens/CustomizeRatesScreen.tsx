@@ -3,11 +3,13 @@ import * as Haptics from 'expo-haptics';
 import * as _ from 'lodash';
 import React from 'react';
 import Animated, {
+  useAnimatedReaction,
   useAnimatedRef,
   useAnimatedStyle,
   useDerivedValue,
 } from 'react-native-reanimated';
 import Sortable, { useItemContext } from 'react-native-sortables';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSelector, shallowEqual, useDispatch } from 'react-redux';
 
 import * as actions from '@/actions';
@@ -21,7 +23,7 @@ import I18n from '@/config/I18n';
 import { getKind, useKindItems } from '@/config/kinds';
 import Settings from '@/config/settings';
 import { getSortedRates } from '@/utilities/Customize';
-import Helper from '@/utilities/Helper';
+import Helper, { startHaptic, endHaptic } from '@/utilities/Helper';
 import { goToRateOrder, goToRateOrderModal } from '@/utilities/Navigation';
 
 const GridItem = ({ kind, id }) => {
@@ -33,6 +35,15 @@ const GridItem = ({ kind, id }) => {
   const isModal = React.useContext(ModalContext);
   const dispatch = useDispatch();
   const { itemKey, isActive, indexToKey, keyToIndex } = useItemContext();
+  // onDragStart and onDragEnd need the finger to move
+  useAnimatedReaction(
+    () => isActive.value,
+    (active, previous) => {
+      if (previous !== null && active !== previous) {
+        scheduleOnRN(active ? startHaptic : endHaptic);
+      }
+    },
+  );
   const edgeInfo = useDerivedValue(() => {
     'worklet';
     const idx = keyToIndex.value[itemKey];
@@ -143,7 +154,6 @@ const CustomizeRatesScreen = ({ kind }) => {
       <HeaderComponent title={I18n.t('rate_order_and_display')} />
       <Sortable.Grid
         activeItemScale={1}
-        autoScrollSpeed={0.5}
         data={data}
         dragActivationDelay={Settings.INTERACTION_DELAY}
         overDrag="vertical"
@@ -166,16 +176,6 @@ const CustomizeRatesScreen = ({ kind }) => {
             }
             dispatch(updateTypes(customRateTypes));
           }
-          Helper.haptic(
-            () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
-            Haptics.AndroidHaptics.Gesture_End,
-          );
-        }}
-        onDragStart={() => {
-          Helper.haptic(
-            () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium),
-            Haptics.AndroidHaptics.Gesture_Start,
-          );
         }}
       />
       <FooterComponent note={I18n.t('customize_rates_note')} />

@@ -51,3 +51,79 @@ index 252da492ce374eef886d574a2c38af242de6d6c3..70d7e2b2bdddde47b9de55ae8b038405
              NotificationCenter.default.removeObserver(
                  self,
                  name: Notification.Name(onQuickAction),
+diff --git a/android/src/main/java/expo/modules.quickactions/ExpoQuickActionsModule.kt b/android/src/main/java/expo/modules.quickactions/ExpoQuickActionsModule.kt
+index 66dc4a0..7c9b5b5 100644
+--- a/android/src/main/java/expo/modules.quickactions/ExpoQuickActionsModule.kt
++++ b/android/src/main/java/expo/modules.quickactions/ExpoQuickActionsModule.kt
+@@ -195,6 +195,11 @@ class ExpoQuickActionsModule : Module() {
+             })
+         }
+ 
++        // the constant lives as long as the js runtime, which outlives the activity
++        Function("takeLaunchAction") {
++            QuickActionsSingleton.launchAction.also { QuickActionsSingleton.launchAction = null }
++        }
++
+         AsyncFunction("isSupported") {
+             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                 isSupported(context)
+diff --git a/android/src/main/java/expo/modules.quickactions/QuickActionsReactActivityLifecycleListener.kt b/android/src/main/java/expo/modules.quickactions/QuickActionsReactActivityLifecycleListener.kt
+index efb5019..ad32e87 100644
+--- a/android/src/main/java/expo/modules.quickactions/QuickActionsReactActivityLifecycleListener.kt
++++ b/android/src/main/java/expo/modules.quickactions/QuickActionsReactActivityLifecycleListener.kt
+@@ -2,6 +2,7 @@ package expo.modules.quickactions
+ 
+ import android.app.Activity
+ import android.content.Context
++import android.content.Intent
+ import android.content.pm.ShortcutManager
+ import android.os.Build
+ import android.os.Bundle
+@@ -25,4 +26,10 @@ class QuickActionsReactActivityLifecycleListener(activityContext: Context) : Rea
+             }
+         }
+     }
++
++    // also emitted, this one is for a JS that is not listening yet, the next onCreate replaces it
++    override fun onNewIntent(intent: Intent?): Boolean {
++        QuickActionsSingleton.launchAction = intent?.let { ExpoQuickActionsModule.convertShortcutIntent(it) }
++        return false
++    }
+ }
+diff --git a/build/hooks.js b/build/hooks.js
+index 689ed90..81c9aee 100644
+--- a/build/hooks.js
++++ b/build/hooks.js
+@@ -28,7 +28,7 @@ export function useQuickActionCallback(callback) {
+  * @returns the most recent quick action to launch the app or null if there is none.
+  */
+ export function useQuickAction() {
+-    const [action, setAction] = React.useState(QuickActions.initial ?? null);
++    const [action, setAction] = React.useState(() => (QuickActions.takeLaunchAction ? QuickActions.takeLaunchAction() : QuickActions.initial) ?? null);
+     React.useEffect(() => {
+         let isMounted = true;
+         const sub = QuickActions.addListener((event) => {
+@@ -36,6 +36,11 @@ export function useQuickAction() {
+                 setAction(event);
+             }
+         });
++        // one that landed between the first render and this listener
++        const pending = QuickActions.takeLaunchAction?.();
++        if (pending) {
++            setAction(pending);
++        }
+         return () => {
+             isMounted = false;
+             sub.remove();
+diff --git a/build/index.js b/build/index.js
+index 7a14dcc..bed0986 100644
+--- a/build/index.js
++++ b/build/index.js
+@@ -1,6 +1,7 @@
+ const ExpoQuickActions = globalThis.expo?.modules
+     ?.ExpoQuickActions;
+ export const initial = ExpoQuickActions?.initial;
++export const takeLaunchAction = ExpoQuickActions?.takeLaunchAction;
+ export const maxCount = ExpoQuickActions?.maxCount;
+ export const setItems = ExpoQuickActions?.setItems ?? (() => Promise.resolve());
+ export const isSupported = ExpoQuickActions?.isSupported ?? (() => Promise.resolve(false));

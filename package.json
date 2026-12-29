@@ -14,7 +14,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "ava": "^8.6.0",
+    "ava": "^8.6.1",
     "eslint": "^9.39.5",
     "eslint-config-universe": "^16.2.0",
     "eslint-plugin-astro": "^3.2.3",

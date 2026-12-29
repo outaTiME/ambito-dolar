@@ -25,7 +25,6 @@ export default function NativeTabsLayout() {
             backgroundColor: Settings.getContentColor(theme),
             // soft gray pill to match iOS native subtle selection tone
             indicatorColor: Settings.getStrokeColor(theme, true),
-            selectedIconColor: Settings.getForegroundColor(theme),
             rippleColor: Settings.getRippleColor(theme),
           },
           // LG iOS 26+ ships its own material
