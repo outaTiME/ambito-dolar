@@ -3,6 +3,7 @@ import AmbitoDolar from '@ambito-dolar/core';
 import { useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import {
+  Keyboard,
   Platform,
   ScrollView,
   StyleSheet,
@@ -43,6 +44,10 @@ const getValueFromType = (rate, typeIndex) => {
   return sell;
 };
 
+// each quick action sends a newer timestamp, the router can bring back an older one
+// module scope, a time zone change remounts the screen with the same request
+let focusedRequest = 0;
+
 const ConversionScreen = ({ backgroundColor }) => {
   const rates = Helper.useRates(true);
   const rateTypes = Object.keys(rates || {});
@@ -77,6 +82,16 @@ const ConversionScreen = ({ backgroundColor }) => {
   const dismissKeyboard = () => {
     inputTextRef.current?.blur();
   };
+  // android back hides the keyboard and keeps the focus, onEndEditing needs the blur
+  React.useEffect(() => {
+    if (Platform.OS !== 'android') {
+      return;
+    }
+    const subscription = Keyboard.addListener('keyboardDidHide', () => {
+      inputTextRef.current?.blur();
+    });
+    return () => subscription.remove();
+  }, []);
   const handleCurrencyTypeChange = (index) => {
     dismissKeyboard();
     setCurrencyIndex(index);
@@ -108,17 +123,17 @@ const ConversionScreen = ({ backgroundColor }) => {
       />
     );
   };
-  // each quick action sends a newer timestamp, the router can bring back an older one
   const focusRequest = Number(params?.focus) || 0;
-  const focusedRequestRef = React.useRef(0);
   React.useEffect(() => {
-    if (focusRequest <= focusedRequestRef.current) {
+    if (focusRequest <= focusedRequest) {
       return;
     }
+    // android skips the keyboard when asked before the window has the focus, 80 to 150 ms after a quick action
+    const delay = Platform.OS === 'android' ? 300 : 0;
     const timeoutId = setTimeout(() => {
-      focusedRequestRef.current = focusRequest;
+      focusedRequest = focusRequest;
       inputTextRef.current?.focus();
-    }, 0);
+    }, delay);
     return () => clearTimeout(timeoutId);
   }, [focusRequest]);
   return (
@@ -147,6 +162,7 @@ const ConversionScreen = ({ backgroundColor }) => {
             >
               <TextInput
                 ref={inputTextRef}
+                accessibilityLabel={I18n.t('amount')}
                 keyboardAppearance={theme}
                 value={inputText}
                 onFocus={onTextInputFocus}
