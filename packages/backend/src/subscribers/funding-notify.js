@@ -14,7 +14,7 @@ export const handler = Shared.wrapHandler(async (event) => {
     }),
   );
   const caption = [
-    'Recordá que tu contribución es de suma importancia para el desarrollo y mantenimiento de esta aplicación.',
+    'Recordá que tu aporte es de suma importancia para el desarrollo y mantenimiento de esta aplicación.',
     'https://cafecito.app/ambitodolar',
   ].join(' ');
   const hasScreenshotUrl = !!process.env.SOCIAL_SCREENSHOT_URL;

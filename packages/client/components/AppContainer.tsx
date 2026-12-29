@@ -7,13 +7,14 @@ import * as Notifications from 'expo-notifications';
 import * as StoreReview from 'expo-store-review';
 import * as _ from 'lodash';
 import React from 'react';
-import { LogBox } from 'react-native';
+import { LogBox, Platform } from 'react-native';
 import Purchases from 'react-native-purchases';
 import { useSelector, shallowEqual, useDispatch } from 'react-redux';
 
 import * as actions from '@/actions';
 import withRateUpdates from '@/components/withRateUpdates';
 import withRates from '@/components/withRates';
+import I18n from '@/config/I18n';
 import Settings from '@/config/settings';
 import useAppState from '@/hooks/useAppState';
 import { useDonationProducts } from '@/hooks/useDonationProducts';
@@ -106,6 +107,20 @@ Notifications.setNotificationHandler({
     shouldShowList: true,
   }),
 });
+
+// the channel expo creates for a push that names none, only its english name changes
+if (Platform.OS === 'android') {
+  Notifications.setNotificationChannelAsync(
+    'expo_notifications_fallback_notification_channel',
+    {
+      name: I18n.t('notifications'),
+      // eslint-disable-next-line import/namespace -- exported through a types file the plugin does not follow
+      importance: Notifications.AndroidImportance.HIGH,
+      enableVibrate: true,
+      showBadge: true,
+    },
+  ).catch(console.warn);
+}
 
 const hasNotificationPermissions = (settings) => settings.granted === true;
 

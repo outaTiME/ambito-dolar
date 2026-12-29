@@ -18,9 +18,12 @@ A note says what happens or what the reader can do, and never opens on a negatio
 string is an error state, so a note shaped like one reads as a failure. State the fact instead of
 denying the alternative.
 
-`Donar` is the action and `Donaciones` counts them in the stats, `aporte` is the thing the reader
-picks and gives. Those two are the whole vocabulary for it, there is no `colaborar` and no
-`contribución` in the catalog.
+`Donar` is the action and `Donaciones` counts them in the stats. `aporte` is the noun for what the
+reader picks and gives, never `contribución`: a term that names one thing keeps one name.
+
+The verb beside the noun fits its sentence, any but `colaborar`. It says what the gift is for and
+the noun says how it is given: `contribuir con su desarrollo haciendo tu aporte`. Pick one whose
+root and sound differ from the noun, `aportar` or `apoyar` next to `aporte` reads as an echo.
 
 One word per concept where the concept is really one: `conexión` never `conectividad`. No
 commercial vocabulary, so no `pago` and no `suscripción`.
