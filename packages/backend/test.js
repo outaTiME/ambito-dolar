@@ -62,6 +62,20 @@ test('Stats should merge by market day', (t) => {
     ['2026-10-01T18:00:00-03:00', 1, 0, 1, 1, 'h'],
     ['2026-10-02T12:00:00-03:00', 3, 0],
   ]);
+  // the day starts at midnight in buenos aires
+  t.deepEqual(
+    Shared.mergeHistoricalStats(
+      [
+        ['2026-10-01T23:59:59-03:00', 1, 0],
+        ['2026-10-02T00:00:00-03:00', 2, 0],
+      ],
+      [stat],
+    ),
+    [
+      ['2026-10-01T23:59:59-03:00', 1, 0],
+      ['2026-10-02T12:00:00-03:00', 3, 0],
+    ],
+  );
 });
 
 test('Holidays should keep the past and follow the source from today on', (t) => {

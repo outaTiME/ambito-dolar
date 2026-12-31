@@ -19,7 +19,8 @@ Logic only one package calls lives in that package, see its `AGENTS.md`.
   bundle. Another zone converts nothing until its entry is added. A tzdata bump that changes
   Argentina fails the test, copy the new entry to `index.js`.
 - **A stat timestamp is ISO 8601 with its offset** (`2026-11-24T18:00:00-03:00`), every writer
-  stores it so. `getStatsInRange` and `packages/client/utilities/History.ts` read it with
+  stores it so. `getStatsInRange`, `mergeHistoricalStats` in `packages/backend/src/libs/shared.js`
+  and `packages/client/utilities/History.ts` read it with
   `Date.parse`: an epoch number parses as NaN and falls out, a bare date reads as UTC midnight, a
   day early in Buenos Aires. A series is strictly
   ascending, the raw detail reverses it for newest first.

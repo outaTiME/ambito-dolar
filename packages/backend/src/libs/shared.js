@@ -446,7 +446,7 @@ const getExpoClient = () =>
 const publishMessageToTopic = (event, payload = {}) => {
   const start_time = Date.now();
   console.info(
-    'Publising message to sns topic',
+    'Publishing message to sns topic',
     JSON.stringify({
       event,
       payload,
@@ -680,11 +680,10 @@ const addStat = (stats, stat, max) => {
 
 // the new stats replace every day from their first one on, without the open and the hash
 const mergeHistoricalStats = (history, stats) => {
-  const from = AmbitoDolar.getTimezoneDate(_.first(stats)[0]);
+  // day start computed once, a moment per stat costs milliseconds over the whole history
+  const from = AmbitoDolar.getTimezoneDate(_.first(stats)[0], true).valueOf();
   return (history || [])
-    .filter(([timestamp]) =>
-      AmbitoDolar.getTimezoneDate(timestamp).isBefore(from, 'day'),
-    )
+    .filter(([timestamp]) => Date.parse(timestamp) < from)
     .concat(stats.map((stat) => _.take(stat, 3)));
 };
 
