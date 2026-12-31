@@ -172,7 +172,7 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
 
 ## Navigation centralization
 
-- **All `router.X` calls in `packages/client/utilities/Navigation.ts`.** Never import `router` from `expo-router` elsewhere. Screens/components import only `Stack`, `Slot`, `Redirect`, `useNavigation` (setOptions, isFocused, getId, getParent, a POP_TO_TOP targeted at its own stack), `useLocalSearchParams`, `useFocusEffect`, `useCanGoBack`, `useSegments`, `ThemeProvider`, `DarkTheme`, `DefaultTheme`, plus `NativeTabs` from `expo-router/native-tabs` and `HeaderButton` from `expo-router/react-navigation`.
+- **All `router.X` calls in `packages/client/utilities/Navigation.ts`.** Never import `router` from `expo-router` elsewhere. Screens/components import only `Stack`, `Slot`, `Redirect`, `useNavigation` (setOptions, isFocused, getId, getParent, a POP_TO_TOP targeted at its own stack), `useLocalSearchParams`, `useFocusEffect`, `useScrollToTop`, `useCanGoBack`, `useSegments`, `ThemeProvider`, `DarkTheme`, `DefaultTheme`, plus `NativeTabs` from `expo-router/native-tabs` and `HeaderButton` from `expo-router/react-navigation`.
 - **`(tabs)` in `packages/client/components/RootLayout.tsx` has `animation: 'none'`.** The Stack
   mounts on `packages/client/app/index.tsx`, at launch and again when `AppContainer` brings it
   back (rates cleared, locale reload), and its redirect runs after the first commit since router

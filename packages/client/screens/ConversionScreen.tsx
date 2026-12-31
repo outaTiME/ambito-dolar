@@ -1,6 +1,6 @@
 // @ts-nocheck
 import AmbitoDolar from '@ambito-dolar/core';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useScrollToTop } from 'expo-router';
 import React from 'react';
 import {
   Keyboard,
@@ -61,6 +61,9 @@ const ConversionScreen = ({ backgroundColor }) => {
   const [currencyIndex, setCurrencyIndex] = React.useState(0);
   const [typeIndex, setTypeIndex] = React.useState(1);
   const inputTextRef = React.useRef();
+  const scrollViewRef = React.useRef();
+  // the native repeated tab tap only looks down first children, here the amount comes before the list
+  useScrollToTop(scrollViewRef);
   const onTextInputFocus = () => {
     setInputText('');
   };
@@ -209,6 +212,7 @@ const ConversionScreen = ({ backgroundColor }) => {
         />
       ) : (
         <ScrollView
+          ref={scrollViewRef}
           indicatorStyle={indicatorStyle}
           contentInsetAdjustmentBehavior="automatic"
           // explicit value disables broken auto-inset calculation for partial-screen ScrollViews
