@@ -55,10 +55,10 @@ export const goToMarketDetail = (type) => {
   });
 };
 
-// pops to the list before opening the detail
+// pops to the list before opening the detail, instant opens it with no slide over the old one
 export const goToDetailFromLink = (list, type) => {
   router.dismissTo(`/${list}`);
-  router.navigate(`/${list}/${type}`);
+  router.navigate(`/${list}/${type}?instant=1`);
 };
 
 export const goToConversion = () => {

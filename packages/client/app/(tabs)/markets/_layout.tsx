@@ -30,6 +30,8 @@ export default function MarketsStackLayout() {
           title: (route as any)?.params?.type
             ? AmbitoDolar.getMarketTitle((route as any).params.type)
             : I18n.t('detail'),
+          // set by goToDetailFromLink, left out otherwise, the router sets its own on a tab change
+          ...((route as any)?.params?.instant && { animation: 'none' }),
         })}
       />
       <Stack.Screen

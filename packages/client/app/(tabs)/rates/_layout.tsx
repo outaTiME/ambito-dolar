@@ -33,6 +33,8 @@ export default function RatesStackLayout() {
           title: (route as any)?.params?.type
             ? AmbitoDolar.getRateTitle((route as any).params.type)
             : I18n.t('detail'),
+          // set by goToDetailFromLink, left out otherwise, the router sets its own on a tab change
+          ...((route as any)?.params?.instant && { animation: 'none' }),
         })}
       />
       <Stack.Screen

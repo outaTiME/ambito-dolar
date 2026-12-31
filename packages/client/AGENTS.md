@@ -179,13 +179,25 @@ run it, put it back if it fails. It cannot tell when the repair is worse than th
   58, so the replace would slide the whole app in. Static plugin `redirects` and `+native-intent`
   only see incoming links, never the remount.
 - **A widget link to another type pops to its list first.** Router 58 pushes a link to another
-  `[type]` over the open one (expo/expo#51649), so while `openDetails` in
-  `packages/client/utilities/Navigation.ts` holds another type for that list,
-  `packages/client/app/+native-intent.ts` calls `goToDetailFromLink`, which runs `dismissTo` to the
-  list, then `navigate` to the detail, and drops the link. No detail or the same one passes the link
-  through, redirecting it re-pushes the open detail and resets its range. While `packages/client/app/donate.tsx`
-  is mounted `donationModal.open` drops every link there, and every push tap and quick action in
-  `goToRatesWithPopToTop` and `goToConversionWithFocus`, see
+  `[type]` over the open one, on purpose in https://github.com/expo/expo/pull/51649, a links-only
+  replace is requested there. So while `openDetails` in `packages/client/utilities/Navigation.ts`
+  holds another type for that list, `packages/client/app/+native-intent.ts` calls
+  `goToDetailFromLink`, which runs `dismissTo` to the list, then `navigate` to the detail, and drops
+  the link. Never `dismissTo` the detail itself: it overwrites the params of the open one, reported
+  as a bug in https://github.com/expo/expo/issues/53292, and a reused screen can get its first
+  params back, https://github.com/expo/expo/issues/52474, proposed fix in
+  https://github.com/expo/expo/pull/51759. No detail or the same one passes the link through,
+  redirecting it re-pushes the open detail and resets its range.
+- **`instant` drops the slide only when a detail replaces another.** `goToDetailFromLink` sets it,
+  the `[type]` options in both `_layout.tsx` read it as `animation: 'none'`. Without it they leave
+  `animation` out, an explicit `'default'` overrides the `'none'` the router sets on a tab change.
+  `RateDetailScreen` sets `'default'` 1 s after it mounts, or the way back has no slide. A timer
+  because android sends no `transitionEnd` when the detail opens under another tab or a modal. 1 s
+  because ios pushes only once the modal is gone. Once a link can replace the open detail, drop
+  `instant`, `openDetails`, `goToDetailFromLink` and the redirect together.
+- **An open donation modal drops every link.** While `packages/client/app/donate.tsx` is mounted
+  `donationModal.open` drops them in `packages/client/app/+native-intent.ts`, and every push tap and
+  quick action in `goToRatesWithPopToTop` and `goToConversionWithFocus`, see
   `packages/client/docs/donation-modal.md`.
 - **An unknown link or a link to the root leaves the user where they were.**
   `packages/client/app/+not-found.tsx` re-exports `packages/client/app/index.tsx` and replaces the router

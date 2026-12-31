@@ -159,6 +159,16 @@ const RateDetailScreen = ({ kind }) => {
     };
   }, [kind, type]);
   const navigation = useNavigation();
+  // an instant detail gets its animation back 1 s after it mounts, so the way back slides
+  // a timer, android can skip transitionEnd, 1 s because ios pushes only once a modal is gone
+  React.useEffect(() => {
+    if (params?.instant) {
+      const timer = setTimeout(() => {
+        navigation.setOptions({ animation: 'default' });
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [params?.instant, navigation]);
   // pops its own stack only, from another tab or under a modal too, without moving the user
   React.useEffect(() => {
     if (!type || !rate || (excluded_rates || []).includes(type)) {
