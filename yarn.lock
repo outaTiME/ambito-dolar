@@ -144,7 +144,7 @@ __metadata:
     "@astrojs/sitemap": "npm:^3.7.8"
     "@iconify-json/fa6-brands": "npm:^1.2.6"
     "@iconify-json/fa6-solid": "npm:^1.2.4"
-    astro: "npm:^7.5.5"
+    astro: "npm:^7.5.8"
     astro-icon: "npm:^1.2.0"
   languageName: unknown
   linkType: soft
@@ -464,9 +464,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@astrojs/internal-helpers@npm:^0.14.1":
-  version: 0.14.1
-  resolution: "@astrojs/internal-helpers@npm:0.14.1"
+"@astrojs/internal-helpers@npm:^0.14.1, @astrojs/internal-helpers@npm:^0.14.2":
+  version: 0.14.2
+  resolution: "@astrojs/internal-helpers@npm:0.14.2"
   dependencies:
     "@types/hast": "npm:^3.0.5"
     "@types/mdast": "npm:^4.0.4"
@@ -476,7 +476,7 @@ __metadata:
     smol-toml: "npm:^1.9.1"
     unified: "npm:^11.0.5"
     yaml: "npm:^2.9.1"
-  checksum: 10/261eb073baaa29c4c0373ba17e8b605587e1c2eab749a5480e51b31d94fa8fe4f6cabb8b7ca19f68a8a0991b6abec253ec24077632937ecdf4765ec636aa071b
+  checksum: 10/303e220f89365da8caa28fe97773a3ccf5f3ca90d614d4933f4ddf2674b7c0280bdefa939313046bbe38c1a9718e801019e353f78db0561f14ad2c5ad3ffe2e9
   languageName: node
   linkType: hard
 
@@ -501,13 +501,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@astrojs/runtime@npm:^0.1.6, @astrojs/runtime@npm:^0.1.7":
-  version: 0.1.7
-  resolution: "@astrojs/runtime@npm:0.1.7"
+"@astrojs/runtime@npm:^0.1.8, @astrojs/runtime@npm:^0.1.9":
+  version: 0.1.9
+  resolution: "@astrojs/runtime@npm:0.1.9"
   dependencies:
     "@oslojs/encoding": "npm:^1.1.0"
     clsx: "npm:^2.1.1"
-  checksum: 10/3f42066d1a5bc96ba7845106bd96ab19be7e14e748db718679cde31570cf03dfdfd816d37d194bde65268b9ebd9f87cef15719bd28f886e88c83595665bc468e
+  checksum: 10/c92d3e0aa1dbf036db72b8c534fcee49834e09a406ba720f893cb7b0149da123f4b24c6b442cf158b09ec3b56d2a387e5cef8766b892d42ceeace8013d7265ec
   languageName: node
   linkType: hard
 
@@ -533,13 +533,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@astrojs/vite-plugin-astro@npm:^0.1.9":
-  version: 0.1.9
-  resolution: "@astrojs/vite-plugin-astro@npm:0.1.9"
+"@astrojs/vite-plugin-astro@npm:^0.1.10":
+  version: 0.1.10
+  resolution: "@astrojs/vite-plugin-astro@npm:0.1.10"
   dependencies:
     "@astrojs/compiler-rs": "npm:^0.6.0"
-    "@astrojs/internal-helpers": "npm:^0.14.1"
-    "@astrojs/runtime": "npm:^0.1.6"
+    "@astrojs/internal-helpers": "npm:^0.14.2"
+    "@astrojs/runtime": "npm:^0.1.8"
     common-ancestor-path: "npm:^2.0.0"
     devalue: "npm:^6.0.4"
     magic-string: "npm:^1.4.5"
@@ -548,7 +548,7 @@ __metadata:
     zod: "npm:^4.6.7"
   peerDependencies:
     vite: ^8.3.3
-  checksum: 10/72d7f08543f11235045640df2bf1c23af3065e734387825c1629629f888e361e9c208583ebb039846e93662babe9ea9ea907dc61b293c1e50ebf39629b0ea662
+  checksum: 10/e9b5f49ffbd0024b36e25aa90ea3c0c4a255cb73c0ed3a805f8b850fbdb10bfb34e1436c3c994565a1328189f8b9535d824be9be273b99985b0e7843342cfa6b
   languageName: node
   linkType: hard
 
@@ -7610,16 +7610,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"astro@npm:^7.5.5":
-  version: 7.5.5
-  resolution: "astro@npm:7.5.5"
+"astro@npm:^7.5.8":
+  version: 7.5.8
+  resolution: "astro@npm:7.5.8"
   dependencies:
     "@astrojs/compiler-rs": "npm:^0.6.0"
-    "@astrojs/internal-helpers": "npm:^0.14.1"
+    "@astrojs/internal-helpers": "npm:^0.14.2"
     "@astrojs/markdown-satteri": "npm:^0.5.1"
-    "@astrojs/runtime": "npm:^0.1.7"
+    "@astrojs/runtime": "npm:^0.1.9"
     "@astrojs/telemetry": "npm:^3.4.2"
-    "@astrojs/vite-plugin-astro": "npm:^0.1.9"
+    "@astrojs/vite-plugin-astro": "npm:^0.1.10"
     "@capsizecss/unpack": "npm:^4.0.1"
     "@clack/prompts": "npm:^1.9.0"
     "@oslojs/encoding": "npm:^1.1.0"
@@ -7677,7 +7677,7 @@ __metadata:
       optional: true
   bin:
     astro: ./bin/astro.mjs
-  checksum: 10/f1cff7b6996d42dad7702b6fd5ca919886807eb39270a1749c8029703ae16055bf6af30a43d9b924dae30ae50d89c1ac4661f570dc6ef3f9a78dfe2db3d75211
+  checksum: 10/63fe7407af90695013b9284152d09430dd522fd8089af9e3ebdeaf036a24e105eb7bc98f9d697c0b9556e3b15900820f9a41241a5d1d9c588b86c6e58dd79447
   languageName: node
   linkType: hard
 
